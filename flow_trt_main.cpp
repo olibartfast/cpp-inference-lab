@@ -1,150 +1,104 @@
-#include <opencv2/opencv.hpp>
 #include <NvInfer.h>
-#include <cuda_runtime_api.h>
+#include <NvInferRuntime.h>
+#include <cuda_runtime.h>
+#include <opencv2/opencv.hpp>
 #include <iostream>
 #include <fstream>
 #include <memory>
-#include <chrono>
 #include <vector>
-#include <numeric>
+#include <chrono>
+#include <cmath>
 
-// #define SHOW_IMAGE
+// Uncomment to show live display windows
+//#define SHOW_IMAGE
 
-// --- Configuration ---
-// YOU MUST CHECK YOUR ONNX MODEL FOR THESE NAMES
-const char* INPUT_BLOB_NAME_1 = "input1"; 
-const char* INPUT_BLOB_NAME_2 = "input2";
-const char* OUTPUT_BLOB_NAME = "output";
-
-// Constants for color wheel
-const int RY = 15, YG = 6, GC = 4, CB = 11, BM = 13, MR = 6;
-
-// --- CUDA Helper Macros ---
-#define CHECK_CUDA(status) \
-    do { \
-        if (status != 0) { \
-            std::cerr << "Cuda failure: " << status << " at line " << __LINE__ << std::endl; \
-            abort(); \
-        } \
-    } while (0)
-
-// --- TensorRT Logger ---
+// TensorRT logger
 class Logger : public nvinfer1::ILogger {
     void log(Severity severity, const char* msg) noexcept override {
-        if (severity <= Severity::kWARNING)
+        if (severity <= Severity::kWARNING) {
             std::cout << "[TRT] " << msg << std::endl;
+        }
     }
 } gLogger;
 
-// --- Custom Deleter for TRT Objects ---
-struct TRTDestroyer {
-    template <typename T>
-    void operator()(T* obj) const {
-        if (obj) delete obj; // TRT 10.x uses C++ delete for runtime objects usually, or obj->destroy() depending on interface history.
-                             // For 10.x specifically, IRuntime, IEngine, IContext are strictly distinct.
-                             // Safest modern C++ wrapper for TRT often relies on unique_ptrs wrapping the raw interfaces.
-                             // However, strictly speaking, TRT objects created by create* methods should be deleted.
-        if (obj) delete obj;
-    }
-};
+// CUDA error checking macro
+#define CUDA_CHECK(call) \
+    do { \
+        cudaError_t err = call; \
+        if (err != cudaSuccess) { \
+            std::cerr << "CUDA error at " << __FILE__ << ":" << __LINE__ << " - " \
+                      << cudaGetErrorString(err) << std::endl; \
+            exit(EXIT_FAILURE); \
+        } \
+    } while(0)
 
-// --- Helper: Load Engine File ---
-std::vector<char> loadEngineFile(const std::string& fileName) {
-    std::ifstream file(fileName, std::ios::binary | std::ios::ate);
-    if (!file.good()) throw std::runtime_error("Error reading engine file");
-    size_t size = file.tellg();
-    file.seekg(0, std::ios::beg);
-    std::vector<char> buffer(size);
-    file.read(buffer.data(), size);
-    return buffer;
-}
+// Color wheel constants
+const int RY = 15, YG = 6, GC = 4, CB = 11, BM = 13, MR = 6;
 
-// --- Preprocessing: OpenCV Mat -> Float Planar Vector (CHW) ---
-// Performs Resize -> Normalize (0-1) -> Normalize (-1 to 1) -> HWC to CHW
-void preprocessFrame(const cv::Mat& frame, int height, int width, std::vector<float>& host_buffer) {
-    if (frame.empty()) throw std::runtime_error("Input frame is empty");
-
-    cv::Mat processed_frame;
-    cv::cvtColor(frame, processed_frame, cv::COLOR_BGR2RGB);
-
-    cv::Mat resized;
-    cv::resize(processed_frame, resized, cv::Size(width, height));
-
-    // Convert to float and Normalize to 0-1
-    cv::Mat float_img;
-    resized.convertTo(float_img, CV_32F, 1.0 / 255.0);
-
-    // Normalize to -1 to 1: (x - 0.5) / 0.5
-    // HWC to CHW conversion loop
-    int vol_ch = height * width;
-    for (int c = 0; c < 3; ++c) {
-        for (int h = 0; h < height; ++h) {
-            for (int w = 0; w < width; ++w) {
-                float val = float_img.at<cv::Vec3f>(h, w)[c];
-                val = (val - 0.5f) / 0.5f;
-                host_buffer[c * vol_ch + h * width + w] = val;
-            }
-        }
-    }
-}
-
-// --- Color Wheel Helper ---
+// Helper to create color wheel for flow visualization
 cv::Mat makeColorwheel() {
     const int ncols = RY + YG + GC + CB + BM + MR;
     cv::Mat colorwheel(ncols, 1, CV_8UC3);
+
     int col = 0;
-    // RY
-    for (int i = 0; i < RY; ++i, ++col) colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255, 255 * i / RY, 0);
-    // YG
-    for (int i = 0; i < YG; ++i, ++col) colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255 - 255 * i / YG, 255, 0);
-    // GC
-    for (int i = 0; i < GC; ++i, ++col) colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(0, 255, 255 * i / GC);
-    // CB
-    for (int i = 0; i < CB; ++i, ++col) colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(0, 255 - 255 * i / CB, 255);
-    // BM
-    for (int i = 0; i < BM; ++i, ++col) colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255 * i / BM, 0, 255);
-    // MR
-    for (int i = 0; i < MR; ++i, ++col) colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255, 0, 255 - 255 * i / MR);
+    for (int i = 0; i < RY; ++i, ++col)
+        colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255, 255 * i / RY, 0);
+    for (int i = 0; i < YG; ++i, ++col)
+        colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255 - 255 * i / YG, 255, 0);
+    for (int i = 0; i < GC; ++i, ++col)
+        colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(0, 255, 255 * i / GC);
+    for (int i = 0; i < CB; ++i, ++col)
+        colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(0, 255 - 255 * i / CB, 255);
+    for (int i = 0; i < BM; ++i, ++col)
+        colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255 * i / BM, 0, 255);
+    for (int i = 0; i < MR; ++i, ++col)
+        colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255, 0, 255 - 255 * i / MR);
+    
     return colorwheel;
 }
 
-// --- Visualization: Raw Float Pointer (CHW) -> OpenCV Mat ---
-cv::Mat visualizeFlow(const std::vector<float>& flow_data, int h, int w) {
-    // flow_data is assumed to be 1x2xHxW (CHW) flattened
-    cv::Mat flow_mat(h, w, CV_32FC2);
+// Visualize optical flow as color image
+// Expected input: flow_data in CHW format [2, height, width]
+cv::Mat visualizeFlow(const float* flow_data, int height, int width) {
+    // flow_data is in CHW format: [2, H, W]
+    // Channel 0: U (horizontal flow), Channel 1: V (vertical flow)
     
-    int area = h * w;
-    const float* u_ptr = flow_data.data();          // Channel 0
-    const float* v_ptr = flow_data.data() + area;   // Channel 1
-
-    // Convert CHW (Planar) to HWC (Interleaved) for OpenCV
-    for(int i=0; i<h; ++i) {
-        for(int j=0; j<w; ++j) {
-            int idx = i*w + j;
-            flow_mat.at<cv::Vec2f>(i, j) = cv::Vec2f(u_ptr[idx], v_ptr[idx]);
-        }
-    }
-
-    cv::Mat flow_parts[2];
-    cv::split(flow_mat, flow_parts);
-    cv::Mat u = flow_parts[0], v = flow_parts[1];
+    cv::Mat u(height, width, CV_32F);
+    cv::Mat v(height, width, CV_32F);
+    
+    int channel_size = height * width;
+    std::memcpy(u.data, flow_data, channel_size * sizeof(float));
+    std::memcpy(v.data, flow_data + channel_size, channel_size * sizeof(float));
 
     cv::Mat magnitude, angle;
     cv::cartToPolar(u, v, magnitude, angle);
 
     double mag_max;
-    cv::minMaxLoc(magnitude, 0, &mag_max);
-    if (mag_max > 0) magnitude /= mag_max;
+    cv::minMaxLoc(magnitude, nullptr, &mag_max);
+    
+    std::cout << "Flow magnitude - max: " << mag_max << std::endl;
+    
+    if (mag_max > 0) {
+        magnitude /= mag_max;
+    }
 
     angle *= (1.0 / (2 * CV_PI));
-    angle += 0.5;
+    
+    // Wrap angle to [0, 1]
+    for (int i = 0; i < height; ++i) {
+        for (int j = 0; j < width; ++j) {
+            float& a = angle.at<float>(i, j);
+            while (a < 0) a += 1.0;
+            while (a >= 1.0) a -= 1.0;
+        }
+    }
 
     cv::Mat colorwheel = makeColorwheel();
     const int ncols = colorwheel.rows;
-    cv::Mat flow_color(flow_mat.size(), CV_8UC3);
+    cv::Mat flow_color(height, width, CV_8UC3);
 
-    for (int i = 0; i < flow_mat.rows; ++i) {
-        for (int j = 0; j < flow_mat.cols; ++j) {
+    for (int i = 0; i < height; ++i) {
+        for (int j = 0; j < width; ++j) {
             float mag = magnitude.at<float>(i, j);
             float ang = angle.at<float>(i, j);
 
@@ -158,199 +112,472 @@ cv::Mat visualizeFlow(const std::vector<float>& flow_data, int h, int w) {
             cv::Vec3b color;
             for (int ch = 0; ch < 3; ++ch) {
                 float col = (1 - f) * col0[ch] + f * col1[ch];
-                if (mag <= 1) col = 255 - mag * (255 - col);
-                else col *= 0.75;
+                if (mag <= 1) {
+                    col = 255 - mag * (255 - col);
+                } else {
+                    col *= 0.75;
+                }
                 color[ch] = static_cast<uchar>(col);
             }
+
             flow_color.at<cv::Vec3b>(i, j) = color;
         }
     }
+
     return flow_color;
 }
 
-// --- Main ---
+// Preprocess image for model input (converts to CHW format)
+void preprocessImage(const cv::Mat& image, float* buffer, int height, int width) {
+    cv::Mat resized, float_img;
+    cv::resize(image, resized, cv::Size(width, height));
+    resized.convertTo(float_img, CV_32F, 1.0 / 255.0);
+    
+    // Normalize: (x - 0.5) / 0.5
+    float_img = (float_img - 0.5) / 0.5;
+
+    // Convert HWC to CHW format
+    std::vector<cv::Mat> channels(3);
+    cv::split(float_img, channels);
+    
+    int channel_size = height * width;
+    for (int c = 0; c < 3; ++c) {
+        std::memcpy(buffer + c * channel_size, channels[c].data, channel_size * sizeof(float));
+    }
+}
+
+// Load TensorRT engine from file
+std::unique_ptr<nvinfer1::ICudaEngine> loadEngine(const std::string& engine_path) {
+    std::ifstream file(engine_path, std::ios::binary);
+    if (!file.good()) {
+        std::cerr << "Error: Cannot open engine file: " << engine_path << std::endl;
+        return nullptr;
+    }
+
+    file.seekg(0, std::ios::end);
+    size_t size = file.tellg();
+    file.seekg(0, std::ios::beg);
+
+    std::vector<char> engine_data(size);
+    file.read(engine_data.data(), size);
+    file.close();
+
+    std::unique_ptr<nvinfer1::IRuntime> runtime{nvinfer1::createInferRuntime(gLogger)};
+    if (!runtime) {
+        std::cerr << "Error: Failed to create TensorRT runtime" << std::endl;
+        return nullptr;
+    }
+
+    std::unique_ptr<nvinfer1::ICudaEngine> engine{
+        runtime->deserializeCudaEngine(engine_data.data(), size)
+    };
+    
+    if (!engine) {
+        std::cerr << "Error: Failed to deserialize engine" << std::endl;
+        return nullptr;
+    }
+
+    return engine;
+}
+
+// Print engine I/O information
+void printEngineInfo(nvinfer1::ICudaEngine* engine) {
+    std::cout << "\n=== TensorRT Engine Information ===" << std::endl;
+    int32_t nbIOTensors = engine->getNbIOTensors();
+    std::cout << "Total I/O tensors: " << nbIOTensors << std::endl;
+
+    for (int32_t i = 0; i < nbIOTensors; i++) {
+        const char* name = engine->getIOTensorName(i);
+        nvinfer1::TensorIOMode mode = engine->getTensorIOMode(name);
+        nvinfer1::Dims dims = engine->getTensorShape(name);
+        
+        std::cout << "\nTensor " << i << ":" << std::endl;
+        std::cout << "  Name: " << name << std::endl;
+        std::cout << "  Mode: " << (mode == nvinfer1::TensorIOMode::kINPUT ? "INPUT" : "OUTPUT") << std::endl;
+        std::cout << "  Shape: [";
+        for (int j = 0; j < dims.nbDims; j++) {
+            std::cout << dims.d[j];
+            if (j < dims.nbDims - 1) std::cout << ", ";
+        }
+        std::cout << "]" << std::endl;
+    }
+    std::cout << "====================================\n" << std::endl;
+}
+
+// Process two images and generate optical flow
+bool processImages(nvinfer1::ICudaEngine* engine, 
+                   const cv::Mat& img1, 
+                   const cv::Mat& img2,
+                   cv::Mat& flow_output,
+                   double& inference_time) {
+    
+    // Create execution context
+    std::unique_ptr<nvinfer1::IExecutionContext> context{engine->createExecutionContext()};
+    if (!context) {
+        std::cerr << "Error: Failed to create execution context" << std::endl;
+        return false;
+    }
+
+    // Get tensor names
+    const char* input1_name = nullptr;
+    const char* input2_name = nullptr;
+    const char* output_name = nullptr;
+
+    for (int32_t i = 0; i < engine->getNbIOTensors(); i++) {
+        const char* name = engine->getIOTensorName(i);
+        nvinfer1::TensorIOMode mode = engine->getTensorIOMode(name);
+        
+        if (mode == nvinfer1::TensorIOMode::kINPUT) {
+            if (!input1_name) input1_name = name;
+            else input2_name = name;
+        } else {
+            output_name = name;
+        }
+    }
+
+    if (!input1_name || !input2_name || !output_name) {
+        std::cerr << "Error: Could not find required tensor names" << std::endl;
+        return false;
+    }
+
+    std::cout << "Using tensors: " << input1_name << ", " << input2_name << " -> " << output_name << std::endl;
+
+    // Get dimensions
+    nvinfer1::Dims input_dims = engine->getTensorShape(input1_name);
+    nvinfer1::Dims output_dims = engine->getTensorShape(output_name);
+
+    // Set input shapes if dynamic
+    bool has_dynamic_shapes = false;
+    for (int i = 0; i < input_dims.nbDims; i++) {
+        if (input_dims.d[i] == -1) {
+            has_dynamic_shapes = true;
+            break;
+        }
+    }
+
+    if (has_dynamic_shapes) {
+        nvinfer1::Dims runtime_dims;
+        runtime_dims.nbDims = 4;
+        runtime_dims.d[0] = 1;      // batch
+        runtime_dims.d[1] = 3;      // channels
+        runtime_dims.d[2] = 520;    // height
+        runtime_dims.d[3] = 960;    // width
+        
+        context->setInputShape(input1_name, runtime_dims);
+        context->setInputShape(input2_name, runtime_dims);
+        
+        input_dims = runtime_dims;
+        output_dims = context->getTensorShape(output_name);
+    }
+
+    // Verify all dimensions are specified
+    if (!context->allInputDimensionsSpecified()) {
+        std::cerr << "Error: Not all input dimensions specified" << std::endl;
+        return false;
+    }
+
+    // Parse input dimensions
+    int batch = input_dims.d[0];
+    int channels = input_dims.d[1];
+    int height = input_dims.d[2];
+    int width = input_dims.d[3];
+    
+    size_t input_size = batch * channels * height * width * sizeof(float);
+
+    // Parse output dimensions - detect NCHW vs NHWC format
+    std::cout << "\n=== Output Tensor Analysis ===" << std::endl;
+    std::cout << "Raw output dims: [";
+    for (int i = 0; i < output_dims.nbDims; i++) {
+        std::cout << output_dims.d[i];
+        if (i < output_dims.nbDims - 1) std::cout << ", ";
+    }
+    std::cout << "]" << std::endl;
+
+    int out_batch, out_height, out_width, out_channels;
+    bool is_nchw = false;
+
+    if (output_dims.nbDims == 4) {
+        out_batch = output_dims.d[0];
+        
+        // Detect format: NCHW has channels=2 in position 1, NHWC has it in position 3
+        if (output_dims.d[1] == 2 || output_dims.d[1] < 10) {
+            // NCHW format: [batch, channels, height, width]
+            is_nchw = true;
+            out_channels = output_dims.d[1];
+            out_height = output_dims.d[2];
+            out_width = output_dims.d[3];
+            std::cout << "Detected format: NCHW [batch, channels, height, width]" << std::endl;
+        } else {
+            // NHWC format: [batch, height, width, channels]
+            is_nchw = false;
+            out_height = output_dims.d[1];
+            out_width = output_dims.d[2];
+            out_channels = output_dims.d[3];
+            std::cout << "Detected format: NHWC [batch, height, width, channels]" << std::endl;
+        }
+    } else {
+        std::cerr << "Error: Unexpected output dimensions count: " << output_dims.nbDims << std::endl;
+        return false;
+    }
+
+    size_t output_size = out_batch * out_channels * out_height * out_width * sizeof(float);
+
+    std::cout << "Input shape: [" << batch << ", " << channels << ", " << height << ", " << width << "]" << std::endl;
+    std::cout << "Output shape: [" << out_batch << ", " << out_channels << ", " << out_height << ", " << out_width << "]" << std::endl;
+    std::cout << "Output size: " << output_size << " bytes" << std::endl;
+
+    // Allocate device memory
+    float *d_input1, *d_input2, *d_output;
+    CUDA_CHECK(cudaMalloc(&d_input1, input_size));
+    CUDA_CHECK(cudaMalloc(&d_input2, input_size));
+    CUDA_CHECK(cudaMalloc(&d_output, output_size));
+
+    // Allocate and preprocess host memory
+    std::vector<float> h_input1(channels * height * width);
+    std::vector<float> h_input2(channels * height * width);
+    
+    cv::Mat img1_rgb, img2_rgb;
+    cv::cvtColor(img1, img1_rgb, cv::COLOR_BGR2RGB);
+    cv::cvtColor(img2, img2_rgb, cv::COLOR_BGR2RGB);
+    
+    preprocessImage(img1_rgb, h_input1.data(), height, width);
+    preprocessImage(img2_rgb, h_input2.data(), height, width);
+
+    // Copy to device
+    CUDA_CHECK(cudaMemcpy(d_input1, h_input1.data(), input_size, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(d_input2, h_input2.data(), input_size, cudaMemcpyHostToDevice));
+
+    // Set tensor addresses
+    context->setTensorAddress(input1_name, d_input1);
+    context->setTensorAddress(input2_name, d_input2);
+    context->setTensorAddress(output_name, d_output);
+
+    // Create CUDA stream
+    cudaStream_t stream;
+    CUDA_CHECK(cudaStreamCreate(&stream));
+
+    // Run inference
+    auto start = std::chrono::high_resolution_clock::now();
+    bool success = context->enqueueV3(stream);
+    CUDA_CHECK(cudaStreamSynchronize(stream));
+    auto end = std::chrono::high_resolution_clock::now();
+    
+    inference_time = std::chrono::duration<double>(end - start).count();
+
+    if (!success) {
+        std::cerr << "Error: Inference failed" << std::endl;
+        cudaFree(d_input1);
+        cudaFree(d_input2);
+        cudaFree(d_output);
+        cudaStreamDestroy(stream);
+        return false;
+    }
+
+    // Copy output back to host
+    std::vector<float> h_output(out_channels * out_height * out_width);
+    CUDA_CHECK(cudaMemcpy(h_output.data(), d_output, output_size, cudaMemcpyDeviceToHost));
+
+    // Convert to CHW format if needed for visualization
+    std::vector<float> flow_chw;
+    
+    if (is_nchw) {
+        // Already in CHW format [2, H, W]
+        std::cout << "Output already in CHW format, using directly" << std::endl;
+        flow_chw = h_output;
+    } else {
+        // Convert from NHWC [H, W, 2] to CHW [2, H, W]
+        std::cout << "Converting NHWC to CHW format..." << std::endl;
+        flow_chw.resize(out_channels * out_height * out_width);
+        
+        for (int h = 0; h < out_height; h++) {
+            for (int w = 0; w < out_width; w++) {
+                for (int c = 0; c < out_channels; c++) {
+                    // NHWC index: [h, w, c]
+                    int nhwc_idx = (h * out_width + w) * out_channels + c;
+                    // CHW index: [c, h, w]
+                    int chw_idx = c * (out_height * out_width) + h * out_width + w;
+                    
+                    flow_chw[chw_idx] = h_output[nhwc_idx];
+                }
+            }
+        }
+    }
+
+    // Debug: print some flow values
+    std::cout << "Sample flow values (first 10 pixels):" << std::endl;
+    for (int i = 0; i < std::min(10, out_height * out_width); i++) {
+        float u = flow_chw[i];
+        float v = flow_chw[out_height * out_width + i];
+        std::cout << "  Pixel " << i << ": u=" << u << ", v=" << v << std::endl;
+    }
+
+    // Visualize flow (expects CHW format [2, H, W])
+    flow_output = visualizeFlow(flow_chw.data(), out_height, out_width);
+
+    // Cleanup
+    cudaFree(d_input1);
+    cudaFree(d_input2);
+    cudaFree(d_output);
+    cudaStreamDestroy(stream);
+
+    return true;
+}
+
 int main(int argc, char** argv) {
     if (argc < 3) {
         std::cerr << "Usage: " << argv[0] << " <mode> <engine_path> [video_path | image1_path image2_path]\n";
-        std::cerr << "Note: engine_path must be a TensorRT .engine/.plan file, NOT a .pt file.\n";
+        std::cerr << "Modes:\n";
+        std::cerr << "  video: Process a video file\n";
+        std::cerr << "  image: Process two images\n";
         return -1;
     }
 
     std::string mode = argv[1];
-    std::string model_path = argv[2];
-    std::string video_path, image1_path, image2_path;
+    std::string engine_path = argv[2];
 
-    if (mode == "video") {
-        if (argc != 4) return -1;
-        video_path = argv[3];
-    } else if (mode == "image") {
-        if (argc != 5) return -1;
-        image1_path = argv[3];
-        image2_path = argv[4];
-    }
-
-    // 1. Init TensorRT
-    std::unique_ptr<nvinfer1::IRuntime> runtime(nvinfer1::createInferRuntime(gLogger));
-    if (!runtime) return -1;
-
-    // 2. Load Engine
-    auto engineData = loadEngineFile(model_path);
-    std::unique_ptr<nvinfer1::ICudaEngine> engine(runtime->deserializeCudaEngine(engineData.data(), engineData.size()));
+    // Load engine
+    auto engine = loadEngine(engine_path);
     if (!engine) {
-        std::cerr << "Failed to load engine. Ensure it is a valid TensorRT 10.x engine file." << std::endl;
         return -1;
     }
 
-    // 3. Create Context
-    std::unique_ptr<nvinfer1::IExecutionContext> context(engine->createExecutionContext());
-    if (!context) return -1;
+    printEngineInfo(engine.get());
 
-    // 4. Setup Buffers & Dimensions
-    // Defined in original snippet
-    const int h = 520; 
-    const int w = 960;
-    const int c = 3;
-    const int input_size = c * h * w;
-    // Flow output is usually 2 channels
-    const int output_c = 2;
-    const int output_size = output_c * h * w;
-
-    // Host Buffers
-    std::vector<float> h_input1(input_size);
-    std::vector<float> h_input2(input_size);
-    std::vector<float> h_output(output_size);
-
-    // Device Buffers
-    void *d_input1 = nullptr, *d_input2 = nullptr, *d_output = nullptr;
-    CHECK_CUDA(cudaMalloc(&d_input1, input_size * sizeof(float)));
-    CHECK_CUDA(cudaMalloc(&d_input2, input_size * sizeof(float)));
-    CHECK_CUDA(cudaMalloc(&d_output, output_size * sizeof(float)));
-
-    // Bind tensors to context (TensorRT 10 specific way using names)
-    context->setInputTensorAddress(INPUT_BLOB_NAME_1, d_input1);
-    context->setInputTensorAddress(INPUT_BLOB_NAME_2, d_input2);
-    context->setTensorAddress(OUTPUT_BLOB_NAME, d_output); // 'setTensorAddress' works for output
-
-    cudaStream_t stream;
-    CHECK_CUDA(cudaStreamCreate(&stream));
-
-    auto total_start_time = std::chrono::high_resolution_clock::now();
+    auto total_start = std::chrono::high_resolution_clock::now();
     double total_inference_time = 0.0;
     int frame_count = 0;
 
-    try {
-        if (mode == "video") {
-            cv::VideoCapture cap(video_path);
-            if (!cap.isOpened()) throw std::runtime_error("Cannot open video");
-
-            int f_w = cap.get(cv::CAP_PROP_FRAME_WIDTH);
-            int f_h = cap.get(cv::CAP_PROP_FRAME_HEIGHT);
-            double fps = cap.get(cv::CAP_PROP_FPS);
-            
-            cv::VideoWriter video_out("output.avi", cv::VideoWriter::fourcc('M','J','P','G'), fps, cv::Size(f_w * 2, f_h));
-            
-            cv::Mat frame, prev_frame, output_frame, display_frame;
-
-            while (cap.read(frame)) {
-                frame_count++;
-                // keep copy for display/process
-                if (prev_frame.empty()) {
-                    prev_frame = frame.clone();
-                    continue;
-                }
-
-                // Preprocess (CPU HWC -> CHW Planar)
-                preprocessFrame(prev_frame, h, w, h_input1);
-                preprocessFrame(frame, h, w, h_input2);
-
-                auto inf_start = std::chrono::high_resolution_clock::now();
-
-                // H2D
-                CHECK_CUDA(cudaMemcpyAsync(d_input1, h_input1.data(), input_size * sizeof(float), cudaMemcpyHostToDevice, stream));
-                CHECK_CUDA(cudaMemcpyAsync(d_input2, h_input2.data(), input_size * sizeof(float), cudaMemcpyHostToDevice, stream));
-
-                // Inference (EnqueueV3 is TRT 10 standard)
-                bool status = context->enqueueV3(stream);
-                if (!status) std::cerr << "Inference failed" << std::endl;
-
-                // D2H
-                CHECK_CUDA(cudaMemcpyAsync(h_output.data(), d_output, output_size * sizeof(float), cudaMemcpyDeviceToHost, stream));
-                cudaStreamSynchronize(stream);
-
-                auto inf_end = std::chrono::high_resolution_clock::now();
-                double inf_sec = std::chrono::duration<double>(inf_end - inf_start).count();
-                total_inference_time += inf_sec;
-                std::cout << "Frame " << frame_count << " inf: " << inf_sec << "s" << std::endl;
-
-                // Visualization
-                output_frame = visualizeFlow(h_output, h, w); // Uses model dimensions
-                cv::resize(output_frame, output_frame, cv::Size(f_w, f_h)); // Back to video dim
-
-                display_frame = cv::Mat(f_h, f_w * 2, CV_8UC3);
-                frame.copyTo(display_frame(cv::Rect(0, 0, f_w, f_h)));
-                output_frame.copyTo(display_frame(cv::Rect(f_w, 0, f_w, f_h)));
-
-                #ifdef SHOW_IMAGE
-                cv::imshow("Flow", display_frame);
-                if(cv::waitKey(1) == 'q') break;
-                #endif
-                
-                video_out.write(display_frame);
-                prev_frame = frame.clone();
-            }
-        } else if (mode == "image") {
-            cv::Mat img1 = cv::imread(image1_path);
-            cv::Mat img2 = cv::imread(image2_path);
-            if(img1.empty() || img2.empty()) throw std::runtime_error("Load img failed");
-            
-            frame_count = 1;
-            int f_w = img1.cols;
-            int f_h = img1.rows;
-
-            preprocessFrame(img1, h, w, h_input1);
-            preprocessFrame(img2, h, w, h_input2);
-
-            auto inf_start = std::chrono::high_resolution_clock::now();
-
-            CHECK_CUDA(cudaMemcpyAsync(d_input1, h_input1.data(), input_size * sizeof(float), cudaMemcpyHostToDevice, stream));
-            CHECK_CUDA(cudaMemcpyAsync(d_input2, h_input2.data(), input_size * sizeof(float), cudaMemcpyHostToDevice, stream));
-            
-            context->enqueueV3(stream);
-            
-            CHECK_CUDA(cudaMemcpyAsync(h_output.data(), d_output, output_size * sizeof(float), cudaMemcpyDeviceToHost, stream));
-            cudaStreamSynchronize(stream);
-
-            auto inf_end = std::chrono::high_resolution_clock::now();
-            total_inference_time += std::chrono::duration<double>(inf_end - inf_start).count();
-
-            cv::Mat output_frame = visualizeFlow(h_output, h, w);
-            cv::resize(output_frame, output_frame, cv::Size(f_w, f_h));
-            
-            cv::Mat display_frame(f_h, f_w * 2, CV_8UC3);
-            img1.copyTo(display_frame(cv::Rect(0, 0, f_w, f_h)));
-            output_frame.copyTo(display_frame(cv::Rect(f_w, 0, f_w, f_h)));
-
-            cv::imwrite("output_flow_trt.jpg", display_frame);
-            std::cout << "Saved output_flow_trt.jpg" << std::endl;
+    if (mode == "video") {
+        if (argc != 4) {
+            std::cerr << "Error: video mode requires <engine_path> <video_path>\n";
+            return -1;
         }
 
-    } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << std::endl;
+        std::string video_path = argv[3];
+        cv::VideoCapture cap(video_path);
+        if (!cap.isOpened()) {
+            std::cerr << "Error: Cannot open video: " << video_path << std::endl;
+            return -1;
+        }
+
+        int frame_width = cap.get(cv::CAP_PROP_FRAME_WIDTH);
+        int frame_height = cap.get(cv::CAP_PROP_FRAME_HEIGHT);
+        double fps = cap.get(cv::CAP_PROP_FPS);
+
+        cv::VideoWriter video_out("output_flow_trt.avi",
+                                 cv::VideoWriter::fourcc('M','J','P','G'),
+                                 fps,
+                                 cv::Size(frame_width * 2, frame_height));
+
+        cv::Mat frame, prev_frame;
+        
+        while (cap.read(frame)) {
+            if (prev_frame.empty()) {
+                prev_frame = frame.clone();
+                continue;
+            }
+
+            frame_count++;
+            std::cout << "\n=== Processing frame " << frame_count << " ===" << std::endl;
+
+            cv::Mat flow_output;
+            double inference_time;
+            
+            if (!processImages(engine.get(), prev_frame, frame, flow_output, inference_time)) {
+                std::cerr << "Error processing frame " << frame_count << std::endl;
+                break;
+            }
+
+            total_inference_time += inference_time;
+            std::cout << "Inference time: " << inference_time << "s" << std::endl;
+
+            // Resize flow to match frame size
+            cv::Mat flow_resized;
+            cv::resize(flow_output, flow_resized, cv::Size(frame_width, frame_height));
+
+            // Create side-by-side display
+            cv::Mat display(frame_height, frame_width * 2, CV_8UC3);
+            frame.copyTo(display(cv::Rect(0, 0, frame_width, frame_height)));
+            flow_resized.copyTo(display(cv::Rect(frame_width, 0, frame_width, frame_height)));
+
+#ifdef SHOW_IMAGE
+            cv::imshow("Original vs Optical Flow", display);
+            if (cv::waitKey(1) == 'q') break;
+#endif
+
+            video_out.write(display);
+            prev_frame = frame.clone();
+        }
+
+        cap.release();
+        video_out.release();
+        std::cout << "\nSaved output_flow_trt.avi" << std::endl;
+
+    } else if (mode == "image") {
+        if (argc != 5) {
+            std::cerr << "Error: image mode requires <engine_path> <image1_path> <image2_path>\n";
+            return -1;
+        }
+
+        std::string image1_path = argv[3];
+        std::string image2_path = argv[4];
+
+        cv::Mat img1 = cv::imread(image1_path);
+        cv::Mat img2 = cv::imread(image2_path);
+
+        if (img1.empty() || img2.empty()) {
+            std::cerr << "Error: Cannot load images" << std::endl;
+            return -1;
+        }
+
+        frame_count = 1;
+        cv::Mat flow_output;
+        double inference_time;
+
+        std::cout << "\n=== Processing image pair ===" << std::endl;
+
+        if (!processImages(engine.get(), img1, img2, flow_output, inference_time)) {
+            std::cerr << "Error processing images" << std::endl;
+            return -1;
+        }
+
+        total_inference_time = inference_time;
+
+        // Resize flow to match image size
+        cv::Mat flow_resized;
+        cv::resize(flow_output, flow_resized, cv::Size(img1.cols, img1.rows));
+
+        // Create side-by-side display
+        cv::Mat display(img1.rows, img1.cols * 2, CV_8UC3);
+        img1.copyTo(display(cv::Rect(0, 0, img1.cols, img1.rows)));
+        flow_resized.copyTo(display(cv::Rect(img1.cols, 0, img1.cols, img1.rows)));
+
+#ifdef SHOW_IMAGE
+        cv::imshow("Image1 vs Flow", display);
+        cv::waitKey(0);
+#endif
+
+        cv::imwrite("output_flow_trt.jpg", display);
+        std::cout << "\nSaved output_flow_trt.jpg" << std::endl;
+
+    } else {
+        std::cerr << "Error: Invalid mode. Choose 'video' or 'image'" << std::endl;
+        return -1;
     }
 
-    // Cleanup
-    cudaStreamDestroy(stream);
-    cudaFree(d_input1);
-    cudaFree(d_input2);
-    cudaFree(d_output);
-
-    // TRT objects (engine, runtime, context) handled by unique_ptr
-    // Note: In strict TRT C++, 'delete' works if the object was created via create* methods and 
-    // the headers define the virtual destructor correctly, which 10.x does.
-
     auto total_end = std::chrono::high_resolution_clock::now();
-    std::cout << "Total time: " << std::chrono::duration<double>(total_end - total_start_time).count() << "s" << std::endl;
-    std::cout << "Avg Inference: " << (frame_count ? total_inference_time/frame_count : 0) << "s" << std::endl;
+    double total_time = std::chrono::duration<double>(total_end - total_start).count();
 
+    // Print summary
+    std::cout << "\n=== Processing Summary ===" << std::endl;
+    std::cout << "Total frames: " << frame_count << std::endl;
+    std::cout << "Total time: " << total_time << "s" << std::endl;
+    if (mode == "video" && frame_count > 0) {
+        std::cout << "Average FPS: " << frame_count / total_time << std::endl;
+    }
+    std::cout << "Total inference time: " << total_inference_time << "s" << std::endl;
+    std::cout << "Avg inference time: " << total_inference_time / frame_count << "s" << std::endl;
+
+    cv::destroyAllWindows();
     return 0;
 }
