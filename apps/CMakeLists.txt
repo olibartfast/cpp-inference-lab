@@ -1,0 +1,3 @@
+add_executable(foundation_stereo_app foundation_stereo_app.cpp)
+target_compile_options(foundation_stereo_app PRIVATE ${PROJECT_WARNING_FLAGS})
+target_link_libraries(foundation_stereo_app PRIVATE foundationstereo::foundation_stereo)

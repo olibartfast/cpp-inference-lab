@@ -1,0 +1,11 @@
+build/
+build-*/
+*.onnx
+*.pth
+*.pt
+*.engine
+*.trt
+*.npy
+__pycache__/
+*.pyc
+.venv/

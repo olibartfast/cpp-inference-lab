@@ -1,0 +1,4 @@
+add_executable(foundation_stereo_tests unit/test_foundation_stereo.cpp)
+target_compile_options(foundation_stereo_tests PRIVATE ${PROJECT_WARNING_FLAGS})
+target_link_libraries(foundation_stereo_tests PRIVATE foundationstereo::foundation_stereo GTest::gtest_main)
+add_test(NAME FoundationStereoTests COMMAND foundation_stereo_tests)
