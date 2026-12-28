@@ -67,9 +67,12 @@ never required at C++ inference time.
 
 ## Licensing
 
-This C++ port is distributed under the NVIDIA License in [`LICENSE`](LICENSE), matching the
-upstream FoundationFlow license. Third-party code, model weights and showcase data remain under
-their own licenses as detailed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); the DINOv3
-License text is in [`LICENSES/DINOv3-LICENSE.md`](LICENSES/DINOv3-LICENSE.md). This repository
-does not bundle the FoundationFlow or DINOv3 weights. Review all licenses before use or
-redistribution.
+The original C++ code in this repository is released under the MIT License in
+[`LICENSE`](LICENSE). FoundationFlow itself is an NVIDIA project; the upstream FoundationFlow
+code, checkpoint weights, and anything derived from them (e.g. reference fixtures and raw model
+outputs in `evidence/`) remain subject to NVIDIA's FoundationFlow license, reproduced in
+[`LICENSES/FoundationFlow-NVIDIA-LICENSE.txt`](LICENSES/FoundationFlow-NVIDIA-LICENSE.txt).
+Other third-party code, model weights and showcase data remain under their own licenses as
+detailed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); the DINOv3 License text is in
+[`LICENSES/DINOv3-LICENSE.md`](LICENSES/DINOv3-LICENSE.md). This repository does not bundle the
+FoundationFlow or DINOv3 weights. Review all licenses before use or redistribution.

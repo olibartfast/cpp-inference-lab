@@ -41,8 +41,9 @@ least 30 seconds: title card + sequence filmstrip, then for each consecutive pai
 C++ outputs with its value range, and a full overview (the sequence continues seamlessly into
 the next pair). The extra duration is offline rendering of the captured C++ outputs only — no
 synthetic outputs and no extra inference. These are representative showcase samples, not
-official benchmark test pairs. License/provenance notes are in `THIRD_PARTY_NOTICES.md`; full
-license is in `LICENSE`.
+official benchmark test pairs. License/provenance notes are in `THIRD_PARTY_NOTICES.md`; the
+C++ port code is MIT-licensed in `LICENSE`, and the upstream FoundationFlow NVIDIA license text
+is in `LICENSES/FoundationFlow-NVIDIA-LICENSE.txt`.
 
 ## Single-pair showcase (earlier iteration)
 

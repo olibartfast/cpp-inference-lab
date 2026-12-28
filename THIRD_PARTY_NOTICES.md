@@ -1,17 +1,21 @@
 # Third-Party Notices
 
-This repository is a C++20 inference port of
+The original C++20 port, applications, scripts, tests, and documentation in this repository are
+licensed under the MIT License in [`LICENSE`](LICENSE) (Copyright (c) 2026 Francesco Oliva).
+
+This project is an independent C++ inference port of
 [FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) (upstream commit
-`62f8dfbddf5872aba05513385640edcb49d37aca`) and is distributed under the NVIDIA License in
-`LICENSE`. That license covers NVIDIA's original code and NVIDIA's modifications; third-party
-code, model weights and data remain under their own licenses, as listed below. Nothing in the
-NVIDIA License restricts the rights those licenses grant.
+`62f8dfbddf5872aba05513385640edcb49d37aca`). FoundationFlow itself, its model checkpoint, and
+materials derived from them remain governed by NVIDIA's license, reproduced in
+[`LICENSES/FoundationFlow-NVIDIA-LICENSE.txt`](LICENSES/FoundationFlow-NVIDIA-LICENSE.txt);
+that upstream license does not apply to this repository's original C++ code. Other third-party
+code, model weights, and data remain under their own licenses, as listed below.
 
-## Code and algorithms adapted into this repository
+## Upstream references and third-party components
 
-| Upstream project and revision | License and copyright | Adapted into |
+| Upstream project and revision | License and copyright | Use in this repository |
 |---|---|---|
-| [FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) @ `62f8dfbddf5872aba05513385640edcb49d37aca` | NVIDIA License (see `LICENSE`). Copyright (c) 2026-Present, NVIDIA Corporation & affiliates | C++ model port and pipeline (`src/models/**`, `src/core/**`, `include/foundationflow/**`, `apps/**`), offline converter (`deploy/convert_checkpoint.py`), reference oracle (`reference/generate_reference.py`), and benchmark/evaluation protocols described in `docs/` |
+| [FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) @ `62f8dfbddf5872aba05513385640edcb49d37aca` | NVIDIA License, full text in `LICENSES/FoundationFlow-NVIDIA-LICENSE.txt` (applies to upstream FoundationFlow, not to this port's original MIT-licensed C++ code). Copyright (c) 2026-Present, NVIDIA Corporation & affiliates | Model architecture, config/tensor contracts, and behavior implemented by the C++ port (`src/models/**`, `src/core/**`, `include/foundationflow/**`, `apps/**`); reference oracle (`reference/generate_reference.py`) imports upstream Python code; offline converter (`deploy/convert_checkpoint.py`); benchmark/evaluation protocols described in `docs/` |
 | [DINOv3](https://github.com/facebookresearch/dinov3) @ `6876159a11b4df116f30f667f8c9888617df0751` | DINOv3 License (full text in `LICENSES/DINOv3-LICENSE.md`). Copyright (c) Meta Platforms, Inc. and affiliates | Inference-only ViT/axial-RoPE implementation in `src/models/dinov3.cpp`; the FoundationFlow checkpoint embeds Meta's DINOv3 ViT-L/16 LVD-1689M weights unmodified under `backbone.dinov3.vit.*` |
 | [RAFT-3D](https://github.com/princeton-vl/RAFT-3D) @ `877eb806cd0261ec828c684b41ecdb2490dccbb3`, as modified in [MS-RAFT-3D](https://github.com/cv-stuttgart/MS-RAFT-3D) @ `418af6b342135231fc9bc1c42ea911998f100bbe` | BSD 3-Clause. Copyright (c) 2020, Princeton Vision & Learning Lab; Copyright (c) 2025 Jakob Schmid | Correlation sampling, convex upsampling and ConvGRU update-block algorithms ported to `src/models/decoder.cpp` |
 | [flow_library](https://github.com/cv-stuttgart/flow_library) @ `8454aed75172b230304ea9942b95626b99106534` | MIT. Copyright (c) 2022 Lukas Mehl | Flow/disparity I/O conventions referenced by the offline reference and benchmark tooling |
@@ -21,15 +25,16 @@ NVIDIA License restricts the rights those licenses grant.
 
 The upstream `foundationflow_v1.pth` checkpoint and the converted `FFW1`
 `foundationflow_v1.ffweights` file are **not bundled** in this repository; they are downloaded
-and converted locally. The checkpoint is distributed by NVIDIA under the NVIDIA License and
-includes Meta's DINOv3 ViT-L/16 weights under the DINOv3 License (full text in
-`LICENSES/DINOv3-LICENSE.md`). Review both licenses before use or redistribution.
+and converted locally. The checkpoint is distributed by NVIDIA under the NVIDIA License
+(`LICENSES/FoundationFlow-NVIDIA-LICENSE.txt`) and includes Meta's DINOv3 ViT-L/16 weights
+under the DINOv3 License (full text in `LICENSES/DINOv3-LICENSE.md`). Review both licenses
+before use or redistribution.
 
 ## Data and media included in this repository
 
 | Files | Source and license |
 |---|---|
-| `tests/fixtures/demo_640_fp32/` | Reference tensors generated from the upstream FoundationFlow PyTorch oracle and the DROID demo pair (DROID data CC BY 4.0; see below). Reference tensors are derivative outputs of upstream NVIDIA code/weights, under the NVIDIA License; not for commercial use. |
+| `tests/fixtures/demo_640_fp32/` | Reference tensors generated from the upstream FoundationFlow PyTorch oracle and the DROID demo pair (DROID data CC BY 4.0; see below). Reference tensors are derivative outputs of upstream NVIDIA code/weights, under the upstream NVIDIA License (`LICENSES/FoundationFlow-NVIDIA-LICENSE.txt`); not for commercial use. |
 | `evidence/showcase/` (pairs showcase video, panels, outputs, logs) | Generated from representative samples of KITTI 2015 (cvlibs.net), Spring (DaRUS doi:10.18419/darus-3376), ADT-Flow / Project Aria ADT (Project Aria terms), Dynamic Replica (CC BY-NC 4.0), Panoptic Studio / TAPVid-3D (Panoptic Studio terms; TAPVid-3D), and DROID-Flow (DROID CC BY 4.0). Rendered panels/video embed frames from those sources; raw `.npy` outputs are derivative model outputs. Showcase artifacts are for non-commercial research demonstration only and remain subject to each source dataset's license. |
 | `evidence/sequence_showcase/` (sequence showcase video, panels, outputs, logs, benchmark report) | Same source datasets as above, using consecutive video frames (KITTI raw drive 0001, Spring scene 0012, Project Aria ADT test clip, Dynamic Replica preview clip, Panoptic Studio `basketball_1`, DROID episode `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`). Same non-commercial demonstration terms; source datasets are not redistributed beyond the rendered frames in the showcase panels/video. |
 | `scripts/showcase_depth.py`, depth maps in evidence outputs | Offline demo prep uses Depth Anything V2 Metric Small (`depth-anything/Depth-Anything-V2-Metric-{Indoor,Outdoor}-Small-hf`, Apache-2.0); model weights are not bundled. |

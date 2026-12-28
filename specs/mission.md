@@ -33,8 +33,9 @@ pinned upstream PyTorch reference.
   export and reference generation.
 - Latency and peak GPU memory are measured on the target NVIDIA GPU. NVIDIA Brev runs are
   single-shot, evidence is copied locally, and the instance is closed immediately afterwards.
-- License constraints are documented: NVIDIA non-commercial research license for FoundationFlow
-  code/weights and the DINOv3 license for backbone weights.
+- License constraints are documented: MIT for the original C++ port code, NVIDIA non-commercial
+  research license for upstream FoundationFlow code/weights, and the DINOv3 license for
+  backbone weights.
 
 ## Principles
 
