@@ -101,3 +101,10 @@ This repository provides ONNX Runtime execution only (no TensorRT engine builder
 validated against the official `23-51-11` checkpoint exported at 448×672 with the FoundationFlow
 runtime contract; see FoundationFlow's `docs/depth-frontends.md` and evidence. No weights or
 generated media are stored in Git.
+
+## License
+
+The original C++ code and documentation in this repository are released under the MIT License
+in [`LICENSE`](LICENSE). This does not change the terms of upstream NVlabs/FoundationStereo code
+or its `23-51-11` checkpoint, which are under NVIDIA's non-commercial license; no weights are
+bundled in this repository.
