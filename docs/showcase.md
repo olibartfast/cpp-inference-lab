@@ -30,8 +30,7 @@ public outputs: `flow2d`, `inverse_depth_change`, `flow3d`, and `depth2`.
   benchmark JSONs under `evidence/sequence_showcase/`; summary in `docs/benchmarks.md`.
 - **Evidence archive:** the compact raw-output/benchmark archive
   (`long_sequence_evidence_pack.tar.gz`, SHA-256 in `validation_log.txt`) is not committed to
-  Git; it was prepared for GitHub Release publication pending repository push/release
-  authorization. See `docs/benchmarks.md` and `THIRD_PARTY_NOTICES.md`.
+  Git; it was prepared for GitHub Release publication pending owner release authorization. See `docs/benchmarks.md` and `THIRD_PARTY_NOTICES.md`.
 
 | # | Domain | Real source sequence (30.0 s task clip) | Source fps | Sampling | Frames | C++ pairs | Frame source preprocessing |
 |---|---|---|---|---:|---:|---:|---|
@@ -148,7 +147,7 @@ The earlier static-pair showcase remains available for reference:
   `evidence/showcase/validation_log.txt`, `evidence/showcase/parity_report.txt`
 - **Evidence archive:** `showcase_evidence_pack.tar.gz` (removed from Git HEAD; legacy raw
   outputs, panels, manifest, logs, and unit-test/parity reports; available in repository history
-  and staging for release publication pending push/release authorization)
+  and staging for release publication pending owner release authorization)
 
 Its six input samples were KITTI 2015 training pair `000000_10/11`, Spring train scene `0012`
 frames `0030/0031`, Project Aria ADT test `video.vrs` frames 0/1, Dynamic Replica preview

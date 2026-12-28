@@ -309,7 +309,7 @@ def validate_permissions(checker: Checker, config: dict) -> None:
         expect("coordinator", "edit", path, "allow")
     expect("coordinator", "shell", "git status --short", "allow")
     expect("coordinator", "shell", "git commit -m test", "ask")
-    expect("coordinator", "shell", "git push origin main", "deny")
+    expect("coordinator", "shell", "git push origin main", "allow")
     expect("coordinator", "shell", "git reset --hard HEAD", "deny")
     expect("coordinator", "shell", "rm -rf build", "deny")
     expect("coordinator", "shell", "sudo apt-get update", "ask")

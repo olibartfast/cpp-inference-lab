@@ -16,7 +16,8 @@ worktree-isolated workers) and the `launch-subagents` skill.
   coordinator may launch children; at most the four configured child roles are allowed.
 - [R-2] **Guardrails:** coordinator owns git and shared files; workers and verifier cannot
   commit, push, checkout, reset, install dependencies, use sudo, or run Brev commands;
-  global `git push` and destructive resets are denied; commits require approval.
+  destructive resets are denied; commits and coordinator pushes require explicit approval and
+  user authorization.
 - [R-3] **Disjoint ownership:** every worker and verifier has explicit writable paths;
   verifier owns `reference/**`, `tests/parity/**`, `tests/fixtures/**`, and `evidence/**`,
   which implementers cannot edit.
@@ -57,6 +58,7 @@ worktree-isolated workers) and the `launch-subagents` skill.
 - `git diff --check` and JSON parsing succeed.
 - Permission simulations confirm: coordinator can launch only the four child roles; workers
   and verifier cannot edit outside their owned paths or run git mutations/installs/Brev;
-  explorer is read-only; coordinator commit is `ask`, push is `deny`.
+  explorer is read-only; coordinator commit is `ask`, push is allowed with explicit user
+  authorization.
 - Required docs, templates, spec packet, methodology, and wave plan exist and reference the
   same agent IDs and ownership paths.

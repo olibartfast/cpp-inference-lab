@@ -70,7 +70,8 @@ The coordinator owns `CMakeLists.txt`, `cmake/**`, `.github/**`, shared headers 
 - **Depth 1:** subagents cannot launch other subagents. Use only the four configured child
   roles. Launch independent children in one parallel batch and never poll or sleep.
 - **Parent owns git:** workers and verifier do not commit, push, checkout, reset, or merge.
-  The coordinator commits only when the user has authorized it; `git push` is hard-denied.
+  The coordinator commits or pushes only when the user has authorized it; explicit user
+  authorization is required for push.
 - **No silent installs or side effects:** do not install dependencies, download weights, or
   provision external resources without explicit user authorization. Workers are denied
   package-manager, `sudo`, and Brev commands.

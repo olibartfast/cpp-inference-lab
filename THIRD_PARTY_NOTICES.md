@@ -43,7 +43,7 @@ Large raw-output evidence archives are not committed to Git. The legacy archives
 (`showcase_evidence_pack.tar.gz`, `sequence_evidence_pack_legacy_17pairs.tar.gz`) were removed
 from the current tree and the new compact archive `long_sequence_evidence_pack.tar.gz` was
 prepared during validation for publication as GitHub Release assets; publication is pending
-repository push/release authorization. These archives remain subject to the same non-commercial
+owner release authorization. These archives remain subject to the same non-commercial
 research demonstration and source-dataset terms described above. The repository history still
 contains earlier copies of the legacy archives; removing them from history requires an
 owner-approved history rewrite.

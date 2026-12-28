@@ -15,7 +15,7 @@ orient itself from `AGENTS.md`.
 1. **Project config** — `.opencode/opencode.json`
    - set `default_agent: coordinator`; `experimental.subagent_depth: 1`;
    - point worktrees at `../foundationflow-worktrees`;
-   - add global commit-ask/push-deny, destructive and install/Brev prompts;
+   - add global commit-ask, destructive and install/Brev prompts; coordinator push allowed with explicit user authorization;
    - define per-agent `permissions` using ordered rules (last match wins).
 2. **Agent prompts** — `.opencode/agents/{coordinator,explorer,export-worker,kernel-worker,verifier}.md`
    - fresh-context role instructions, ownership, checks, stop conditions, return formats;

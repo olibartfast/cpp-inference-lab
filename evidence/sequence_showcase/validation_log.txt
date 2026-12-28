@@ -238,7 +238,7 @@ random-weight parity: passed=True, threshold=0.001, seed=1234, max_abs_diff=1.06
 - Demo I/O: rejects Fortran-order .npy and non-16-bit depth PNG; validates finite/nonzero intrinsics and >=4*coarsest_scale padded dimensions before inference; reports write failures.
 - Camera-motion fusion uses a local cloned generator (seed 0) without reseeding the global RNG; deterministic unit test added.
 - eval_parity.py enforces thresholds, missing refs, empty jobs, non-finite outputs, and exits nonzero on failure.
-- Large evidence archives are removed from Git HEAD and prepared for GitHub Release publication (pending push/release authorization); repo history bloat remains until owner-approved history rewrite.
+- Large evidence archives are removed from Git HEAD and prepared for GitHub Release publication (pending owner release authorization); repo history bloat remains until owner-approved history rewrite.
 
 --- important limitations ---
 - Showcase outputs use offline Depth Anything V2 Metric Small depth and resized inputs; they are not the official paper Appendix C benchmark inputs/GT and no accuracy/leaderboard metric is claimed.

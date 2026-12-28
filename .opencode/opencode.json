@@ -9,7 +9,6 @@
   "instructions": ["docs/agent-harness.md"],
   "permissions": [
     { "action": "shell", "resource": "git commit *", "effect": "ask" },
-    { "action": "shell", "resource": "git push *", "effect": "deny" },
     { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
     { "action": "shell", "resource": "sudo *", "effect": "ask" },

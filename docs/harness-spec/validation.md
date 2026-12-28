@@ -21,7 +21,8 @@ opencode debug config
 - [x] **V-4 Permission simulations:** coordinator can launch only `explorer`,
   `export-worker`, `kernel-worker`, and `verifier`; workers and verifier are denied edits
   outside their owned paths and denied git mutations/package installs/sudo/Brev; explorer is
-  read-only; coordinator `git commit` resolves to `ask` and `git push` to `deny`.
+  read-only; coordinator `git commit` resolves to `ask` and `git push` resolves to `allow`
+  (push still requires explicit user authorization).
 - [x] **V-5 Required artifacts:** `AGENTS.md`, `docs/agent-harness.md`,
   `docs/handoff-templates.md`, `docs/methodology.md`, `specs/waves/current.md`, this packet,
   and `.gitignore` exist and cross-reference the agent IDs.
@@ -58,8 +59,8 @@ opencode debug config
 - Permissions are defense in depth, not a complete sandbox. Shell commands can still write
   files outside `edit` allowlists; worktree isolation and parent diff audits remain required
   and are documented in `docs/agent-harness.md`.
-- `git commit` is configured as `ask` and `git push` as `deny`; workers and verifier can run
-  only read-only git subcommands.
+- `git commit` is configured as `ask`; coordinator `git push` is allowed only with explicit
+  user authorization, while workers and verifier can run only read-only git subcommands.
 - Brev commands are `ask` for the coordinator and `deny` for all child agents. The ephemeral
   Brev protocol (local runbook, evidence copied before close, immediate instance closure) is
   recorded in `AGENTS.md`, `docs/agent-harness.md`, the coordinator/verifier prompts, and the

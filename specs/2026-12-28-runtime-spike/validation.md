@@ -207,8 +207,7 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
 - **Release archives:** `long_sequence_evidence_pack.tar.gz` (new compact raw-output/refs/logs
   archive), `sequence_evidence_pack_legacy_17pairs.tar.gz`, and `showcase_evidence_pack.tar.gz`
   were prepared for GitHub Release publication; large tarballs are ignored in Git and removed
-  from the current tree. Publication is pending repository push/release authorization (this
-  harness hard-denies `git push`). Repository history still contains earlier archive blobs;
+  from the current tree. Publication is pending owner release authorization. Repository history still contains earlier archive blobs;
   shrinking history needs an owner-approved rewrite.
 - **Unit tests (Brev build, `-Werror`):** **28/28 passed** (`unit_tests.log`); includes new
   weight-loader security/config tests, rejection of Fortran-order `.npy` and 8-bit depth PNG,
