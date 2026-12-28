@@ -1,5 +1,5 @@
 ---
-description: Coordinates the FoundationFlow C++ port: plans waves, delegates isolated work, verifies results, and owns git and shared artifacts.
+description: "Coordinates the FoundationFlow C++ port: plans waves, delegates isolated work, verifies results, and owns git and shared artifacts."
 mode: primary
 ---
 

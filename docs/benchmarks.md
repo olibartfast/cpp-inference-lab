@@ -6,8 +6,9 @@ were executed on an ephemeral NVIDIA Brev host (`<ephemeral-instance>`, `massedc
 RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07, CUDA 12.8, PyTorch/LibTorch
 2.8.0, g++ 11.4, Release build with `-Werror`). The instance was deleted after copying evidence;
 raw logs and JSON are in `evidence/sequence_showcase/`. Earlier 17-pair sequence evidence was
-removed from the current tree as `sequence_evidence_pack_legacy_17pairs.tar.gz` (staged for
-GitHub Release publication pending owner release authorization).
+purged from Git history as `sequence_evidence_pack_legacy_17pairs.tar.gz` (staged locally for
+release publication; no release is published yet). Generated showcase media and raw archives
+are kept outside Git.
 
 For how these engineering parity/latency benchmarks differ from the paper's Appendix C
 accuracy evaluation benchmarks (and from a classical CV pipeline), see
@@ -40,7 +41,7 @@ writes `passed`, `thresholds`, and `failures` into `parity_long_sequences.json`
 (`passed=True`, failures=[]). Evidence:
 `parity_long_sequences.json`, `parity_long_sequences.log`; upstream references were collected
 for the validation archive `long_sequence_evidence_pack.tar.gz` (not committed to Git; staged
-for release publication pending owner release authorization).
+locally for release publication; no release is published yet).
 
 | Domain | Pairs | `flow2d` MAE px | EPE2D px | `inverse_depth_change` MAE (1/m) | `flow3d` MAE m | `depth2` MAE m |
 |---|---:|---:|---:|---:|---:|---:|
@@ -124,13 +125,16 @@ Scripts: `scripts/prepare_long_showcase.py`, `scripts/showcase_depth_batch.py`,
 `scripts/make_long_contact_sheet.py`, `scripts/bench_cpp.py`, `scripts/benchmark_reference.py`,
 `scripts/eval_parity.py`, `tests/parity/random_weights_parity.py`.
 
-Evidence under `evidence/sequence_showcase/`: `foundationflow_cpp_long_sequence_showcase.mp4`,
-`preview_sequence_contact_sheet.jpg`, `panels/`, `sequence_showcase_manifest.json`,
+Tracked evidence under `evidence/sequence_showcase/`: `sequence_showcase_manifest.json`,
 `validation_log.txt`, `unit_tests.log`, `long_infer.log`, `long_output_sanity.json`,
-`parity_long_sequences.json`, benchmark JSONs/logs, and the validation archive
+`parity_long_sequences.json`, and benchmark JSONs/logs.
+
+Generated media and raw archives are kept outside Git: the showcase video
+(`foundationflow_cpp_long_sequence_showcase.mp4`), contact sheet
+(`preview_sequence_contact_sheet.jpg`), panels, and the validation archive
 `long_sequence_evidence_pack.tar.gz` (raw outputs for representative pairs, upstream parity
-references, logs/JSONs). The archive is gitignored rather than committed; its SHA-256 is in
-`validation_log.txt` and it is staged for GitHub Release upload pending owner release authorization.
+references, logs/JSONs). The archive's SHA-256 is in `validation_log.txt`; it is staged locally
+for release upload and no release is published yet.
 
 Example C++ GPU benchmark command:
 

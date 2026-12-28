@@ -57,10 +57,10 @@ python3 scripts/check_agent_harness.py
   flow2d MAE 1.97e-6 px (median 1.02e-6, max 1.45e-3; see `evidence/showcase/parity_report.txt`).
   The initial Brev run passed 11/11 tests (the suite was later expanded to 28 tests; see the
   long-sequence/review-hardening section below). C++ inference produced outputs for all six
-  domains and the showcase video
-  `evidence/showcase/foundationflow_cpp_showcase.mp4` (52 s, 1280×720, 30 fps). Raw `.npy`
-  outputs, panels, logs and manifest are in `evidence/showcase/`; the ephemeral Brev instance
-  was closed after artifacts were copied locally. ORT/TensorRT runtime comparison remains
+  domains and the showcase video `foundationflow_cpp_showcase.mp4` (52 s, 1280×720, 30 fps;
+  generated media kept outside Git). Raw `.npy` outputs and panels are kept outside Git; logs
+  and manifest are in `evidence/showcase/`; the ephemeral Brev instance was closed after
+  artifacts were copied locally. ORT/TensorRT runtime comparison remains
   pending; full Wave 0 gate not yet closed.
 - [ ] **V-8 Wave 0 gate / Wave 1 launch:** not started; T0 remains `running`.
 
@@ -78,12 +78,13 @@ python3 scripts/check_agent_harness.py
 
 ## Multi-domain showcase evidence (2026-12-28)
 
-Deliverables copied from the ephemeral Brev host before closure:
+Deliverables copied from the ephemeral Brev host before closure (generated media, raw `.npy`
+outputs, and archives are kept outside Git and were purged from Git history):
 
-- `evidence/showcase/foundationflow_cpp_showcase.mp4` — 52 s, 1280×720, 30 fps H.264 showcase
+- `foundationflow_cpp_showcase.mp4` — 52 s, 1280×720, 30 fps H.264 showcase
   covering KITTI 2015 (driving), Spring (animation), ADT-Flow (egocentric), Dynamic Replica
   (indoor dynamic), Panoptic Studio (human motion), and DROID-Flow (robotics).
-- `evidence/showcase/preview_contact_sheet.jpg` — intro, chapter title cards, per-domain
+- `preview_contact_sheet.jpg` — intro, chapter title cards, per-domain
   four-output panels, and outro.
 - `evidence/showcase/showcase_manifest.json` — per-domain input size, inference ms, output
   ranges, `flow2d` p98 magnitude.
@@ -91,7 +92,7 @@ Deliverables copied from the ephemeral Brev host before closure:
 - `evidence/showcase/unit_tests.log` — 11/11 C++ unit tests passed on the Brev build.
 - `evidence/showcase/validation_log.txt` — host/GPU/tool metadata, parity report, inference
   log, ffprobe, SHA-256 hashes.
-- `evidence/showcase/showcase_evidence_pack.tar.gz` — raw `.npy` outputs per domain, panels,
+- `showcase_evidence_pack.tar.gz` — raw `.npy` outputs per domain, panels,
   manifest, reports/logs.
 
 Commands executed on Brev (`<ephemeral-instance>`, RTX A6000, 12 vCPU, 62 GiB RAM; instance deleted
@@ -129,12 +130,13 @@ video frames through the C++ engine:
   Studio `basketball_1` frames 44,47,50,53; DROID episode `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`
   frames 158,162,166,170. 23 frames → **17 C++ pair inferences**, all CUDA FP32.
 - Deliverables copied locally before closing `<ephemeral-instance>`:
-  `evidence/sequence_showcase/foundationflow_cpp_sequence_showcase.mp4`,
-  `preview_sequence_contact_sheet.jpg`, `panels/`, `sequence_showcase_manifest.json`,
-  `validation_log.txt`, `unit_tests.log`, `sequence_evidence_pack.tar.gz` (raw outputs + JSONs).
+  `foundationflow_cpp_sequence_showcase.mp4`, `preview_sequence_contact_sheet.jpg`, `panels/`,
+  `sequence_showcase_manifest.json`, `validation_log.txt`, `unit_tests.log`,
+  `sequence_evidence_pack.tar.gz` (raw outputs + JSONs). Generated media/archives are kept
+  outside Git and purged from Git history; manifest/logs remain in `evidence/sequence_showcase/`.
   That earlier video was 196.5 s (3:16.5) with 31.0–31.5 s per task built from only 17 pairs
   (animated/zoomed); it is superseded by the 30.0 s real-sequence showcase (1,650 pairs) below
-  and retained as a release asset. ADT input frames were re-decoded from
+  and retained locally as a release asset candidate. ADT input frames were re-decoded from
   the VRS on a short-lived `<ephemeral-instance>` instance (deleted immediately after copying the 3 raw
   frames back; no inference or benchmarks were rerun).
 - Unit tests on the CUDA-enabled build: **11/11 passed**.
@@ -198,7 +200,7 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   - DROID-Flow: 301 frames at 10 Hz -> 300 pairs; segment 32.27 s; C++ median 871 ms / total 265.2 s
 - **All outputs finite:** all 1,650 pairs × 4 outputs passed the finite/shape check
   (`long_output_sanity.json`); weights inferred once per domain job list.
-- **Video:** `foundationflow_cpp_long_sequence_showcase.mp4`, 6,048 frames,
+- **Video (kept outside Git):** `foundationflow_cpp_long_sequence_showcase.mp4`, 6,048 frames,
   **201.6 s** (3:21.6), 1280×720, 30 fps; per task 2.0 s
   title + 30.0 s sequence playback (3 frames per 10 Hz pair, 6 per Aria 5 Hz pair) + 8 black
   transition frames = 32.27 s; intro 3.0 s + outro 5.0 s. Renderer only plays cached C++ dense
@@ -206,9 +208,9 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
 - **Example ffprobe:** `codec_name=h264; width=1280; height=720; pix_fmt=yuv420p; r_frame_rate=30/1; nb_frames=6048; duration=201.600000; size=29528642`
 - **Release archives:** `long_sequence_evidence_pack.tar.gz` (new compact raw-output/refs/logs
   archive), `sequence_evidence_pack_legacy_17pairs.tar.gz`, and `showcase_evidence_pack.tar.gz`
-  were prepared for GitHub Release publication; large tarballs are ignored in Git and removed
-  from the current tree. Publication is pending owner release authorization. Repository history still contains earlier archive blobs;
-  shrinking history needs an owner-approved rewrite.
+  were prepared for GitHub Release publication; large tarballs and generated media are ignored
+  in Git and purged from Git history by an owner-approved history rewrite. Publication is
+  pending owner release authorization.
 - **Unit tests (Brev build, `-Werror`):** **28/28 passed** (`unit_tests.log`); includes new
   weight-loader security/config tests, rejection of Fortran-order `.npy` and 8-bit depth PNG,
   16-bit depth loading, write-failure handling, tiny-input/intrinsics early rejection, duplicate
@@ -241,7 +243,8 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   overflow/bounds/config/key/alignment/overlap/duplicate checks and releases GPU staging host
   memory; demo I/O rejects Fortran `.npy` and non-16-bit depth PNG and reports write failures;
   intrinsics/too-small input validation happens before inference; fusion uses a local generator;
-  benchmarks now warm up before timing; parity evaluation is enforced; old evidence archives were
-  moved out of Git into staged release archives pending publication authorization. ORT/TensorRT runtime comparison remains
+  benchmarks now warm up before timing; parity evaluation is enforced; generated media and old
+  evidence archives were purged from Git history and kept locally as staged release assets
+  pending publication authorization. ORT/TensorRT runtime comparison remains
   pending, so the Wave 0 gate is still open.
 - **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  $WORK/long_out/sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg`
