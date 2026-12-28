@@ -549,10 +549,10 @@ struct DepthResult {
 class DepthAnything3Inference {
   public:
     /// Primary constructor — loads and initializes the model from disk.
-    explicit DepthAnything3Inference(const std::filesystem::path &model_path, const Config &config = Config{});
+    explicit DepthAnything3Inference(const std::filesystem::path &model_path, Config config = Config{});
 
     /// Test-friendly constructor — injects a custom backend (skips I/O).
-    DepthAnything3Inference(std::unique_ptr<InferenceBackend> backend, const Config &config = Config{});
+    DepthAnything3Inference(std::unique_ptr<InferenceBackend> backend, Config config = Config{});
 
     ~DepthAnything3Inference() = default;
 

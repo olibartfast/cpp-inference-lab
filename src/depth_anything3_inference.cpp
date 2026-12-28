@@ -3,9 +3,10 @@
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
+#include <utility>
 
-DepthAnything3Inference::DepthAnything3Inference(const std::filesystem::path &model_path, const Config &config)
-    : backend_(create_backend(config.device)), config_(config), input_shape_({1, 3, 0, 0}) {
+DepthAnything3Inference::DepthAnything3Inference(const std::filesystem::path &model_path, Config config)
+    : backend_(create_backend(config.device)), config_(std::move(config)), input_shape_({1, 3, 0, 0}) {
     std::cout << "Using backend: " << backend_->get_backend_name() << std::endl;
     input_shape_ = backend_->initialize(model_path, input_shape_);
 
@@ -17,8 +18,8 @@ DepthAnything3Inference::DepthAnything3Inference(const std::filesystem::path &mo
     std::cout << "Model loaded successfully with " << num_outputs << " output(s)." << std::endl;
 }
 
-DepthAnything3Inference::DepthAnything3Inference(std::unique_ptr<InferenceBackend> backend, const Config &config)
-    : backend_(std::move(backend)), config_(config), input_shape_({1, 3, 0, 0}) {}
+DepthAnything3Inference::DepthAnything3Inference(std::unique_ptr<InferenceBackend> backend, Config config)
+    : backend_(std::move(backend)), config_(std::move(config)), input_shape_({1, 3, 0, 0}) {}
 
 std::vector<float> DepthAnything3Inference::preprocess_image(const std::filesystem::path &image_path, int &orig_h,
                                                              int &orig_w, int &out_h, int &out_w) {

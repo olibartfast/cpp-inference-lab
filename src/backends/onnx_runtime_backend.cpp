@@ -55,23 +55,8 @@ std::string format_providers(const std::vector<std::string> &providers) {
     return joined;
 }
 
-} // namespace
-
-OnnxRuntimeBackend::OnnxRuntimeBackend(std::string device)
-    : env_(std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "DA3Inference")),
-      memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)), device_(std::move(device)) {}
-
-std::vector<int64_t> OnnxRuntimeBackend::initialize(const std::filesystem::path &model_path,
-                                                    const std::vector<int64_t> &input_shape) {
-    if (!std::filesystem::exists(model_path)) {
-        throw std::runtime_error("Model file does not exist: " + model_path.string());
-    }
-
-    Ort::SessionOptions session_options;
-    session_options.SetIntraOpNumThreads(1);
-    session_options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
-
-    const ProviderSelection provider = select_provider(device_);
+void configure_provider(Ort::SessionOptions &session_options, const std::string &device) {
+    const ProviderSelection provider = select_provider(device);
     const std::vector<std::string> available = Ort::GetAvailableProviders();
     if (std::find(available.begin(), available.end(), provider.ort_name) == available.end()) {
         throw std::runtime_error("ONNX Runtime provider " + provider.label + " (" + provider.ort_name +
@@ -87,6 +72,24 @@ std::vector<int64_t> OnnxRuntimeBackend::initialize(const std::filesystem::path 
         trt_options.trt_fp16_enable = 0;
         session_options.AppendExecutionProvider_TensorRT(trt_options);
     }
+}
+
+} // namespace
+
+OnnxRuntimeBackend::OnnxRuntimeBackend(std::string device)
+    : env_(std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "DA3Inference")),
+      memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)), device_(std::move(device)) {}
+
+std::vector<int64_t> OnnxRuntimeBackend::initialize(const std::filesystem::path &model_path,
+                                                    const std::vector<int64_t> &input_shape) {
+    if (!std::filesystem::exists(model_path)) {
+        throw std::runtime_error("Model file does not exist: " + model_path.string());
+    }
+
+    Ort::SessionOptions session_options;
+    session_options.SetIntraOpNumThreads(1);
+    session_options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
+    configure_provider(session_options, device_);
 
     session_ = std::make_unique<Ort::Session>(*env_, model_path.c_str(), session_options);
 
