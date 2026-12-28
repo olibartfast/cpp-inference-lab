@@ -10,8 +10,24 @@ model (`left`, `right` → `disp`), converts disparity in pixels to metric depth
 frame resolution.
 
 **FoundationStereo is stereo only** and requires rectified/undistorted left/right images plus a
-positive baseline. Model weights and exported ONNX files are not bundled; the upstream
-FoundationStereo code and `23-51-11` checkpoint are under NVIDIA's non-commercial license.
+positive baseline. The left image is the reference view; do **not** swap left and right. Upstream
+recommends PNG (no lossy compression) and horizontal epipolar lines. Model weights and exported
+ONNX files are not bundled; the upstream FoundationStereo code and `23-51-11` checkpoint are under
+NVIDIA's non-commercial license.
+
+### Inference contract (matches upstream ONNX/TRT README)
+
+The preprocessing matches upstream `scripts/run_demo_tensorrt.py`: both images are resized
+directly to the exported fixed `(width, height)` with linear interpolation, converted BGR→RGB,
+and passed as float32 NCHW tensors in `[0, 255]` with no ImageNet normalization. The
+single output `disp` is disparity in pixels at the model resolution.
+
+The C++ runtime executes one fixed-shape forward pass equivalent to upstream
+`test_mode=True`, `hiera=0`, with `valid_iters` baked into the exported ONNX graph. Upstream's
+hierarchical inference (`run_demo.py --hiera 1`) and `--scale` preprocessing are not implemented
+by this wrapper; choose the export/image resolution accordingly. Upstream's standalone `.plan`
+TensorRT engine path is not built here; `--device tensorrt` selects ONNX Runtime's TensorRT
+execution provider on the ONNX graph.
 
 ## Build
 
@@ -35,17 +51,27 @@ On Linux, `--device cpu|cuda|tensorrt` selects the ONNX Runtime execution provid
    (`cfg.yaml` + `model_best_bp2.pth`, SHA-256
    `60e79bde9c6a00acea551625ff814fe06e5a6806e2c0c9829baee248de87c5f1`) into
    `<checkout>/pretrained_models/23-51-11/` following its README.
-2. In an environment with PyTorch + CUDA and the FoundationStereo dependencies:
+2. In an environment with PyTorch + CUDA and the FoundationStereo dependencies (matching
+   upstream's ONNX/TRT inference section):
 
 ```bash
 python scripts/export_onnx.py \
   --foundationstereo /path/to/FoundationStereo \
   --output foundation_stereo.onnx \
-  --height 448 --width 672 --valid-iters 16
+  --height 448 --width 672 --valid-iters 20
 ```
 
+The defaults mirror the upstream README ONNX command
+(`XFORMERS_DISABLED=1 python scripts/make_onnx.py ... --height 448 --width 672 --valid_iters 20`,
+opset 16): `--valid-iters` defaults to 20, `XFORMERS_DISABLED=1` is set by the script, and the
+`valid_iters` value is baked into the graph. (Upstream `make_onnx.py`'s argparse default is 16;
+pass `--valid-iters 16` if you want that value.) `--ckpt-dir`/`--ckpt_dir` accepts either the
+checkpoint directory (`cfg.yaml` + `model_best_bp2.pth`) or the checkpoint file path;
+`--output`/`--save_path` are aliases.
+
 The script applies PyTorch 2.x compatibility patches in memory (trusted `torch.hub` repo and
-`torch.load(weights_only=False)` after SHA-256 verification) and exports a fixed-spatial-shape
+`torch.load(weights_only=False)` after SHA-256 verification), uses one model instance and the
+legacy TorchScript exporter when available (`dynamo=False`), and exports a fixed-spatial-shape
 ONNX graph with `left`/`right` float32 RGB inputs in `[0, 255]` and `disp` output in pixels.
 
 ## CLI
