@@ -28,5 +28,47 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      - name: Check Python reference scripts
-        run: python3 -m py_compile reference/*.py
+      - name: Check Python scripts
+        run: python3 -m py_compile reference/*.py scripts/*.py tests/parity/*.py deploy/*.py
+
+  engine-build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopencv-dev libgtest-dev ninja-build python3-pip
+
+      - name: Install CPU LibTorch
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python3 -m pip install numpy opencv-python-headless pyyaml
+
+      - name: Configure Torch-enabled engine (Release, -Werror)
+        run: |
+          TORCH_CMAKE=$(python3 -c 'import torch, pathlib; print(pathlib.Path(torch.__file__).parent / "share" / "cmake")')
+          cmake -S . -B build-engine -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DFOUNDATIONFLOW_WITH_TORCH=ON -DFOUNDATIONFLOW_BUILD_TESTS=ON \
+            -DFOUNDATIONFLOW_WERROR=ON -DCMAKE_PREFIX_PATH="$TORCH_CMAKE"
+
+      - name: Build engine, demo, batch runner, and tests
+        run: cmake --build build-engine
+
+      - name: Test engine and demo I/O
+        run: ctest --test-dir build-engine --output-on-failure
+
+      - name: Checkout pinned upstream FoundationFlow (public code only)
+        run: |
+          git clone https://github.com/nvidia-isaac/FoundationFlow.git /tmp/FoundationFlow
+          git -C /tmp/FoundationFlow checkout 62f8dfbddf5872aba05513385640edcb49d37aca
+
+      - name: Random-weights upstream parity
+        run: |
+          python3 tests/parity/random_weights_parity.py \
+            --upstream-dir /tmp/FoundationFlow \
+            --ff-demo build-engine/ff_demo \
+            --converter deploy/convert_checkpoint.py \
+            --workdir /tmp/random_weights_parity

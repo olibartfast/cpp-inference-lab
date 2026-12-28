@@ -14,16 +14,14 @@ namespace {
 torch::Tensor conv_named(const WeightStore &weights, const std::string &prefix, const torch::Tensor &input,
                          std::array<int64_t, 2> kernel, std::array<int64_t, 2> padding, std::array<int64_t, 2> stride) {
     (void)kernel;
-    return at::conv2d(input, weights.get(prefix + ".weight"), weights.get(prefix + ".bias"),
-                      at::IntArrayRef(stride), at::IntArrayRef(padding));
+    return at::conv2d(input, weights.get(prefix + ".weight"), weights.get(prefix + ".bias"), at::IntArrayRef(stride),
+                      at::IntArrayRef(padding));
 }
 
-torch::Tensor signed_log(const torch::Tensor &values) {
-    return at::sign(values) * at::log1p(values.abs());
-}
+torch::Tensor signed_log(const torch::Tensor &values) { return at::sign(values) * at::log1p(values.abs()); }
 
-torch::Tensor rigid_prior_features(const torch::Tensor &coords0, const torch::Tensor &flow,
-                                   const torch::Tensor &rigid, const torch::Tensor &inlier) {
+torch::Tensor rigid_prior_features(const torch::Tensor &coords0, const torch::Tensor &flow, const torch::Tensor &rigid,
+                                   const torch::Tensor &inlier) {
     const int64_t height = coords0.size(1);
     const int64_t width = coords0.size(2);
     const torch::Tensor x = coords0.select(-1, 0) + flow.select(-1, 0);
@@ -109,10 +107,9 @@ class CorrBlock {
                 const torch::Tensor x = px + static_cast<double>(dx);
                 for (int dy = -radius_; dy <= radius_; ++dy) {
                     const torch::Tensor y = py + static_cast<double>(dy);
-                    const torch::Tensor grid =
-                        at::stack({2.0 * x / static_cast<double>(width2 - 1) - 1.0,
-                                   2.0 * y / static_cast<double>(height2 - 1) - 1.0},
-                                  -1);
+                    const torch::Tensor grid = at::stack({2.0 * x / static_cast<double>(width2 - 1) - 1.0,
+                                                          2.0 * y / static_cast<double>(height2 - 1) - 1.0},
+                                                         -1);
                     const torch::Tensor sampled = at::grid_sampler_2d(feature2, grid, 0, 0, true);
                     taps.push_back((fmap1_ * sampled).sum(1) * scale_);
                 }
@@ -135,35 +132,40 @@ class CorrBlock {
 torch::Tensor conv_gru(const WeightStore &weights, const std::string &prefix, const torch::Tensor &h,
                        const torch::Tensor &x) {
     const int64_t hidden = h.size(1);
-    const torch::Tensor zr_weight = at::cat({weights.get(prefix + "convz1.weight"), weights.get(prefix + "convr1.weight")}, 0);
-    const torch::Tensor zr_bias = at::cat({weights.get(prefix + "convz1.bias"), weights.get(prefix + "convr1.bias")}, 0);
-    const torch::Tensor zr_weight2 = at::cat({weights.get(prefix + "convz2.weight"), weights.get(prefix + "convr2.weight")}, 0);
-    const torch::Tensor zr_bias2 = at::cat({weights.get(prefix + "convz2.bias"), weights.get(prefix + "convr2.bias")}, 0);
+    const torch::Tensor zr_weight =
+        at::cat({weights.get(prefix + "convz1.weight"), weights.get(prefix + "convr1.weight")}, 0);
+    const torch::Tensor zr_bias =
+        at::cat({weights.get(prefix + "convz1.bias"), weights.get(prefix + "convr1.bias")}, 0);
+    const torch::Tensor zr_weight2 =
+        at::cat({weights.get(prefix + "convz2.weight"), weights.get(prefix + "convr2.weight")}, 0);
+    const torch::Tensor zr_bias2 =
+        at::cat({weights.get(prefix + "convz2.bias"), weights.get(prefix + "convr2.bias")}, 0);
     torch::Tensor zr = at::conv2d(h, zr_weight, zr_bias, std::vector<int64_t>{1, 1}, std::vector<int64_t>{1, 1}) +
-                       at::conv2d(h, zr_weight2, zr_bias2, std::vector<int64_t>{1, 1}, std::vector<int64_t>{3, 3}, std::vector<int64_t>{3, 3}) +
+                       at::conv2d(h, zr_weight2, zr_bias2, std::vector<int64_t>{1, 1}, std::vector<int64_t>{3, 3},
+                                  std::vector<int64_t>{3, 3}) +
                        x.slice(1, 0, 2 * hidden);
     zr = at::sigmoid(zr);
     const auto split = zr.split(hidden, 1);
     const torch::Tensor z = split[0];
     const torch::Tensor r = split[1];
     const torch::Tensor rh = r * h;
-    const torch::Tensor q = at::tanh(at::conv2d(rh, weights.get(prefix + "convq1.weight"), weights.get(prefix + "convq1.bias"),
-                                               std::vector<int64_t>{1, 1}, std::vector<int64_t>{1, 1}) +
-                                    at::conv2d(rh, weights.get(prefix + "convq2.weight"), weights.get(prefix + "convq2.bias"),
-                                               std::vector<int64_t>{1, 1}, std::vector<int64_t>{3, 3}, std::vector<int64_t>{3, 3}) +
-                                    x.slice(1, 2 * hidden, 3 * hidden));
+    const torch::Tensor q =
+        at::tanh(at::conv2d(rh, weights.get(prefix + "convq1.weight"), weights.get(prefix + "convq1.bias"),
+                            std::vector<int64_t>{1, 1}, std::vector<int64_t>{1, 1}) +
+                 at::conv2d(rh, weights.get(prefix + "convq2.weight"), weights.get(prefix + "convq2.bias"),
+                            std::vector<int64_t>{1, 1}, std::vector<int64_t>{3, 3}, std::vector<int64_t>{3, 3}) +
+                 x.slice(1, 2 * hidden, 3 * hidden));
     return at::lerp(h, q, z);
 }
 
-torch::Tensor hidden_head(const WeightStore &weights, const std::string &prefix, const torch::Tensor &input,
-                          int64_t out_channels) {
+torch::Tensor hidden_head(const WeightStore &weights, const std::string &prefix, const torch::Tensor &input) {
     const torch::Tensor h = at::relu(conv_named(weights, prefix + ".0", input, {3, 3}, {1, 1}, {1, 1}));
-    return at::conv2d(h, weights.get(prefix + ".2.weight"), weights.get(prefix + ".2.bias"), std::vector<int64_t>{1, 1}, std::vector<int64_t>{0, 0});
+    return at::conv2d(h, weights.get(prefix + ".2.weight"), weights.get(prefix + ".2.bias"), std::vector<int64_t>{1, 1},
+                      std::vector<int64_t>{0, 0});
 }
 
 std::pair<torch::Tensor, torch::Tensor> update_block_forward(const WeightStore &weights, const torch::Tensor &net,
-                                                             const torch::Tensor &inp,
-                                                             const torch::Tensor &correlation,
+                                                             const torch::Tensor &inp, const torch::Tensor &correlation,
                                                              const torch::Tensor &flow,
                                                              const torch::Tensor &depth_residual,
                                                              const torch::Tensor &rigid_prior) {
@@ -171,14 +173,14 @@ std::pair<torch::Tensor, torch::Tensor> update_block_forward(const WeightStore &
     torch::Tensor motion = at::cat({flow.slice(-1, 0, 2), 10.0 * flow.slice(-1, 2, 3), 10.0 * depth_residual}, -1);
     motion = motion.clamp(-50.0, 50.0).permute({0, 3, 1, 2});
 
-    const torch::Tensor corr_hidden =
-        at::relu(at::conv2d(at::relu(conv_named(weights, prefix + "correlation_encoder.0", correlation, {3, 3}, {1, 1}, {1, 1})),
-                            weights.get(prefix + "correlation_encoder.2.weight"),
-                            weights.get(prefix + "correlation_encoder.2.bias"), std::vector<int64_t>{1, 1}, std::vector<int64_t>{1, 1}));
+    const torch::Tensor corr_hidden = at::relu(at::conv2d(
+        at::relu(conv_named(weights, prefix + "correlation_encoder.0", correlation, {3, 3}, {1, 1}, {1, 1})),
+        weights.get(prefix + "correlation_encoder.2.weight"), weights.get(prefix + "correlation_encoder.2.bias"),
+        std::vector<int64_t>{1, 1}, std::vector<int64_t>{1, 1}));
     const torch::Tensor motion_hidden =
         at::relu(conv_named(weights, prefix + "motion_enc.0", motion, {7, 7}, {3, 3}, {1, 1}));
-    const torch::Tensor extra_hidden =
-        at::relu(conv_named(weights, prefix + "motion_extra.0", rigid_prior.permute({0, 3, 1, 2}), {7, 7}, {3, 3}, {1, 1}));
+    const torch::Tensor extra_hidden = at::relu(
+        conv_named(weights, prefix + "motion_extra.0", rigid_prior.permute({0, 3, 1, 2}), {7, 7}, {3, 3}, {1, 1}));
 
     const torch::Tensor hidden = at::cat({corr_hidden, motion_hidden, extra_hidden}, 1);
     const torch::Tensor projection_weight =
@@ -189,15 +191,15 @@ std::pair<torch::Tensor, torch::Tensor> update_block_forward(const WeightStore &
         at::stack({weights.get(prefix + "correlation_encoder.4.bias"), weights.get(prefix + "motion_enc.2.bias"),
                    weights.get(prefix + "motion_extra.2.bias")})
             .sum(0);
-    const torch::Tensor projection = at::conv2d(hidden, projection_weight, projection_bias, std::vector<int64_t>{1, 1}, std::vector<int64_t>{0, 0});
+    const torch::Tensor projection =
+        at::conv2d(hidden, projection_weight, projection_bias, std::vector<int64_t>{1, 1}, std::vector<int64_t>{0, 0});
     const torch::Tensor next_net = conv_gru(weights, prefix + "gru.", net, inp + projection);
-    torch::Tensor delta =
-        hidden_head(weights, prefix + "delta", next_net, 3).permute({0, 2, 3, 1});
+    torch::Tensor delta = hidden_head(weights, prefix + "delta", next_net).permute({0, 2, 3, 1});
     return {next_net, delta};
 }
 
 torch::Tensor mask_head_forward(const WeightStore &weights, const torch::Tensor &net) {
-    return hidden_head(weights, "motion_head.update_block.mask", net, 36);
+    return hidden_head(weights, "motion_head.update_block.mask", net);
 }
 
 torch::Tensor cvx_upsample(const torch::Tensor &data, const torch::Tensor &mask, int64_t mask_scale = 2) {
@@ -222,10 +224,10 @@ torch::Tensor upsample_projective_flow(const torch::Tensor &flow, const torch::T
 
 } // namespace
 
-torch::Tensor direct_head_forward(const WeightStore &weights, const torch::Tensor &image1,
-                                  const torch::Tensor &depth1, const torch::Tensor &depth2,
-                                  const torch::Tensor &intrinsics, const BackboneFeatures &features,
-                                  const ModelConfig &config, bool camera_motion_fusion) {
+torch::Tensor direct_head_forward(const WeightStore &weights, const torch::Tensor &image1, const torch::Tensor &depth1,
+                                  const torch::Tensor &depth2, const torch::Tensor &intrinsics,
+                                  const BackboneFeatures &features, const ModelConfig &config,
+                                  bool camera_motion_fusion) {
     const int64_t batch = image1.size(0);
     const int64_t height = image1.size(2);
     const int64_t width = image1.size(3);
@@ -235,7 +237,7 @@ torch::Tensor direct_head_forward(const WeightStore &weights, const torch::Tenso
     for (const auto &entry : features.backbone_features) {
         frame1_features.emplace(entry.first, entry.second.first);
     }
-    std::vector<torch::Tensor> cmap_pyramid = context_encoder_forward(weights, frame1_features);
+    std::vector<torch::Tensor> cmap_pyramid = context_encoder_forward(weights, frame1_features, config);
 
     std::optional<RigidMotion> rigid_motion;
     for (std::size_t index = 0; index < features.matching_pyramid.size(); ++index) {
@@ -274,11 +276,11 @@ torch::Tensor direct_head_forward(const WeightStore &weights, const torch::Tenso
             const torch::Tensor depth_residual = (sampled_inv_depth2 - predicted_inv_depth2).unsqueeze(-1);
             const torch::Tensor correlation = corr_block(coords1);
 
-            RigidFitResult rigid_fit =
-                fit_rigid_motion(coords0, inv_depth1, depth1_valid, flow, intrinsics_scale, rigid_motion,
-                                 config.rigid_prior_iterations);
+            RigidFitResult rigid_fit = fit_rigid_motion(coords0, inv_depth1, depth1_valid, flow, intrinsics_scale,
+                                                        rigid_motion, config.rigid_prior_iterations);
             rigid_motion = rigid_fit.motion;
-            const torch::Tensor rigid_prior = rigid_prior_features(coords0, flow, rigid_fit.rigid_flow, rigid_fit.inlier);
+            const torch::Tensor rigid_prior =
+                rigid_prior_features(coords0, flow, rigid_fit.rigid_flow, rigid_fit.inlier);
             auto updated = update_block_forward(weights, net, inp, correlation, flow, depth_residual, rigid_prior);
             net = updated.first;
             flow = flow + updated.second.to(torch::kFloat32);
@@ -290,8 +292,8 @@ torch::Tensor direct_head_forward(const WeightStore &weights, const torch::Tenso
 
     torch::Tensor prediction = flow;
     if (camera_motion_fusion) {
-        prediction = camera_motion_fusion_postprocess(prediction, depth1, intrinsics,
-                                                      config.camera_motion_fusion_iterations);
+        prediction =
+            camera_motion_fusion_postprocess(prediction, depth1, intrinsics, config.camera_motion_fusion_iterations);
     }
     return prediction;
 }

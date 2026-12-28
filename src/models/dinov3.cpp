@@ -39,9 +39,9 @@ std::vector<torch::Tensor> dinov3_forward(const WeightStore &weights, const torc
     const auto float_options = images.options().dtype(torch::kFloat32);
     const std::string root = "backbone.dinov3.vit.";
 
-    torch::Tensor tokens = at::conv2d(images, weights.get(root + "patch_embed.proj.weight"),
-                                      weights.get(root + "patch_embed.proj.bias"),
-                                      std::vector<int64_t>{kPatchSize, kPatchSize});
+    torch::Tensor tokens =
+        at::conv2d(images, weights.get(root + "patch_embed.proj.weight"), weights.get(root + "patch_embed.proj.bias"),
+                   std::vector<int64_t>{kPatchSize, kPatchSize});
     tokens = tokens.flatten(2).transpose(1, 2); // (B, hw, C)
     const torch::Tensor cls = weights.get(root + "cls_token").expand({batch, -1, -1});
     const torch::Tensor storage = weights.get(root + "storage_tokens").expand({batch, -1, -1});
@@ -54,17 +54,18 @@ std::vector<torch::Tensor> dinov3_forward(const WeightStore &weights, const torc
     coords = 2.0 * coords.flatten(0, 1) - 1.0; // (hw, 2)
     const torch::Tensor periods = weights.get(root + "rope_embed.periods").to(torch::kFloat32);
     torch::Tensor angles = (2.0 * kPi) * coords.unsqueeze(-1) / periods.view({1, 1, -1});
-    angles = angles.flatten(1, 2).repeat({1, 2}); // (hw, 64)
+    angles = angles.flatten(1, 2).repeat({1, 2});                        // (hw, 64)
     const torch::Tensor sin = at::sin(angles).unsqueeze(0).unsqueeze(0); // (1, 1, hw, 64)
     const torch::Tensor cos = at::cos(angles).unsqueeze(0).unsqueeze(0);
 
     std::map<int, torch::Tensor> captured;
     for (int64_t layer = 0; layer < kDepth; ++layer) {
         const std::string prefix = root + "blocks." + std::to_string(layer) + ".";
-        const torch::Tensor norm1 =
-            at::layer_norm(tokens, {kEmbedDim}, weights.get(prefix + "norm1.weight"), weights.get(prefix + "norm1.bias"), 1e-5);
-        torch::Tensor qkv = at::linear(norm1, weights.get(prefix + "attn.qkv.weight"),
-                                       weights.get(prefix + "attn.qkv.bias") * weights.get(prefix + "attn.qkv.bias_mask"));
+        const torch::Tensor norm1 = at::layer_norm(tokens, {kEmbedDim}, weights.get(prefix + "norm1.weight"),
+                                                   weights.get(prefix + "norm1.bias"), 1e-5);
+        torch::Tensor qkv =
+            at::linear(norm1, weights.get(prefix + "attn.qkv.weight"),
+                       weights.get(prefix + "attn.qkv.bias") * weights.get(prefix + "attn.qkv.bias_mask"));
         const int64_t seq_len = qkv.size(1);
         qkv = qkv.reshape({batch, seq_len, 3, kHeads, kHeadDim});
         const auto chunks = qkv.unbind(2);
@@ -87,16 +88,16 @@ std::vector<torch::Tensor> dinov3_forward(const WeightStore &weights, const torc
             at::linear(attn, weights.get(prefix + "attn.proj.weight"), weights.get(prefix + "attn.proj.bias"));
         tokens = tokens + attn_out * weights.get(prefix + "ls1.gamma");
 
-        const torch::Tensor norm2 =
-            at::layer_norm(tokens, {kEmbedDim}, weights.get(prefix + "norm2.weight"), weights.get(prefix + "norm2.bias"), 1e-5);
-        const torch::Tensor mlp = at::linear(at::gelu(at::linear(norm2, weights.get(prefix + "mlp.fc1.weight"),
-                                                                 weights.get(prefix + "mlp.fc1.bias"))),
-                                            weights.get(prefix + "mlp.fc2.weight"), weights.get(prefix + "mlp.fc2.bias"));
+        const torch::Tensor norm2 = at::layer_norm(tokens, {kEmbedDim}, weights.get(prefix + "norm2.weight"),
+                                                   weights.get(prefix + "norm2.bias"), 1e-5);
+        const torch::Tensor mlp = at::linear(
+            at::gelu(at::linear(norm2, weights.get(prefix + "mlp.fc1.weight"), weights.get(prefix + "mlp.fc1.bias"))),
+            weights.get(prefix + "mlp.fc2.weight"), weights.get(prefix + "mlp.fc2.bias"));
         tokens = tokens + mlp * weights.get(prefix + "ls2.gamma");
 
         if (std::find(output_layers.begin(), output_layers.end(), static_cast<int>(layer)) != output_layers.end()) {
-            const torch::Tensor normed =
-                at::layer_norm(tokens, {kEmbedDim}, weights.get(root + "norm.weight"), weights.get(root + "norm.bias"), 1e-5);
+            const torch::Tensor normed = at::layer_norm(tokens, {kEmbedDim}, weights.get(root + "norm.weight"),
+                                                        weights.get(root + "norm.bias"), 1e-5);
             const torch::Tensor patches = normed.slice(1, kPrefixTokens, normed.size(1));
             captured[static_cast<int>(layer)] =
                 patches.reshape({batch, h, w, kEmbedDim}).permute({0, 3, 1, 2}).contiguous();

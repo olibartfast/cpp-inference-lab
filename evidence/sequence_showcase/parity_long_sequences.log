@@ -1,0 +1,8 @@
+kitti/pair_0000 flow2d MAE 0.00071 EPE2D 0.00125 inv MAE 0.0 flow3d MAE 6e-05 depth2 MAE 0.0001
+spring/pair_0000 flow2d MAE 3e-05 EPE2D 5e-05 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+adt/pair_0000 flow2d MAE 7e-05 EPE2D 0.00011 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+dynrep/pair_0000 flow2d MAE 4e-05 EPE2D 6e-05 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+panoptic/pair_0000 flow2d MAE 9e-05 EPE2D 0.00015 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+droid/pair_0000 flow2d MAE 8e-05 EPE2D 0.00013 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+SUMMARY {'pairs': 6, 'flow2d_mae_mean': 0.0001708411282598977, 'flow2d_mae_median': 7.497260238842479e-05, 'epe2d_mean_px': 0.0002913407490045248, 'inverse_depth_change_mae_mean': 3.4115288240112604e-07, 'flow3d_mae_mean': 1.150145709775101e-05, 'depth2_mae_mean': 1.830941824918002e-05}
+PARITY PASS

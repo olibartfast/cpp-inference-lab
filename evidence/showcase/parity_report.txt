@@ -1,5 +1,7 @@
 FoundationFlow C++ vs upstream PyTorch reference (demo_640_fp32, 640x352, FP32)
-flow2d: shape=(352, 640, 2) finite=True cpp_mean=0.330910 ref_mean=0.327780 MAE=0.037871 median=0.010145 p99=0.309627 max=10.976341
-inverse_depth_change: shape=(352, 640) finite=True cpp_mean=-0.108954 ref_mean=-0.107275 MAE=0.002422 median=0.000042 p99=0.026229 max=0.249305
-flow3d: shape=(352, 640, 3) finite=True cpp_mean=0.001071 ref_mean=0.001051 MAE=0.000097 median=0.000016 p99=0.000779 max=0.249310
-depth2: shape=(352, 640) finite=True cpp_mean=0.497908 ref_mean=0.497816 MAE=0.002304 median=0.000525 p99=0.037750 max=0.922357
+Fixture regenerated 2026-12-28 with pinned upstream 62f8dfb and checkpoint sha256 6e0717...6389
+Environment: Python 3.11.15, torch 2.8.0+cpu, device cpu, CPU LibTorch 2.8.0, Release build.
+flow2d: shape=(352, 640, 2) finite=True cpp_mean=0.330910 ref_mean=0.330910 MAE=1.97355e-06 median=1.02073e-06 p99=1.33514e-05 max=0.00145245 epe_mean=3.15916e-06 max_epe=0.00146542
+inverse_depth_change: shape=(352, 640) finite=True cpp_mean=-0.108954 ref_mean=-0.108954 MAE=6.49338e-08 median=1.57161e-09 p99=7.15256e-07 max=3.17842e-05
+flow3d: shape=(352, 640, 3) finite=True cpp_mean=0.001071 ref_mean=0.001071 MAE=6.58034e-09 median=0 p99=8.9407e-08 max=2.89679e-05 epe_mean=1.45995e-08 max_epe=3.51326e-05
+depth2: shape=(352, 640) finite=True cpp_mean=0.497908 ref_mean=0.497908 MAE=7.35014e-09 median=0 p99=1.19209e-07 max=2.89679e-05

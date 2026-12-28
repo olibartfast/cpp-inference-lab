@@ -7,9 +7,11 @@ including casting the bf16 RoPE periods buffer into float32).
 
 FFW1 layout (little-endian):
   char[4]  magic = "FFW1"
-  uint32   version = 1
+  uint32   version = 2
   uint32   num_tensors
   uint32   reserved = 0
+  uint32   config_len
+  byte     config_bin[config_len]   # fixed-layout model config (see encode_config)
   repeated num_tensors times:
     uint16 name_len
     char   name[name_len]
@@ -35,10 +37,45 @@ import numpy as np
 import torch
 
 MAGIC = b"FFW1"
-VERSION = 1
+VERSION = 2
 DTYPE_F32 = 0
 ALIGN = 64
 
+
+def encode_config(config: dict) -> bytes:
+    """Encode the checkpoint config in the fixed FFW1 v2 layout read by the C++ loader."""
+    dinov3 = str(config.get("dinov3_size", "vitl16")).encode("utf-8")
+    if len(dinov3) > 0xFFFF:
+        raise ValueError("dinov3_size too long")
+    blob = bytearray(struct.pack("<H", len(dinov3)) + dinov3)
+    defaults = {
+        "decoder_dim": 256,
+        "direct_head_dim": 256,
+        "hidden_dim": 256,
+        "context_dim": 768,
+        "correlation_levels": 2,
+        "correlation_radius": 4,
+        "rigid_prior_iterations": 4,
+    }
+    for key in ("decoder_dim", "direct_head_dim", "hidden_dim", "context_dim"):
+        blob += struct.pack("<i", int(config.get(key, defaults[key])))
+    iterations = config.get("iterations", [4, 5, 5, 6])
+    if len(iterations) != 4:
+        raise ValueError("config iterations must have four entries")
+    blob += struct.pack("<4i", *(int(v) for v in iterations))
+    for key in ("correlation_levels", "correlation_radius", "rigid_prior_iterations"):
+        blob += struct.pack("<i", int(config.get(key, defaults[key])))
+    context_layers = config.get("context_feature_layers", [23, 17, 11, 4])
+    matching_layers = config.get("matching_feature_layers", [17, 11])
+    if len(context_layers) != 4 or len(matching_layers) != 2:
+        raise ValueError("config feature layer lists must have lengths 4 and 2")
+    blob += struct.pack("<4i", *(int(v) for v in context_layers))
+    blob += struct.pack("<2i", *(int(v) for v in matching_layers))
+    fusion = config.get("camera_motion_fusion_postprocess")
+    enabled = fusion is not None
+    iterations_fusion = int(fusion.get("iterations", 25)) if isinstance(fusion, dict) else 25
+    blob += struct.pack("<Bi", 1 if enabled else 0, iterations_fusion)
+    return bytes(blob)
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -97,7 +134,8 @@ def main() -> int:
             chunks.append(b"\x00" * pad)
             offset += pad
 
-    header_prefix = MAGIC + struct.pack("<III", VERSION, len(names), 0)
+    config_blob = encode_config(config)
+    header_prefix = MAGIC + struct.pack("<III", VERSION, len(names), 0) + struct.pack("<I", len(config_blob)) + config_blob
     header_body = header_prefix + bytes(entries)
     data_start = len(header_body)
     if data_start % ALIGN:

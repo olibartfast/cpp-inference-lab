@@ -1,0 +1,18 @@
+=== preparing dynrep ===
+downloading Dynamic Replica valid annotations (valid_000.zip, 2 MB) -> $WORK/stage/downloads/dynrep_valid_000.zip
+downloaded $WORK/stage/downloads/dynrep_valid_000.zip (1.9 MiB)
+dynrep valid_001.zip: fetching 301 unique frames for 301 samples in parallel
+dynrep frames 25/301 (last 06dcf6-3_obj_source_left/images/06dcf6-3_obj_source_left-0093.png)
+dynrep frames 50/301 (last 06dcf6-3_obj_source_left/images/06dcf6-3_obj_source_left-0165.png)
+dynrep frames 75/301 (last 06dcf6-3_obj_source_left/images/06dcf6-3_obj_source_left-0234.png)
+dynrep frames 100/301 (last 0cde48-3_obj_source_left/images/0cde48-3_obj_source_left-0003.png)
+dynrep frames 125/301 (last 0cde48-3_obj_source_left/images/0cde48-3_obj_source_left-0081.png)
+dynrep frames 150/301 (last 0cde48-3_obj_source_left/images/0cde48-3_obj_source_left-0147.png)
+dynrep frames 175/301 (last 0cde48-3_obj_source_left/images/0cde48-3_obj_source_left-0234.png)
+dynrep frames 200/301 (last 151c87-3_obj_source_left/images/151c87-3_obj_source_left-0006.png)
+dynrep frames 225/301 (last 151c87-3_obj_source_left/images/151c87-3_obj_source_left-0042.png)
+dynrep frames 250/301 (last 151c87-3_obj_source_left/images/151c87-3_obj_source_left-0165.png)
+dynrep frames 275/301 (last 151c87-3_obj_source_left/images/151c87-3_obj_source_left-0231.png)
+dynrep frames 300/301 (last 151c87-3_obj_source_left/images/151c87-3_obj_source_left-0261.png)
+dynrep frames 301/301 (last 151c87-3_obj_source_left/images/151c87-3_obj_source_left-0285.png)
+PREP_DYNREP_EXIT=0

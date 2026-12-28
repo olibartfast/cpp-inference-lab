@@ -22,3 +22,6 @@ __pycache__/
 
 # Large generated reference fixture arrays (regenerate offline with reference/generate_reference.py)
 /tests/fixtures/*/*.npy
+
+# Large evidence archives are published as GitHub Release assets, not committed
+/evidence/**/*.tar.gz

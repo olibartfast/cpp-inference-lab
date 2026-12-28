@@ -32,8 +32,7 @@ std::pair<torch::Tensor, torch::Tensor> kabsch(const torch::Tensor &source, cons
     const torch::Tensor diag = at::stack({at::ones_like(sign), at::ones_like(sign), sign}, -1);
     const torch::Tensor flip = at::diag_embed(diag);
     const torch::Tensor rotation = at::matmul(at::matmul(u, flip), vh);
-    const torch::Tensor translation =
-        (mean_t - at::matmul(mean_s, rotation.transpose(-1, -2))).select(-2, 0);
+    const torch::Tensor translation = (mean_t - at::matmul(mean_s, rotation.transpose(-1, -2))).select(-2, 0);
     return {rotation, translation};
 }
 
@@ -51,16 +50,18 @@ sampled_motion(const torch::Tensor &x, const torch::Tensor &y, const torch::Tens
     const torch::Tensor rho2 = rho1 + prediction.select(-1, 2);
     const torch::Tensor tu = x + prediction.select(-1, 0);
     const torch::Tensor tv = y + prediction.select(-1, 1);
-    const torch::Tensor usable = valid & (rho2 > 0.0) & (tu >= 0.0) & (tu <= static_cast<double>(w - 1)) &
-                                 (tv >= 0.0) & (tv <= static_cast<double>(h - 1));
+    const torch::Tensor usable = valid & (rho2 > 0.0) & (tu >= 0.0) & (tu <= static_cast<double>(w - 1)) & (tv >= 0.0) &
+                                 (tv <= static_cast<double>(h - 1));
     torch::Tensor index = at::nonzero(usable.flatten()).squeeze(1);
     if (index.numel() < 100) {
         return std::nullopt;
     }
 
-    at::manual_seed(static_cast<uint64_t>(seed));
+    at::Generator generator = at::globalContext().defaultGenerator(index.device()).clone();
+    generator.set_current_seed(static_cast<std::uint64_t>(seed));
     const int64_t count = std::min<int64_t>(samples, index.numel());
-    const torch::Tensor random_index = at::randint(index.numel(), {count}, index.options().dtype(torch::kLong));
+    const torch::Tensor random_index =
+        at::randint(index.numel(), {count}, generator, index.options().dtype(torch::kLong));
     index = index.index_select(0, random_index);
 
     const torch::Tensor z1 = rho1.flatten().index_select(0, index).reciprocal();
@@ -73,24 +74,19 @@ sampled_motion(const torch::Tensor &x, const torch::Tensor &y, const torch::Tens
     const torch::Tensor target = at::stack({(us - cx) / fx * z2, (vs - cy) / fy * z2, z2}, -1);
 
     const torch::Tensor picks =
-        at::randint(source.size(0), {hypotheses, 3}, source.options().dtype(torch::kLong));
-    const torch::Tensor source_picked =
-        source.index_select(0, picks.flatten()).reshape({hypotheses, 3, 3});
-    const torch::Tensor target_picked =
-        target.index_select(0, picks.flatten()).reshape({hypotheses, 3, 3});
+        at::randint(source.size(0), {hypotheses, 3}, generator, source.options().dtype(torch::kLong));
+    const torch::Tensor source_picked = source.index_select(0, picks.flatten()).reshape({hypotheses, 3, 3});
+    const torch::Tensor target_picked = target.index_select(0, picks.flatten()).reshape({hypotheses, 3, 3});
     auto kabsch_result = kabsch(source_picked, target_picked, std::nullopt);
     torch::Tensor rotation = kabsch_result.first;
     torch::Tensor translation = kabsch_result.second;
 
     auto agrees = [&](const torch::Tensor &rot, const torch::Tensor &trans) {
-        const torch::Tensor moved =
-            at::matmul(source, rot.transpose(-1, -2)) + trans.unsqueeze(-2);
+        const torch::Tensor moved = at::matmul(source, rot.transpose(-1, -2)) + trans.unsqueeze(-2);
         const torch::Tensor z = moved.select(-1, 2).clamp_min(1e-6);
         const torch::Tensor error2 =
-            (fx * moved.select(-1, 0) / z + cx - us).square() +
-            (fy * moved.select(-1, 1) / z + cy - vs).square();
-        return (error2 < static_cast<double>(threshold) * static_cast<double>(threshold)) &
-               (moved.select(-1, 2) > 0.0);
+            (fx * moved.select(-1, 0) / z + cx - us).square() + (fy * moved.select(-1, 1) / z + cy - vs).square();
+        return (error2 < static_cast<double>(threshold) * static_cast<double>(threshold)) & (moved.select(-1, 2) > 0.0);
     };
     const int64_t best = agrees(rotation, translation).sum(-1).argmax().item<int64_t>();
     rotation = rotation.select(0, best);
@@ -119,12 +115,11 @@ torch::Tensor fuse_one(const torch::Tensor &prediction, const torch::Tensor &rho
     const torch::Tensor pred_f = prediction.to(torch::kFloat32).unsqueeze(0);
     const torch::Tensor intr_f = intrinsics.to(torch::kFloat32).unsqueeze(0);
 
-    const auto sampled =
-        sampled_motion(x.to(torch::kFloat32), y.to(torch::kFloat32), rho1.to(torch::kFloat32),
-                       prediction.to(torch::kFloat32), valid, intrinsics.to(torch::kFloat32), hypotheses, samples,
-                       threshold, seed);
-    RigidFitResult fitted = fit_rigid_motion(coords, rho1_f, valid_b, pred_f, intr_f, std::nullopt, iterations,
-                                             1.5F, 1e-4F, 64);
+    const auto sampled = sampled_motion(x.to(torch::kFloat32), y.to(torch::kFloat32), rho1.to(torch::kFloat32),
+                                        prediction.to(torch::kFloat32), valid, intrinsics.to(torch::kFloat32),
+                                        hypotheses, samples, threshold, seed);
+    RigidFitResult fitted =
+        fit_rigid_motion(coords, rho1_f, valid_b, pred_f, intr_f, std::nullopt, iterations, 1.5F, 1e-4F, 64);
     torch::Tensor rigid = fitted.rigid_flow;
     torch::Tensor inlier = fitted.inlier;
     if (sampled.has_value()) {
@@ -142,8 +137,8 @@ torch::Tensor fuse_one(const torch::Tensor &prediction, const torch::Tensor &rho
 
     const torch::Tensor tu = x + prediction.select(-1, 0);
     const torch::Tensor tv = y + prediction.select(-1, 1);
-    const torch::Tensor inside = (tu >= 0.0) & (tu <= static_cast<double>(w - 1)) & (tv >= 0.0) &
-                                 (tv <= static_cast<double>(h - 1));
+    const torch::Tensor inside =
+        (tu >= 0.0) & (tu <= static_cast<double>(w - 1)) & (tv >= 0.0) & (tv <= static_cast<double>(h - 1));
     const torch::Tensor background = valid & inside & (inlier > 0.5);
     const torch::Tensor deviation = rigid.slice(-1, 0, 2) - prediction.slice(-1, 0, 2);
     const double nan = std::numeric_limits<double>::quiet_NaN();
@@ -156,8 +151,7 @@ torch::Tensor fuse_one(const torch::Tensor &prediction, const torch::Tensor &rho
     const torch::Tensor variance = (kMad * at::nanmedian(nan_depth_deviation)).square();
     const torch::Tensor fx = intrinsics.select(0, 0);
     const torch::Tensor bias2 =
-        0.5 * (deviation.square().sum(-1) - 2.0 * sigma_flow.square()).clamp_min(0.0) * rho1.square() /
-        fx.square();
+        0.5 * (deviation.square().sum(-1) - 2.0 * sigma_flow.square()).clamp_min(0.0) * rho1.square() / fx.square();
     torch::Tensor gain = at::where(inside, variance / (variance + bias2).clamp_min(1e-30), inlier);
     if (background.sum().item<int64_t>() < 100) {
         gain = at::zeros_like(gain);
@@ -182,8 +176,8 @@ torch::Tensor camera_motion_fusion_postprocess(const torch::Tensor &prediction, 
             fuse_one(prediction.select(0, b).to(torch::kFloat64), rho1.select(0, b), valid.select(0, b),
                      intrinsics.select(0, b), iterations, hypotheses, samples, threshold, seed);
         const torch::Tensor condition = valid.select(0, b) & at::isfinite(drho);
-        const torch::Tensor updated = at::where(condition, drho.to(prediction.dtype()),
-                                                processed.select(0, b).select(-1, 2));
+        const torch::Tensor updated =
+            at::where(condition, drho.to(prediction.dtype()), processed.select(0, b).select(-1, 2));
         processed.select(0, b).select(-1, 2).copy_(updated);
     }
     return processed;

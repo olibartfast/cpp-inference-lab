@@ -51,9 +51,13 @@ python3 scripts/check_agent_harness.py
   fixture `tests/fixtures/demo_640_fp32/` (30 arrays + `manifest.json`, 352×640 FP32).
 - [x] **V-7 C++ engine demo-pair parity and multi-domain showcase (Brev, 2026-12-28):**
   `deploy/convert_checkpoint.py` converted the checkpoint to FFW1 (466 tensors, 1209.7 MiB);
-  LibTorch C++ `ff_demo` built on Brev and matched the upstream fixture (flow2d MAE 0.0379 px,
-  median 0.0101 px; see `evidence/showcase/parity_report.txt`). Unit tests 11/11 passed. C++
-  inference produced outputs for all six domains and the showcase video
+  LibTorch C++ `ff_demo` built on Brev and initially produced flow2d MAE 0.0379 px against the
+  first fixture; that fixture was later found not to reproduce against the pinned upstream
+  commit/checkpoint and was regenerated. The C++ CPU engine matches the regenerated fixture at
+  flow2d MAE 1.97e-6 px (median 1.02e-6, max 1.45e-3; see `evidence/showcase/parity_report.txt`).
+  The initial Brev run passed 11/11 tests (the suite was later expanded to 28 tests; see the
+  long-sequence/review-hardening section below). C++ inference produced outputs for all six
+  domains and the showcase video
   `evidence/showcase/foundationflow_cpp_showcase.mp4` (52 s, 1280×720, 30 fps). Raw `.npy`
   outputs, panels, logs and manifest are in `evidence/showcase/`; the ephemeral Brev instance
   was closed after artifacts were copied locally. ORT/TensorRT runtime comparison remains
@@ -70,7 +74,7 @@ python3 scripts/check_agent_harness.py
 | V-4 | `python3 -m py_compile reference/generate_reference.py scripts/check_agent_harness.py` | PASS | Syntax only; imports not executed |
 | V-5 | `python3 scripts/check_agent_harness.py` | PASS | 448 passed, 0 failed, 1 expected no-commit warning |
 | V-6 | `reference/generate_reference.py` with upstream + checkpoint | PASS | Fixture `tests/fixtures/demo_640_fp32/` (30 arrays + manifest), CPU PyTorch in `$HOME/da3-venv` |
-| V-7 | LibTorch C++ demo parity + six-domain showcase on ephemeral Brev (A6000) | PASS (partial) | 11/11 unit tests; flow2d MAE 0.0379 px; 6/6 domains finite; evidence in `evidence/showcase/`; instance closed; ORT/TensorRT comparison still pending |
+| V-7 | LibTorch C++ demo parity + six-domain showcase on ephemeral Brev (A6000) | PASS (partial) | Initially 11/11 unit tests; regenerated fixture parity flow2d MAE 1.97e-6 px; 6/6 domains finite; evidence in `evidence/showcase/`; instance closed; ORT/TensorRT comparison still pending |
 
 ## Multi-domain showcase evidence (2026-12-28)
 
@@ -113,7 +117,7 @@ per scene) via `scripts/showcase_depth.py`. Dynamic Replica uses frames from the
 preview video with approximate pinhole intrinsics. These are showcase samples, not benchmark
 evaluations; no benchmark metrics are claimed.
 
-## Video-sequence showcase, benchmark metrics, and speedups (2026-12-28, second Brev run)
+## Earlier 17-pair sequence showcase, benchmark metrics, and speedups (2026-12-28, second Brev run — superseded by the 30 s per-task showcase below)
 
 A second ephemeral Brev run (`<ephemeral-instance>`, RTX A6000, 12 vCPU, 62 GiB RAM) rebuilt the C++ engine
 with CUDA-enabled LibTorch 2.8.0+cu128 (FFW1 weights converted from the same checkpoint;
@@ -128,10 +132,9 @@ video frames through the C++ engine:
   `evidence/sequence_showcase/foundationflow_cpp_sequence_showcase.mp4`,
   `preview_sequence_contact_sheet.jpg`, `panels/`, `sequence_showcase_manifest.json`,
   `validation_log.txt`, `unit_tests.log`, `sequence_evidence_pack.tar.gz` (raw outputs + JSONs).
-  The final video is the **long-form cut: 196.5 s (3:16.5)**, 5895 frames, 1280×720 at 30 fps;
-  every task/domain runs **31.0–31.5 s** (title card with sequence filmstrip, per-pair animated
-  flow2d particles + input crossfade, four-output focus tour with value ranges, full overview),
-  re-rendered offline from the same C++ CUDA FP32 outputs. ADT input frames were re-decoded from
+  That earlier video was 196.5 s (3:16.5) with 31.0–31.5 s per task built from only 17 pairs
+  (animated/zoomed); it is superseded by the 30.0 s real-sequence showcase (1,650 pairs) below
+  and retained as a release asset. ADT input frames were re-decoded from
   the VRS on a short-lived `<ephemeral-instance>` instance (deleted immediately after copying the 3 raw
   frames back; no inference or benchmarks were rerun).
 - Unit tests on the CUDA-enabled build: **11/11 passed**.
@@ -177,3 +180,69 @@ video frames through the C++ engine:
   FoundationFlow project specs, the runtime-spike packet, and the live wave plan.
 - No initial git commit has been made (no commit authorization); worktree writers remain
   blocked until a base commit exists.
+
+## 30-second real-sequence showcase and review hardening (2026-12-28, third Brev run)
+
+A third ephemeral NVIDIA Brev run (`<ephemeral-instance>`, `massedcompute_A6000_plus`, RTX A6000 48 GB,
+12 vCPU, 62 GiB RAM, driver 595.91.07, CUDA 12.8, PyTorch/LibTorch 2.8.0+cu128, instance id
+`<ephemeral-instance-id>`) processed **30.0 s of real consecutive video per task** through the C++ engine
+using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after copying evidence.
+
+- **Sequences processed:** 1,656 frames / **1,650
+  consecutive C++ pair inferences** total (6 tasks × 30.0 s).
+  - KITTI 2015: 301 frames at 10 Hz -> 300 pairs; segment 32.27 s; C++ median 622 ms / total 187.5 s
+  - Spring: 301 frames at 10 Hz -> 300 pairs; segment 32.27 s; C++ median 859 ms / total 262.8 s
+  - ADT-Flow · Aria: 151 frames at 5 Hz -> 150 pairs; segment 32.27 s; C++ median 920 ms / total 142.7 s
+  - Dynamic Replica: 301 frames at 10 Hz -> 300 pairs; segment 32.27 s; C++ median 949 ms / total 285.1 s
+  - Panoptic Studio: 301 frames at 10 Hz -> 300 pairs; segment 32.27 s; C++ median 908 ms / total 270.4 s
+  - DROID-Flow: 301 frames at 10 Hz -> 300 pairs; segment 32.27 s; C++ median 871 ms / total 265.2 s
+- **All outputs finite:** all 1,650 pairs × 4 outputs passed the finite/shape check
+  (`long_output_sanity.json`); weights inferred once per domain job list.
+- **Video:** `foundationflow_cpp_long_sequence_showcase.mp4`, 6,048 frames,
+  **201.6 s** (3:21.6), 1280×720, 30 fps; per task 2.0 s
+  title + 30.0 s sequence playback (3 frames per 10 Hz pair, 6 per Aria 5 Hz pair) + 8 black
+  transition frames = 32.27 s; intro 3.0 s + outro 5.0 s. Renderer only plays cached C++ dense
+  outputs (no synthetic/interpolated model outputs).
+- **Example ffprobe:** `codec_name=h264; width=1280; height=720; pix_fmt=yuv420p; r_frame_rate=30/1; nb_frames=6048; duration=201.600000; size=29528642`
+- **Release archives:** `long_sequence_evidence_pack.tar.gz` (new compact raw-output/refs/logs
+  archive), `sequence_evidence_pack_legacy_17pairs.tar.gz`, and `showcase_evidence_pack.tar.gz`
+  were prepared for GitHub Release publication; large tarballs are ignored in Git and removed
+  from the current tree. Publication is pending repository push/release authorization (this
+  harness hard-denies `git push`). Repository history still contains earlier archive blobs;
+  shrinking history needs an owner-approved rewrite.
+- **Unit tests (Brev build, `-Werror`):** **28/28 passed** (`unit_tests.log`); includes new
+  weight-loader security/config tests, rejection of Fortran-order `.npy` and 8-bit depth PNG,
+  16-bit depth loading, write-failure handling, tiny-input/intrinsics early rejection, duplicate
+  and overlapping weight entries, and fusion local-RNG determinism/global-state isolation.
+- **Fixture parity (CPU FP32, regenerated):** `tests/fixtures/demo_640_fp32` regenerated from
+  pinned upstream `62f8dfb` + checkpoint `6e07176e…6389`; C++ matches `flow2d` MAE **1.97e-6 px**
+  (max 1.45e-3), `inverse_depth_change` 6.5e-8, `flow3d` 6.6e-9, `depth2` 7.4e-9
+  (`evidence/showcase/parity_report.txt`). Earlier 0.0379 px result was a stale fixture.
+- **Gated-weight-free random-weight parity:** `tests/parity/random_weights_parity.py` (CI) passes
+  both fusion and no-fusion outputs at seed 1234, max abs diff 1.07e-04, zero NaN
+  mask mismatches, non-trivial finite outputs (`evidence/showcase/random_weights_parity.json`).
+- **Long-sequence parity (6 pair_0000 inputs, CUDA FP32 vs pinned upstream):**
+  `passed=True`, failures=[]; flow2d MAE mean
+  **0.00017 px** (median 0.00007), EPE2D
+  0.00029 px, inverse_depth_change 3.41e-07 1/m,
+  flow3d 1.15e-05 m, depth2 1.83e-05 m
+  (`parity_long_sequences.json`; `scripts/eval_parity.py` exits nonzero on missing refs,
+  empty comparisons, threshold breaches, or non-finite outputs).
+- **GPU benchmark (pair_0000, 5 warmed runs, A6000):** C++ CUDA vs PyTorch CUDA geometric-mean
+  speedup **1.17×** vs FP32 (range 1.07–1.33×), **1.35×** vs
+  BF16 (range 1.13–1.82×); fusion vs no-fusion median differences ranged from -45 to +175 ms
+  (one negative value reflects process/clock noise); see benchmark JSONs and `docs/benchmarks.md`.
+- **Fair CPU benchmark (one warmup + 3 timed runs, same host):** C++ CPU median
+  21222/45188 ms (KITTI/DROID) vs
+  PyTorch CPU 19104/42031
+  ms; C++ CPU/CUDA factor 29–53×; see `cpp_bench_cpu.json` and
+  `torch_cpu_fp32_bench.json`.
+- **Review-hardening verification:** CI workflow builds the Torch-enabled C++ engine with
+  `-Werror`, runs the 28-test suite, and runs random-weight upstream parity; weight loader has
+  overflow/bounds/config/key/alignment/overlap/duplicate checks and releases GPU staging host
+  memory; demo I/O rejects Fortran `.npy` and non-16-bit depth PNG and reports write failures;
+  intrinsics/too-small input validation happens before inference; fusion uses a local generator;
+  benchmarks now warm up before timing; parity evaluation is enforced; old evidence archives were
+  moved out of Git into staged release archives pending publication authorization. ORT/TensorRT runtime comparison remains
+  pending, so the Wave 0 gate is still open.
+- **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  $WORK/long_out/sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg`

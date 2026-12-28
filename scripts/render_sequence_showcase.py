@@ -365,7 +365,7 @@ def make_intro(total_frames, total_pairs):
         dr.rectangle((x+18, y+20, x+22, y+76), fill=(*d["accent"], 255))
         dr.text((x+38, y+16), f"{d['num']}  {d['title']}", font=font(20, True), fill=(245, 248, 255, 255))
         dr.text((x+38, y+48), d["subtitle"], font=font(12), fill=(165, 178, 200, 255))
-    dr.text((64, 626), "C++ outputs rendered from consecutive video frames on NVIDIA Brev (A6000)  ·  FFW1 weights  ·  11/11 unit tests",
+    dr.text((64, 626), "C++ outputs rendered from consecutive video frames on NVIDIA Brev (A6000)  ·  FFW1 weights  ·  28/28 unit tests",
             font=font(13), fill=(150, 164, 188, 255))
     return np.asarray(im.convert("RGB"))
 
@@ -384,13 +384,13 @@ def make_outro(timings, bench):
     cards = [
         ("6 / 6", "video sequences inferred", "KITTI 2015 (4f) · Spring (4f) · ADT-Flow (3f) · Dynamic Replica (4f) · Panoptic Studio (4f) · DROID-Flow (4f)"),
         ("17", "C++ pair inferences", "flow2d · inverse_depth_change · flow3d · depth2 for every consecutive frame pair"),
-        ("11 / 11", "C++ unit tests passed", "preprocessing + postprocessing suites on the integrated tree"),
+        ("28 / 28", "C++ unit tests passed", "preprocessing, postprocessing, engine/loader, fusion RNG, and demo I/O suites"),
     ]
     if bench and bench.get("speedup_vs_torch_gpu") is not None:
         cards.insert(2, (f"{bench['speedup_vs_torch_gpu']:.1f}×", "C++ CUDA vs PyTorch GPU",
                          f"C++ {bench['cpp_cuda_ms']:.0f} ms vs PyTorch {bench['torch_gpu_fp32_ms']:.0f} ms per pair (FP32, A6000)"))
     else:
-        cards.insert(2, ("0.038 px", "reference flow2d MAE", "C++ vs upstream PyTorch oracle on DROID demo pair"))
+        cards.insert(2, ("2e-6 px", "reference flow2d MAE", "C++ vs regenerated upstream PyTorch oracle on DROID demo pair"))
     if bench and bench.get("parity_flow2d_mae_px") is not None:
         cards.append((f"{bench['parity_flow2d_mae_px']:.3f} px", "C++ vs PyTorch sequence parity",
                       "mean absolute flow2d error across sequence pairs (same inputs, FP32)"))

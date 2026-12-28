@@ -15,7 +15,7 @@ commit. The C++ API names are local; numeric behavior follows upstream.
 | Depth 1, depth 2 | `cv::Mat`, `CV_32FC1` or `CV_64FC1` | metres; zero/negative/non-finite values are missing |
 | Intrinsics | `foundationflow::Intrinsics{fx, fy, cx, cy}` | shared by both frames |
 | `depth_scale` | `float`, default `2.0` | model depth units per metre (`~0.19` for driving) |
-| `camera_motion_fusion` | bool, default from config (enabled) | training-free postprocess; changes only inverse-depth change |
+| `camera_motion_fusion` | `std::optional<bool>`, default `std::nullopt` | explicit `true`/`false` overrides; `std::nullopt` follows the checkpoint config (enabled in v1) |
 
 Preprocessing is implemented in `include/foundationflow/preprocessing.hpp` and pinned by unit
 tests. It matches upstream `foundationflow/api.py::_as_image_batch` and
@@ -31,7 +31,19 @@ tests. It matches upstream `foundationflow/api.py::_as_image_batch` and
 5. Depth tensors are `(1, 1, padded_h, padded_w)` float32.
 
 Any mismatch in padding, channel order, normalization order, or depth scaling changes outputs
-silently.
+silently. The C++ API rejects non-finite or zero-focal intrinsics and inputs whose padded
+height or width is below `4 * coarsest_scale` (64 pixels) before inference, avoiding NaNs from
+empty pyramid levels.
+
+The LibTorch engine consumes the offline `FFW1` v2 weight container written by
+`deploy/convert_checkpoint.py`. Version 2 embeds the model config (dimensions, iterations,
+feature layers, correlation/rigid-prior settings, fusion enable/iterations); the loader also
+accepts legacy v1 defaults, validates config values, tensor dimensions/byte extents/offsets,
+64-byte alignment, non-overlap, duplicate names, and the exact required 466-tensor key set, and
+rejects missing or unexpected tensors instead of silently ignoring them. GPU weight loading
+copies tensors and releases the host staging buffer; the CPU backend retains it for zero-copy
+tensor views. Fusion samples use a local cloned PyTorch generator seeded from the config seed
+instead of reseeding the global RNG.
 
 ## 2. Public outputs
 
@@ -84,9 +96,8 @@ Important numeric conventions from upstream `direct_head.py`, `rigid_prior.py`, 
   match CUDA kernel within `1e-4` relative max error (upstream `tests/test_correlation.py`).
 - Rigid fit is Geman–McClure weighted with `robust_scale = 1.5`, `inverse_depth_weight = 0.1`
   in the decoder prior and `1e-4` in camera-motion fusion, leakage damping `1e-4`.
-- Camera-motion fusion samples hypotheses with a seeded PyTorch `torch.Generator(seed=0)` on the
-  prediction device; reproducing exact sampled hypotheses in C++ requires either matching the
-  generator or recording the parity evidence and choosing a deterministic equivalent. Median
+- Camera-motion fusion samples hypotheses with a local seeded PyTorch generator (`seed=0` by
+  default) on the prediction device, matching upstream without touching the global RNG; median
   and rigid-fit reductions run in float64.
 
 ## 4. Precision tiers

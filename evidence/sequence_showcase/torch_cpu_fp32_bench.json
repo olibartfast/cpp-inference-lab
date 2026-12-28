@@ -5,21 +5,25 @@
   "cuda": "12.8",
   "gpu": null,
   "jobs": {
-    "kitti/pair_00": {
+    "kitti/pair_0000": {
       "times_ms": [
-        21039.474
+        19103.709,
+        18430.174,
+        19251.408
       ],
-      "median_ms": 21039.474,
-      "mean_ms": 21039.474,
+      "median_ms": 19103.709,
+      "mean_ms": 18928.43,
       "peak_gpu_alloc_mb": null,
       "peak_gpu_reserved_mb": null
     },
-    "droid/pair_00": {
+    "droid/pair_0000": {
       "times_ms": [
-        44450.065
+        42031.354,
+        41799.699,
+        44086.165
       ],
-      "median_ms": 44450.065,
-      "mean_ms": 44450.065,
+      "median_ms": 42031.354,
+      "mean_ms": 42639.072,
       "peak_gpu_alloc_mb": null,
       "peak_gpu_reserved_mb": null
     }

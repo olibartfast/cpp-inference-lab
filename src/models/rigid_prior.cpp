@@ -39,8 +39,7 @@ struct Residual {
 };
 
 torch::Tensor robust_weight(const Residual &residual, float robust_scale) {
-    const torch::Tensor norm =
-        (residual.e0.square() + residual.e1.square() + residual.e2.square()).sqrt();
+    const torch::Tensor norm = (residual.e0.square() + residual.e1.square() + residual.e2.square()).sqrt();
     const torch::Tensor scaled = norm / robust_scale;
     return 1.0 / (1.0 + scaled.square()).square();
 }
@@ -64,8 +63,8 @@ RigidFitResult fit_rigid_motion(const torch::Tensor &coords0, const torch::Tenso
 
     const torch::Tensor x = coords0.select(-1, 0);
     const torch::Tensor y = coords0.select(-1, 1);
-    const torch::Tensor depth = at::where(depth1_valid_bool, inv_depth1.clamp_min(1e-6).reciprocal(),
-                                          at::ones_like(inv_depth1));
+    const torch::Tensor depth =
+        at::where(depth1_valid_bool, inv_depth1.clamp_min(1e-6).reciprocal(), at::ones_like(inv_depth1));
     const torch::Tensor px = (x - cx) / fx * depth;
     const torch::Tensor py = (y - cy) / fy * depth;
     const torch::Tensor pz = depth;
@@ -74,7 +73,7 @@ RigidFitResult fit_rigid_motion(const torch::Tensor &coords0, const torch::Tenso
     const torch::Tensor target_v = y + flow_f.select(-1, 1);
     const torch::Tensor target_q = inv_depth1 + flow_f.select(-1, 2);
     const torch::Tensor fitting = depth1_valid_bool & (target_u >= 0.0) & (target_u <= static_cast<double>(width - 1)) &
-                                 (target_v >= 0.0) & (target_v <= static_cast<double>(height - 1)) & (target_q > 0.0);
+                                  (target_v >= 0.0) & (target_v <= static_cast<double>(height - 1)) & (target_q > 0.0);
     const torch::Tensor q_weight = static_cast<double>(inverse_depth_weight) * fx;
 
     torch::Tensor rotation;
@@ -127,8 +126,7 @@ RigidFitResult fit_rigid_motion(const torch::Tensor &coords0, const torch::Tenso
             at::stack({root * res.e0, root * res.e1, root * res.e2}, 1).view({batch, -1, 1});
         torch::Tensor hessian = at::matmul(rows, rows.transpose(1, 2));
         const torch::Tensor gradient = at::matmul(rows, weighted_error).squeeze(-1);
-        const torch::Tensor damping =
-            1e-4 * hessian.diagonal(0, -2, -1).mean(-1).clamp_min(1e-6);
+        const torch::Tensor damping = 1e-4 * hessian.diagonal(0, -2, -1).mean(-1).clamp_min(1e-6);
         hessian = hessian + damping.view({batch, 1, 1}) * identity;
         const auto solved = at::linalg_solve_ex(hessian, gradient.unsqueeze(-1));
         torch::Tensor step = -std::get<0>(solved).squeeze(-1);
@@ -140,9 +138,8 @@ RigidFitResult fit_rigid_motion(const torch::Tensor &coords0, const torch::Tenso
     }
 
     const Residual res = residual(rotation, translation);
-    torch::Tensor rigid = at::stack({fx * res.X / res.z + cx - x, fy * res.Y / res.z + cy - y,
-                                     res.z.reciprocal() - inv_depth1},
-                                    -1);
+    torch::Tensor rigid =
+        at::stack({fx * res.X / res.z + cx - x, fy * res.Y / res.z + cy - y, res.z.reciprocal() - inv_depth1}, -1);
     const torch::Tensor usable = depth1_valid_bool & enough.view({batch, 1, 1}) & at::isfinite(rigid).all(-1);
     rigid = at::where(usable.unsqueeze(-1), rigid, flow_f);
     const torch::Tensor inlier = at::where(usable, robust_weight(res, robust_scale), at::zeros_like(res.z));

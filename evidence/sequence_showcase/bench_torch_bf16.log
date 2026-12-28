@@ -1,0 +1,8 @@
+$WORK/FoundationFlow/foundationflow/model/motion/direct_head.py:201: UserWarning: Using the PyTorch correlation fallback (ModuleNotFoundError: No module named 'foundationflow_correlation'). Build foundationflow/model/motion/correlation_cuda for full speed.
+  correlation = correlation_function(coords1)
+kitti/pair_0000 {'times_ms': [1293.928, 1324.218, 1310.202, 1270.964, 1389.716], 'median_ms': 1310.202, 'mean_ms': 1317.806, 'peak_gpu_alloc_mb': 1943.32861328125, 'peak_gpu_reserved_mb': 2248.0}
+spring/pair_0000 {'times_ms': [1339.158, 1321.592, 1302.406, 1374.465, 1340.923], 'median_ms': 1339.158, 'mean_ms': 1335.709, 'peak_gpu_alloc_mb': 2286.43408203125, 'peak_gpu_reserved_mb': 2494.0}
+adt/pair_0000 {'times_ms': [1312.718, 1277.854, 1275.766, 1275.051, 1296.237], 'median_ms': 1277.854, 'mean_ms': 1287.525, 'peak_gpu_alloc_mb': 2403.65966796875, 'peak_gpu_reserved_mb': 2660.0}
+dynrep/pair_0000 {'times_ms': [934.424, 953.164, 944.615, 946.692, 954.262], 'median_ms': 946.692, 'mean_ms': 946.632, 'peak_gpu_alloc_mb': 2286.19970703125, 'peak_gpu_reserved_mb': 2660.0}
+panoptic/pair_0000 {'times_ms': [1020.098, 1088.316, 1122.896, 1189.396, 1107.724], 'median_ms': 1107.724, 'mean_ms': 1105.686, 'peak_gpu_alloc_mb': 2286.19970703125, 'peak_gpu_reserved_mb': 2660.0}
+droid/pair_0000 {'times_ms': [1081.222, 1052.869, 1045.098, 1109.622, 1137.985], 'median_ms': 1081.222, 'mean_ms': 1085.359, 'peak_gpu_alloc_mb': 2286.19970703125, 'peak_gpu_reserved_mb': 2660.0}

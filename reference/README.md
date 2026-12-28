@@ -62,7 +62,10 @@ approval to change. Initial comparison policy:
 
 ## Current status
 
-The script has been syntax-checked locally. It has not been executed because this workspace
-currently lacks `torch`, `cv2`, the gated checkpoint, and an NVIDIA GPU. The Wave 0 packet
-tracks that blocker; do not claim a reference run until `manifest.json` and arrays exist and
-their checksums/commands are recorded.
+The oracle has been executed against the pinned upstream commit and `foundationflow_v1.pth`
+on the DROID demo pair (`tests/fixtures/demo_640_fp32`, 640×352 FP32, CPU); `manifest.json`
+records commit, checkpoint SHA-256, environment, settings, and arrays (the large `.npy` arrays
+are gitignored and reproducible offline). C++ CPU output matches that regenerated reference to
+`flow2d` MAE `2.0e-6 px` (`evidence/showcase/parity_report.txt`). CI additionally runs a
+gated-weight-free random-initialization parity test against the pinned upstream code
+(`tests/parity/random_weights_parity.py`).

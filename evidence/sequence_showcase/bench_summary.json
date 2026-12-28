@@ -1,7 +1,12 @@
 {
-  "speedup_vs_torch_gpu": 1.2825249543724684,
-  "cpp_cuda_ms": 892.1666666666666,
-  "torch_gpu_fp32_ms": 1142.9355,
-  "parity_flow2d_mae_px": 0.0008377577399358424,
-  "parity_epe2d_px": 0.0013298203186584995
+  "speedup_vs_torch_gpu": 1.1700604331806008,
+  "speedup_vs_torch_gpu_range": [
+    1.067164453524004,
+    1.329039534883721
+  ],
+  "cpp_cuda_ms": 870.5,
+  "torch_gpu_fp32_ms": 1017.8435,
+  "parity_flow2d_mae_px": 0.0001708411282598977,
+  "parity_epe2d_px": 0.0002913407490045248,
+  "parity_passed": true
 }

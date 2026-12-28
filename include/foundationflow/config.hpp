@@ -14,7 +14,6 @@ inline constexpr std::array<int, 4> kContextFeatureLayers{23, 17, 11, 4};
 inline constexpr std::array<int, 2> kMatchingFeatureLayers{17, 11};
 
 struct ModelConfig {
-    float default_depth_scale{kDefaultDepthScale};
     float max_depth_ratio{kMaxDepthRatio};
     int coarsest_scale{kCoarsestScale};
 

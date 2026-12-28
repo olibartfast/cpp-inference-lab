@@ -2,10 +2,9 @@
 
 #include <foundationflow/config.hpp>
 #include <foundationflow/types.hpp>
-
-#include <opencv2/core.hpp>
-
 #include <memory>
+#include <opencv2/core.hpp>
+#include <optional>
 #include <string>
 
 namespace foundationflow {
@@ -35,12 +34,13 @@ class FoundationFlow {
      * @param depth1_meters, depth2_meters CV_32F/CV_64F depth in metres, same size as images.
      * @param intrinsics shared pinhole intrinsics (fx, fy, cx, cy).
      * @param depth_scale model depth units per metre (2.0 indoor default; ~0.19 driving).
-     * @param camera_motion_fusion apply the training-free inverse-depth fusion postprocess.
+     * @param camera_motion_fusion override the training-free inverse-depth fusion postprocess;
+     *        std::nullopt follows the checkpoint config.
      */
     [[nodiscard]] SceneFlowResult predict(const cv::Mat &bgr_image1, const cv::Mat &bgr_image2,
                                           const cv::Mat &depth1_meters, const cv::Mat &depth2_meters,
                                           const Intrinsics &intrinsics, float depth_scale = kDefaultDepthScale,
-                                          bool camera_motion_fusion = true) const;
+                                          std::optional<bool> camera_motion_fusion = std::nullopt) const;
 
   private:
     struct Impl;

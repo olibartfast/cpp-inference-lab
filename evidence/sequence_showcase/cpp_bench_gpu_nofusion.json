@@ -1,90 +1,90 @@
 {
-  "kitti/pair_00": {
-    "median_ms": 580,
+  "kitti/pair_0000": {
+    "median_ms": 615,
     "runs_ms": [
-      559,
-      572,
-      580,
-      586,
-      587
+      604,
+      609,
+      615,
+      621,
+      631
     ],
-    "wall_s": 6.571,
-    "maxrss_mb": 2622.3,
+    "wall_s": 7.662,
+    "maxrss_mb": 1716.4,
     "device": "cuda",
     "repeats": 5,
     "fusion": false
   },
-  "spring/pair_00": {
-    "median_ms": 779,
+  "spring/pair_0000": {
+    "median_ms": 804,
     "runs_ms": [
-      774,
-      774,
-      779,
       796,
-      802
+      802,
+      804,
+      813,
+      820
     ],
-    "wall_s": 7.904,
-    "maxrss_mb": 2567.8,
+    "wall_s": 8.576,
+    "maxrss_mb": 1718.2,
     "device": "cuda",
     "repeats": 5,
     "fusion": false
   },
-  "adt/pair_00": {
-    "median_ms": 848,
+  "adt/pair_0000": {
+    "median_ms": 812,
     "runs_ms": [
-      845,
-      847,
-      848,
-      859,
-      866
-    ],
-    "wall_s": 8.491,
-    "maxrss_mb": 2571.6,
-    "device": "cuda",
-    "repeats": 5,
-    "fusion": false
-  },
-  "dynrep/pair_00": {
-    "median_ms": 796,
-    "runs_ms": [
-      785,
-      794,
-      796,
+      801,
       803,
-      809
+      812,
+      813,
+      815
     ],
-    "wall_s": 7.963,
-    "maxrss_mb": 2569.8,
+    "wall_s": 7.872,
+    "maxrss_mb": 1718.7,
     "device": "cuda",
     "repeats": 5,
     "fusion": false
   },
-  "panoptic/pair_00": {
-    "median_ms": 838,
+  "dynrep/pair_0000": {
+    "median_ms": 754,
     "runs_ms": [
-      827,
-      833,
-      838,
-      846,
-      867
+      750,
+      751,
+      754,
+      759,
+      766
     ],
-    "wall_s": 8.696,
-    "maxrss_mb": 2570.3,
+    "wall_s": 7.46,
+    "maxrss_mb": 1718.1,
     "device": "cuda",
     "repeats": 5,
     "fusion": false
   },
-  "droid/pair_00": {
-    "median_ms": 842,
+  "panoptic/pair_0000": {
+    "median_ms": 912,
     "runs_ms": [
-      835,
-      836,
-      842,
-      849,
-      872
+      750,
+      905,
+      912,
+      912,
+      927
     ],
-    "wall_s": 8.831,
-    "maxrss_mb": 2569.3,
+    "wall_s": 8.522,
+    "maxrss_mb": 1718.6,
+    "device": "cuda",
+    "repeats": 5,
+    "fusion": false
+  },
+  "droid/pair_0000": {
+    "median_ms": 805,
+    "runs_ms": [
+      797,
+      804,
+      805,
+      814,
+      817
+    ],
+    "wall_s": 8.378,
+    "maxrss_mb": 1718.1,
     "device": "cuda",
     "repeats": 5,
     "fusion": false

@@ -1,0 +1,4 @@
+$WORK/FoundationFlow/foundationflow/model/motion/direct_head.py:201: UserWarning: Using the PyTorch correlation fallback (ModuleNotFoundError: No module named 'foundationflow_correlation'). Build foundationflow/model/motion/correlation_cuda for full speed.
+  correlation = correlation_function(coords1)
+kitti/pair_0000 {'times_ms': [19103.709, 18430.174, 19251.408], 'median_ms': 19103.709, 'mean_ms': 18928.43, 'peak_gpu_alloc_mb': None, 'peak_gpu_reserved_mb': None}
+droid/pair_0000 {'times_ms': [42031.354, 41799.699, 44086.165], 'median_ms': 42031.354, 'mean_ms': 42639.072, 'peak_gpu_alloc_mb': None, 'peak_gpu_reserved_mb': None}
