@@ -31,9 +31,14 @@ Environment:
     depthanythingv2_inference: 5be441c9bfd5f511a01bb1bce9b4cf1794a4524e
     da3_inference:             d42cce1d4522b02873ad9ea01824d549c6bb4c39
     foundationstereo_inference: f4d4066942bd2bfd9c7d24ecd9d78819f049d037
-  License attribution follow-up: DA2 @ f2c8ba4922a36d8d0ad99ef674f4348f9702cc79 and
-  FoundationStereo @ 127b47831d5f9ff89bc815aa966f57e1951565c5 only change LICENSE/README text;
-  FoundationFlow now pins those commits (no runtime code change).
+  Follow-up pins after the remote check (no runtime behavior change):
+    DA2:               f2c8ba4922a36d8d0ad99ef674f4348f9702cc79 (license attribution only)
+    DA3:               d9f8b3fd4fd15372774f555d25fb86ce8bc257c3 (clang-tidy refactor of provider setup and
+                       constructor pass-by-value; standalone build + UnitTests passed with GCC -Werror)
+    FoundationStereo:  be07f3ac6af678a330906833ff8857c9dcb62783 (exporter defaults/docs aligned with
+                       NVlabs README: valid_iters=20 default, XFORMERS_DISABLED=1, single model instance)
+  FoundationFlow Dependencies.cmake pins those commits and the remote FetchContent configure/build/test
+  was re-run after the pin update (pinned clone HEADs matched; UnitTests passed).
 
 4) ONNX Runtime 1.21.0 CPU compatibility check:
   Inline build (ONNX on, external off, Torch off): build + UnitTests passed (34 cases).

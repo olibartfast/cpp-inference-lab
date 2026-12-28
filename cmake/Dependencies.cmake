@@ -96,11 +96,11 @@ if(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
     )
     FetchContent_Declare(da3_inference
         GIT_REPOSITORY https://github.com/olibartfast/depth-anything-3-cpp-inference.git
-        GIT_TAG d42cce1d4522b02873ad9ea01824d549c6bb4c39
+        GIT_TAG d9f8b3fd4fd15372774f555d25fb86ce8bc257c3
     )
     FetchContent_Declare(foundationstereo_inference
         GIT_REPOSITORY https://github.com/olibartfast/foundation-stereo-cpp-inference.git
-        GIT_TAG 127b47831d5f9ff89bc815aa966f57e1951565c5
+        GIT_TAG be07f3ac6af678a330906833ff8857c9dcb62783
     )
     FetchContent_MakeAvailable(depthanythingv2_inference da3_inference foundationstereo_inference)
     message(STATUS "External depth repositories: DA2 + DA3 + FoundationStereo (pinned FetchContent)")

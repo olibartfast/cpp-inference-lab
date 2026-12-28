@@ -70,8 +70,8 @@ FoundationStereo depth and benchmark construction details are from NVIDIA Founda
 | FoundationStereo (`23-51-11`) | NVIDIA License (non-commercial) | Optional runtime stereo-depth ONNX frontend for rectified stereo inputs (external export/weights not bundled) |
 | ONNX Runtime | MIT | Optional C++ runtime inference for switchable depth backends |
 | [olibartfast/depth-anything-v2-cpp-inference](https://github.com/olibartfast/depth-anything-v2-cpp-inference) @ `f2c8ba4` | MIT | Optional FetchContent library for the DA V2 metric ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
-| [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference) @ `d42cce1` | MIT | Optional FetchContent library for the DA3 metric ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
-| [olibartfast/foundation-stereo-cpp-inference](https://github.com/olibartfast/foundation-stereo-cpp-inference) @ `127b478` | MIT | Optional FetchContent library for the FoundationStereo ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
+| [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference) @ `d9f8b3f` | MIT | Optional FetchContent library for the DA3 metric ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
+| [olibartfast/foundation-stereo-cpp-inference](https://github.com/olibartfast/foundation-stereo-cpp-inference) @ `be07f3a` | MIT | Optional FetchContent library for the FoundationStereo ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
 
 The runtime depth frontend follows the documented model I/O contracts of
 [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference)

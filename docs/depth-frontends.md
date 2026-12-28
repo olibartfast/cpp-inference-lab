@@ -84,8 +84,8 @@ disabled. `DepthFrontend` keeps the same public API and behavior while delegatin
 | Backend | Pinned repository | Library target |
 |---|---|---|
 | `da2` | `olibartfast/depth-anything-v2-cpp-inference` @ `f2c8ba4` | `depthanythingv2::depth_anything_v2` |
-| `da3` | `olibartfast/depth-anything-3-cpp-inference` @ `d42cce1` | `da3::inference` |
-| `foundationstereo` | `olibartfast/foundation-stereo-cpp-inference` @ `127b478` | `foundationstereo::foundation_stereo` |
+| `da3` | `olibartfast/depth-anything-3-cpp-inference` @ `d9f8b3f` | `da3::inference` |
+| `foundationstereo` | `olibartfast/foundation-stereo-cpp-inference` @ `be07f3a` | `foundationstereo::foundation_stereo` |
 
 For offline/local testing, override any source with
 `FETCHCONTENT_SOURCE_DIR_DA3_INFERENCE`,
@@ -129,16 +129,28 @@ Pass local model paths with `--depth-model`.
 ### FoundationStereo (`foundationstereo`)
 
 - Export contract: stereo ONNX from [NVlabs/FoundationStereo](https://github.com/NVlabs/FoundationStereo)
-  (`scripts/make_onnx.py`; ViT-L `23-51-11` checkpoint). Inputs are `left` and `right` RGB
-  float32 tensors `[1,3,H,W]` in `[0,255]` with fixed spatial dimensions; output `disp` is
-  disparity in pixels at model resolution.
-- Preprocessing: BGR→RGB, direct resize of both rectified images to the exported fixed input
-  size, no ImageNet normalization. Depth is computed as
-  `fx_at_model * baseline_m / disparity_px`, with non-finite or `disparity_px <=
-  --min-disparity` pixels set to `0`; the depth map is resized back to the frame.
-- FoundationStereo is **stereo only**: it requires rectified/undistorted left/right images and a
-  positive stereo baseline. Use `--baseline-m` (KITTI 0.54 m, Spring 0.065 m, DROID camera
-  metadata ~0.12 m). It is not applicable to Aria, Panoptic, or arbitrary monocular videos.
+  (`scripts/make_onnx.py`; ViT-L `23-51-11` checkpoint). The upstream README ONNX command is
+  `XFORMERS_DISABLED=1 python scripts/make_onnx.py ... --height 448 --width 672 --valid_iters 20`
+  (opset 16), with a single fixed-shape forward pass (`test_mode=True`, `hiera=0`).
+  `valid_iters` is baked into the graph: upstream `make_onnx.py`'s argparse default is 16 while
+  the README example uses 20; the external wrapper exporter in
+  `foundation-stereo-cpp-inference/scripts/export_onnx.py` defaults to 20 and accepts
+  `--valid-iters`. The recorded Brev validation exported with `--valid_iters 16`. Inputs are
+  `left` and `right` RGB float32 tensors `[1,3,H,W]` in `[0,255]` with fixed spatial
+  dimensions; output `disp` is disparity in pixels at model resolution.
+- Preprocessing: matches upstream `scripts/run_demo_tensorrt.py` — direct resize of both
+  rectified images to the exported fixed input size, BGR→RGB, float32 `[0,255]`, no ImageNet
+  normalization. Depth is computed as `fx_at_model * baseline_m / disparity_px`, with
+  non-finite or `disparity_px <= --min-disparity` pixels set to `0`; the depth map is resized
+  back to the frame.
+- FoundationStereo is **stereo only**: it requires rectified/undistorted left/right images with
+  horizontal epipolar lines and a positive stereo baseline. The left image is the reference
+  view; do **not** swap left and right. Use `--baseline-m` (KITTI 0.54 m, Spring 0.065 m, DROID
+  camera metadata ~0.12 m). It is not applicable to Aria, Panoptic, or arbitrary monocular
+  videos. Upstream's `--hiera 1` hierarchical mode and `--scale` demo preprocessing are not
+  implemented by this fixed-shape runtime; choose the export/image resolution accordingly.
+  Upstream's standalone `.plan` TensorRT engine path is not built here; `--depth-device
+  tensorrt` selects ONNX Runtime's TensorRT execution provider on the ONNX graph.
 - Model license: upstream FoundationStereo code/weights are under NVIDIA's license; weights are
   not bundled. A commercial TAO variant exists upstream, but is not included here.
 
