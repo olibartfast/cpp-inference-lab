@@ -3,15 +3,63 @@
 #include "onnx_runtime_backend.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
+#include <utility>
 
 namespace da3::backend {
+namespace {
 
-OnnxRuntimeBackend::OnnxRuntimeBackend()
+std::string normalize_device(const std::string &value) {
+    std::string out;
+    for (const char raw : value) {
+        const auto ch = static_cast<unsigned char>(raw);
+        if (std::isspace(ch) != 0 || ch == '_' || ch == '-') {
+            continue;
+        }
+        out.push_back(static_cast<char>(std::tolower(ch)));
+    }
+    return out;
+}
+
+struct ProviderSelection {
+    std::string label;
+    std::string ort_name;
+};
+
+ProviderSelection select_provider(const std::string &requested) {
+    const std::string normalized = normalize_device(requested.empty() ? "cpu" : requested);
+    if (normalized == "cpu" || normalized == "cpuexecutionprovider") {
+        return {"cpu", "CPUExecutionProvider"};
+    }
+    if (normalized == "cuda" || normalized == "gpu" || normalized == "cudaexecutionprovider") {
+        return {"cuda", "CUDAExecutionProvider"};
+    }
+    if (normalized == "tensorrt" || normalized == "trt" || normalized == "tensorrtexecutionprovider") {
+        return {"tensorrt", "TensorrtExecutionProvider"};
+    }
+    throw std::invalid_argument("unsupported ONNX Runtime device '" + requested +
+                                "' (expected cpu, cuda, or tensorrt)");
+}
+
+std::string format_providers(const std::vector<std::string> &providers) {
+    std::string joined;
+    for (const std::string &provider : providers) {
+        if (!joined.empty()) {
+            joined += ", ";
+        }
+        joined += provider;
+    }
+    return joined;
+}
+
+} // namespace
+
+OnnxRuntimeBackend::OnnxRuntimeBackend(std::string device)
     : env_(std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "DA3Inference")),
-      memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)) {}
+      memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)), device_(std::move(device)) {}
 
 std::vector<int64_t> OnnxRuntimeBackend::initialize(const std::filesystem::path &model_path,
                                                     const std::vector<int64_t> &input_shape) {
@@ -22,6 +70,23 @@ std::vector<int64_t> OnnxRuntimeBackend::initialize(const std::filesystem::path 
     Ort::SessionOptions session_options;
     session_options.SetIntraOpNumThreads(1);
     session_options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
+
+    const ProviderSelection provider = select_provider(device_);
+    const std::vector<std::string> available = Ort::GetAvailableProviders();
+    if (std::find(available.begin(), available.end(), provider.ort_name) == available.end()) {
+        throw std::runtime_error("ONNX Runtime provider " + provider.label + " (" + provider.ort_name +
+                                 ") is not available; available providers: " + format_providers(available));
+    }
+    if (provider.label == "cuda") {
+        OrtCUDAProviderOptions cuda_options{};
+        cuda_options.device_id = 0;
+        session_options.AppendExecutionProvider_CUDA(cuda_options);
+    } else if (provider.label == "tensorrt") {
+        OrtTensorRTProviderOptions trt_options{};
+        trt_options.device_id = 0;
+        trt_options.trt_fp16_enable = 0;
+        session_options.AppendExecutionProvider_TensorRT(trt_options);
+    }
 
     session_ = std::make_unique<Ort::Session>(*env_, model_path.c_str(), session_options);
 

@@ -1,7 +1,8 @@
 #include "camera_capture.hpp"
-#include "depth_anything3_inference.hpp"
 #include "fusion_run.hpp"
-#include "processing_utils.hpp"
+
+#include <da3/depth_anything3_inference.hpp>
+#include <da3/processing_utils.hpp>
 
 #ifdef USE_REALSENSE
 #include "realsense_source.hpp"
@@ -144,6 +145,7 @@ struct Options {
     bool output_conf{false};
     bool upscale_to_orig{true};
     int process_res{504};
+    std::string device{"cpu"};
     std::filesystem::path dump_raw;
     int views_per_batch{0};            // 0 = auto (trace N for static models, streaming single otherwise)
     int ply_stride{1};                 // pixel subsampling for PLY outputs (F-2)
@@ -205,7 +207,9 @@ static void print_usage(std::ostream &os, const char *program) {
     os << "  --conf            Also save the confidence map as output_conf.jpg\n";
     os << "                    (fusion modes b/c use it for confidence weighting)\n";
     os << "  --no-upscale      Keep depth map at model output resolution (no resize)\n";
-    os << "  --process-res N   Resize the longest side to N before inference (default: 504)\n";
+    os << "  --process-res N   Resize the longest side to N before inference (default: 504;\n";
+    os << "                    ignored for fixed-shape ONNX exports)\n";
+    os << "  --device NAME     ONNX Runtime provider: cpu, cuda, or tensorrt (default: cpu)\n";
     os << "  --dump-raw PATH   Write the raw float32 depth map to PATH as a .npy file\n";
     os << "                    (multi-view: PATH is a directory or filename prefix)\n";
     os << "  --views-per-batch K Stream views in chunks of K (default: trace N for\n";
@@ -766,6 +770,8 @@ int main(int argc, const char *argv[]) {
                 std::cerr << "Invalid value for --process-res: " << e.what() << std::endl;
                 return 1;
             }
+        } else if (arg == "--device" && i + 1 < args.size()) {
+            opts.device = args[++i];
         } else if (arg == "--views-per-batch" && i + 1 < args.size()) {
             try {
                 opts.views_per_batch = std::stoi(args[++i]);
@@ -963,6 +969,7 @@ int main(int argc, const char *argv[]) {
 
         Config config;
         config.process_res = opts.process_res;
+        config.device = opts.device;
         // Request the confidence output for fusion when the model is expected to
         // expose it. Pose/reconstruction exports can put a non-confidence head in
         // output 1, so those tasks only extract it when the user passes --conf or

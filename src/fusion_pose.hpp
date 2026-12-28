@@ -13,13 +13,13 @@
 // pose convention in poses.txt. This header is OpenCV + STL only and adds no
 // Open3D dependency to the default build.
 
-#include "depth_anything3_inference.hpp"
 #include "fusion_utils.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <da3/depth_anything3_inference.hpp>
 #include <filesystem>
 #include <limits>
 #include <optional>

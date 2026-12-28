@@ -1,6 +1,5 @@
-#include "processing_utils.hpp"
-
 #include <benchmark/benchmark.h>
+#include <da3/processing_utils.hpp>
 #include <opencv2/imgproc.hpp>
 
 static void BM_ComputeOutputSize(benchmark::State &state) {

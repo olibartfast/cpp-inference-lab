@@ -1,13 +1,11 @@
-#include "depth_anything3_inference.hpp"
-
-#include "processing_utils.hpp"
-
+#include <da3/depth_anything3_inference.hpp>
+#include <da3/processing_utils.hpp>
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
 
 DepthAnything3Inference::DepthAnything3Inference(const std::filesystem::path &model_path, const Config &config)
-    : backend_(create_backend()), config_(config), input_shape_({1, 3, 0, 0}) {
+    : backend_(create_backend(config.device)), config_(config), input_shape_({1, 3, 0, 0}) {
     std::cout << "Using backend: " << backend_->get_backend_name() << std::endl;
     input_shape_ = backend_->initialize(model_path, input_shape_);
 
@@ -48,6 +46,14 @@ std::vector<float> DepthAnything3Inference::preprocess_image(const cv::Mat &bgr_
     auto [h, w] = da3::processing::compute_output_size(orig_h, orig_w, config_.process_res, config_.patch_size);
     out_h = h;
     out_w = w;
+    if (input_shape_.size() >= 4) {
+        if (input_shape_[2] > 0) {
+            out_h = static_cast<int>(input_shape_[2]);
+        }
+        if (input_shape_[3] > 0) {
+            out_w = static_cast<int>(input_shape_[3]);
+        }
+    }
 
     const auto num_pixels = static_cast<size_t>(out_h) * static_cast<size_t>(out_w);
     std::vector<float> input_tensor(3 * num_pixels);

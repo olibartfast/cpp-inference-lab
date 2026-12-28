@@ -2,8 +2,7 @@
 
 #ifdef USE_ONNX_RUNTIME
 
-#include "inference_backend.hpp"
-
+#include <da3/backends/inference_backend.hpp>
 #include <memory>
 #include <onnxruntime_cxx_api.h>
 
@@ -17,7 +16,7 @@ namespace da3::backend {
  */
 class OnnxRuntimeBackend : public InferenceBackend {
   public:
-    OnnxRuntimeBackend();
+    explicit OnnxRuntimeBackend(std::string device = "cpu");
     ~OnnxRuntimeBackend() override = default;
     OnnxRuntimeBackend(const OnnxRuntimeBackend &) = delete;
     OnnxRuntimeBackend &operator=(const OnnxRuntimeBackend &) = delete;
@@ -50,6 +49,8 @@ class OnnxRuntimeBackend : public InferenceBackend {
 
     // Cache for output tensors
     std::vector<Ort::Value> ort_output_tensors_;
+
+    std::string device_;
 };
 
 } // namespace da3::backend

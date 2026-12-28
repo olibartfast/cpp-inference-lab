@@ -1,8 +1,7 @@
-#include "processing_utils.hpp"
-
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <da3/processing_utils.hpp>
 #include <opencv2/imgproc.hpp>
 #include <stdexcept>
 
@@ -99,6 +98,38 @@ float metric_depth_from_relative(float net_output, float focal_px) noexcept {
     // metric (meters) = focal_px * relative / 300
     // NOTE: Nested model output is already in meters — do not scale it.
     return focal_px * net_output / 300.f;
+}
+
+cv::Mat metric_depth_map(const cv::Mat &relative_depth, float focal_px) {
+    if (!std::isfinite(focal_px) || focal_px <= 0.0F) {
+        throw std::invalid_argument("focal_px must be positive finite");
+    }
+    return metric_depth_map_scaled(relative_depth, focal_px / 300.0F);
+}
+
+cv::Mat metric_depth_map_scaled(const cv::Mat &relative_depth, float scale) {
+    if (relative_depth.empty() || relative_depth.type() != CV_32FC1) {
+        throw std::invalid_argument("relative_depth must be a non-empty CV_32FC1 map");
+    }
+    if (!std::isfinite(scale) || scale <= 0.0F) {
+        throw std::invalid_argument("metric depth scale must be positive finite");
+    }
+    cv::Mat metric;
+    relative_depth.convertTo(metric, CV_32F, static_cast<double>(scale));
+    return metric;
+}
+
+float metric_scale_from_intrinsics(float fx, float fy, int frame_width, int frame_height, int input_width,
+                                   int input_height) {
+    if (frame_width <= 0 || frame_height <= 0 || input_width <= 0 || input_height <= 0) {
+        throw std::invalid_argument("DA3 metric scale requires positive frame and model input dimensions");
+    }
+    if (!std::isfinite(fx) || !std::isfinite(fy) || fx <= 0.0F || fy <= 0.0F) {
+        throw std::invalid_argument("DA3 metric scale requires positive finite focal lengths");
+    }
+    const float fx_input = fx * static_cast<float>(input_width) / static_cast<float>(frame_width);
+    const float fy_input = fy * static_cast<float>(input_height) / static_cast<float>(frame_height);
+    return 0.5F * (fx_input + fy_input) / 300.0F;
 }
 
 } // namespace da3::processing

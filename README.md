@@ -257,10 +257,55 @@ that `--input-realsense` needs `-DUSE_REALSENSE=ON`.
 | `-DUSE_ONNX_RUNTIME=ON/OFF` | ON | Enable ONNX Runtime backend |
 | `-DUSE_TENSORRT=ON/OFF` | OFF | Enable TensorRT backend |
 | `-DUSE_REALSENSE=ON/OFF` | OFF | Enable Intel RealSense capture (`--input-realsense`) |
+| `-DDA3_BUILD_APPS=ON/OFF` | ON top-level, OFF subproject | Build `inference_app` |
+| `-DDA3_BUILD_TESTS=ON/OFF` | ON top-level, OFF subproject | Build unit tests |
+| `-DDA3_ONNXRUNTIME_ROOT=/path` | empty | Use caller-provided ONNX Runtime (no auto-download); also checked via `ONNXRUNTIME_ROOT` env |
+| `-DDA3_DOWNLOAD_ONNXRUNTIME=ON/OFF` | ON top-level, OFF subproject | Download ONNX Runtime when no root is supplied |
+| `-DDA3_ORT_VERSION=1.21.0` | `1.21.0` | ONNX Runtime version for standalone auto-download |
 | `-DCMAKE_BUILD_TYPE=Release/Debug` | — | Build configuration |
 | `-DSANITIZERS=ON/OFF` | OFF | Enable AddressSanitizer + UBSan |
 | `-DWERROR=ON/OFF` | OFF | Treat warnings as errors |
 | `-DBENCHMARKS=ON/OFF` | OFF | Build Google Benchmark targets |
+
+### C++ Library and FetchContent
+
+Public headers live under `include/da3/` and the library exports the namespaced target
+`da3::inference`:
+
+```cpp
+#include <da3/depth_anything3_inference.hpp>
+#include <da3/processing_utils.hpp>
+
+Config config;
+config.device = "cuda";   // cpu, cuda, or tensorrt ONNX Runtime provider
+DepthAnything3Inference model("da3metric-large-504.onnx", config);
+int orig_h = 0, orig_w = 0, out_h = 0, out_w = 0;
+std::vector<float> input = model.preprocess_image(bgr_image, orig_h, orig_w, out_h, out_w);
+model.run_inference(input, out_h, out_w);
+DepthResult raw = model.postprocess_outputs(out_h, out_w, orig_h, orig_w, true);
+// Metric scaling for DA3Metric models: mean scaled focal / 300
+const float scale = da3::processing::metric_scale_from_intrinsics(
+    intrinsics.fx, intrinsics.fy, bgr_image.cols, bgr_image.rows, out_w, out_h);
+cv::Mat metric = da3::processing::metric_depth_map_scaled(raw.depth, scale);
+```
+
+Fixed-shape ONNX exports (e.g. `--fixed-size --process-res 504`) use their exported
+spatial dimensions during preprocessing; dynamic exports use `process_res` with patch-14
+alignment. `metric_depth_map()`, `metric_depth_map_scaled()`, and
+`metric_scale_from_intrinsics()` expose the DA3Metric scaling API publicly.
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(da3_inference
+    GIT_REPOSITORY https://github.com/olibartfast/depth-anything-3-cpp-inference.git
+    GIT_TAG master
+)
+set(DA3_BUILD_APPS OFF CACHE BOOL "" FORCE)
+set(DA3_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(DA3_ONNXRUNTIME_ROOT "${ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+FetchContent_MakeAvailable(da3_inference)
+target_link_libraries(your_target PRIVATE da3::inference)
+```
 
 ---
 

@@ -3,7 +3,7 @@
 #
 #   check-format.sh <base> [<head>]   changed lines between two commits
 #   check-format.sh <base>            working tree vs <base>
-#   check-format.sh --all             every tracked C++ source in src/ and tests/
+#   check-format.sh --all             every tracked C++ source in include/, src/, and tests/
 #
 # The tree is formatted, so CI checks the whole tree with --all. The
 # changed-lines mode remains available for backports to branches with
@@ -21,7 +21,7 @@ if ! command -v "$FORMAT_BIN" >/dev/null 2>&1; then
 fi
 
 if [[ "${1:-}" == "--all" ]]; then
-    mapfile -t files < <(find src tests -type f \( -name '*.cpp' -o -name '*.hpp' \) | sort)
+    mapfile -t files < <(find include src tests -type f \( -name '*.cpp' -o -name '*.hpp' \) | sort)
     if [[ ${#files[@]} -eq 0 ]]; then
         echo "No C++ sources found." >&2
         exit 2
@@ -67,14 +67,14 @@ if [[ -n "$head" ]]; then
     echo "Checking lines changed between $base and $head..."
     set +e
     output="$("$GIT_FORMAT_BIN" --diff --binary "$FORMAT_BIN" --style=file \
-        --extensions cpp,hpp "$base" "$head" -- src tests 2>&1)"
+        --extensions cpp,hpp "$base" "$head" -- include src tests 2>&1)"
     status=$?
     set -e
 else
     echo "Checking lines changed between $base and the working tree..."
     set +e
     output="$("$GIT_FORMAT_BIN" --diff --binary "$FORMAT_BIN" --style=file \
-        --extensions cpp,hpp "$base" -- src tests 2>&1)"
+        --extensions cpp,hpp "$base" -- include src tests 2>&1)"
     status=$?
     set -e
 fi

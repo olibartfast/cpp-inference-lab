@@ -32,7 +32,6 @@
 // is `<out_dir>/fused_mesh.ply`; the callers keep writing poses.txt,
 // intrinsics.txt and output_cloud.ply through their existing paths.
 
-#include "depth_anything3_inference.hpp"
 #include "fusion_integrator.hpp"
 #include "fusion_utils.hpp"
 
@@ -40,6 +39,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <da3/depth_anything3_inference.hpp>
 #include <filesystem>
 #include <opencv2/core.hpp>
 #include <optional>

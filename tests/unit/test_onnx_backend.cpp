@@ -1,8 +1,7 @@
-#include "backends/inference_backend.hpp"
-#include "depth_anything3_inference.hpp"
-
 #include <algorithm>
 #include <cmath>
+#include <da3/backends/inference_backend.hpp>
+#include <da3/depth_anything3_inference.hpp>
 #include <filesystem>
 #include <gtest/gtest.h>
 #include <stdexcept>
@@ -24,6 +23,11 @@ TEST(OnnxBackend, MissingModelThrows) {
     auto backend = da3::backend::create_backend();
     EXPECT_THROW((void)backend->initialize(tiny_model().parent_path() / "missing.onnx", {1, 3, 0, 0}),
                  std::runtime_error);
+}
+
+TEST(OnnxBackend, RejectsInvalidDevice) {
+    auto backend = da3::backend::create_backend("bogus");
+    EXPECT_THROW((void)backend->initialize(tiny_model(), {1, 3, 0, 0}), std::invalid_argument);
 }
 
 TEST(OnnxBackend, ConstantChannelMean) {

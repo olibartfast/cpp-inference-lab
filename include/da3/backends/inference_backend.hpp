@@ -76,7 +76,8 @@ class InferenceBackend {
  *
  * The backend is determined at compile time based on USE_ONNX_RUNTIME or USE_TENSORRT
  * preprocessor definitions. Only one backend is compiled into the binary.
+ * @param device ONNX Runtime provider: cpu, cuda, or tensorrt (ignored by TensorRT backend)
  */
-std::unique_ptr<InferenceBackend> create_backend();
+std::unique_ptr<InferenceBackend> create_backend(const std::string &device = "cpu");
 
 } // namespace da3::backend

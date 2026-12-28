@@ -1,11 +1,11 @@
-#include "depth_anything3_inference.hpp"
 #include "fusion_eval.hpp"
 #include "mock_backend.hpp"
-#include "processing_utils.hpp"
 
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <da3/depth_anything3_inference.hpp>
+#include <da3/processing_utils.hpp>
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
@@ -300,6 +300,51 @@ TEST(MetricScaling, Formula) {
 TEST(MetricScaling, ZeroInput) {
     EXPECT_NEAR(da3::processing::metric_depth_from_relative(0.0f, 500.0f), 0.0f, 1e-5f);
     EXPECT_NEAR(da3::processing::metric_depth_from_relative(0.0f, 0.0f), 0.0f, 1e-5f);
+}
+
+TEST(MetricScaling, MapScaling) {
+    cv::Mat relative(1, 2, CV_32F);
+    relative.at<float>(0, 0) = 3.0F;
+    relative.at<float>(0, 1) = 1.5F;
+    const cv::Mat metric = da3::processing::metric_depth_map(relative, 150.0F);
+    ASSERT_EQ(metric.type(), CV_32F);
+    EXPECT_NEAR(metric.at<float>(0, 0), 1.5F, 1e-6F);
+    EXPECT_NEAR(metric.at<float>(0, 1), 0.75F, 1e-6F);
+
+    const cv::Mat scaled = da3::processing::metric_depth_map_scaled(relative, 0.25F);
+    ASSERT_EQ(scaled.type(), CV_32F);
+    EXPECT_NEAR(scaled.at<float>(0, 0), 0.75F, 1e-6F);
+    EXPECT_NEAR(scaled.at<float>(0, 1), 0.375F, 1e-6F);
+
+    EXPECT_THROW(
+        {
+            const auto m = da3::processing::metric_depth_map(cv::Mat(), 150.0F);
+            (void)m;
+        },
+        std::invalid_argument);
+    EXPECT_THROW(
+        {
+            const auto m = da3::processing::metric_depth_map(relative, 0.0F);
+            (void)m;
+        },
+        std::invalid_argument);
+    EXPECT_THROW(
+        {
+            const auto m = da3::processing::metric_depth_map_scaled(relative, -1.0F);
+            (void)m;
+        },
+        std::invalid_argument);
+}
+
+TEST(MetricScaling, IntrinsicsScale) {
+    // fx=600, fy=500 at 640x480 scaled to 504x504:
+    // fx_input=472.5, fy_input=525 -> mean 498.75 / 300 = 1.6625.
+    const float scale = da3::processing::metric_scale_from_intrinsics(600.0F, 500.0F, 640, 480, 504, 504);
+    EXPECT_NEAR(scale, 1.6625F, 1e-5F);
+    EXPECT_THROW((void)da3::processing::metric_scale_from_intrinsics(600.0F, 500.0F, 0, 480, 504, 504),
+                 std::invalid_argument);
+    EXPECT_THROW((void)da3::processing::metric_scale_from_intrinsics(0.0F, 500.0F, 640, 480, 504, 504),
+                 std::invalid_argument);
 }
 
 TEST(MetricScaling, LargeFocalSanity) {

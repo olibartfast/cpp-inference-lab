@@ -27,4 +27,4 @@ Checks: >
 # performance-avoid-endl is disabled: CLI status lines intentionally flush so
 # progress is visible when output is piped. This is not a hot path.
 WarningsAsErrors: '*'
-HeaderFilterRegex: 'src/.*'
+HeaderFilterRegex: '(src|include)/.*'

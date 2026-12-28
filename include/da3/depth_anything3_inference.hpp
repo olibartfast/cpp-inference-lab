@@ -1,11 +1,10 @@
 #pragma once
-#include "backends/inference_backend.hpp"
-
 #include <algorithm>
 #include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <da3/backends/inference_backend.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -511,6 +510,10 @@ struct Config { /// Target resolution for the longest side of the input image (p
     /// DINOv2 patch size — output spatial dimensions must be divisible by this.
     int patch_size{14};
 
+    /// ONNX Runtime execution provider: cpu, cuda, or tensorrt (aliases accepted).
+    /// Ignored by the TensorRT backend build.
+    std::string device{"cpu"};
+
     /// Whether to save and display the confidence map in addition to the depth map.
     bool output_conf{false};
 
@@ -570,6 +573,8 @@ class DepthAnything3Inference {
                                         int &out_w);
 
     /// Preprocess the input image from an in-memory cv::Mat (avoids disk I/O).
+    /// Fixed-shape ONNX exports use their exported spatial dimensions; dynamic exports
+    /// use process_res with aspect-preserving patch-size alignment.
     std::vector<float> preprocess_image(const cv::Mat &bgr_image, int &orig_h, int &orig_w, int &out_h, int &out_w);
 
     /// Run inference on a preprocessed CHW float tensor.

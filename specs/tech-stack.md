@@ -5,10 +5,10 @@ This document records the fixed stack, the preferred implementation patterns, an
 ## Fixed choices
 
 - **Language.** C++20. Clang 15+ and GCC 12+ are supported; CI builds with Clang 18 and GCC.
-- **Build system.** CMake 3.12 or newer, with Ninja recommended. The build produces the static library `da3_inference_lib`, the `inference_app` executable, and the `unit_tests` executable.
+- **Build system.** CMake 3.12 or newer, with Ninja recommended. Public headers live under `include/da3/` and the static library exports the alias target `da3::inference`; the top-level build also produces the `inference_app` and `unit_tests` executables.
 - **Libraries.** OpenCV 4.x (`core`, `imgproc`, `imgcodecs`, `highgui`, `videoio`) and the platform thread library.
 - **Capture (optional).** Intel RealSense through librealsense2 2.59.1, gated behind `-DUSE_REALSENSE=ON` (default `OFF`). CMake uses a system package when found and otherwise builds the pinned source. Capture is a source adapter and never changes the inference backend. Non-root Linux access requires the librealsense udev rules, a one-time host step.
-- **Backends.** Exactly one compile-time backend. ONNX Runtime 1.21.0 is downloaded automatically and supports Linux, Windows, and macOS on CPU or GPU. TensorRT 11.2.1.2 is downloaded automatically and requires the CUDA 13.3 toolkit; it supports Linux with an NVIDIA GPU only. The TensorRT pin matches `rf-detr-cpp-inference`.
+- **Backends.** Exactly one compile-time backend. ONNX Runtime 1.21.0 is downloaded automatically for top-level builds when `DA3_ONNXRUNTIME_ROOT` is not provided and supports Linux, Windows, and macOS on CPU or GPU (`cpu`, `cuda`, or `tensorrt` provider). TensorRT 11.2.1.2 is downloaded automatically and requires the CUDA 13.3 toolkit; it supports Linux with an NVIDIA GPU only. The TensorRT pin matches `rf-detr-cpp-inference`.
 - **Tests.** GoogleTest 1.12.1 via FetchContent. `ctest -R UnitTests` runs without downloading a model file. Benchmarks are opt-in with `-DBENCHMARKS=ON` and use google/benchmark 1.9.1.
 - **Linting.** `-Wall -Wextra -Wpedantic -Wshadow -Wconversion` and related warnings. `-DWERROR=ON` and `-DSANITIZERS=ON` are opt-in. The lint toolchain is `clang-format-18`, `clang-tidy-18`, and `cppcheck`.
 - **Docker.** A multi-stage Ubuntu 24.04 build. The runtime stage installs the OpenCV runtime libraries, copies the ORT shared library into the image, and runs `ldconfig`.

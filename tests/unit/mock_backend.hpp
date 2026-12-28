@@ -1,9 +1,8 @@
 #pragma once
 
-#include "backends/inference_backend.hpp"
-
 #include <algorithm>
 #include <cstring>
+#include <da3/backends/inference_backend.hpp>
 #include <stdexcept>
 
 /// A mock inference backend for unit testing.

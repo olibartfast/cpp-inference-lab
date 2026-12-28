@@ -27,7 +27,7 @@ cppcheck \
     --suppress=unmatchedSuppression \
     --quiet \
     --template='{file}:{line}:{severity}:{id}:{message}' \
-    -I src src/ 2>&1 | tee "$LOG"
+    -I include -I src src/ 2>&1 | tee "$LOG"
 status=${PIPESTATUS[0]}
 set -e
 

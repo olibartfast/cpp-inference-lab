@@ -40,11 +40,29 @@ void preprocess_frame(const cv::Mat &bgr_frame, std::span<float> output, int out
 /// Values are expected in [0, 1]; applies COLORMAP_JET.
 [[nodiscard]] cv::Mat apply_conf_colormap(const cv::Mat &conf_map);
 
-/// Convert a relative depth map to metric depth.
+/// Convert a relative depth value to metric depth.
 /// metric = focal_px * net_output / 300.f
 /// NOTE: Nested model output is already in meters — do not scale it.
 /// @param net_output Relative depth value from the network
 /// @param focal_px   Focal length in pixels
 [[nodiscard]] float metric_depth_from_relative(float net_output, float focal_px) noexcept;
+
+/// Scale a CV_32FC1 relative depth map to metric metres:
+/// metric_px = focal_px * relative_px / 300.f.
+/// @param relative_depth Relative depth map from the network
+/// @param focal_px Focal length in pixels at the model input resolution
+[[nodiscard]] cv::Mat metric_depth_map(const cv::Mat &relative_depth, float focal_px);
+
+/// Scale a CV_32FC1 relative depth map by an explicit scale factor.
+/// @param relative_depth Relative depth map from the network
+/// @param scale Multiplicative scale factor (e.g. metric_scale_from_intrinsics())
+[[nodiscard]] cv::Mat metric_depth_map_scaled(const cv::Mat &relative_depth, float scale);
+
+/// Compute the metric scale factor relating relative model depth at
+/// (input_width, input_height) to metres for a frame with intrinsics (fx, fy)
+/// at (frame_width, frame_height):
+/// scale = 0.5f * ((fx * input_width / frame_width) + (fy * input_height / frame_height)) / 300.f.
+[[nodiscard]] float metric_scale_from_intrinsics(float fx, float fy, int frame_width, int frame_height, int input_width,
+                                                 int input_height);
 
 } // namespace da3::processing

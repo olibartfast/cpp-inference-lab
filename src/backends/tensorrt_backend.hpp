@@ -2,12 +2,11 @@
 
 #ifdef USE_TENSORRT
 
-#include "inference_backend.hpp"
-
 #include <NvInfer.h>
 #include <NvInferVersion.h>
 #include <NvOnnxParser.h>
 #include <cuda_runtime_api.h>
+#include <da3/backends/inference_backend.hpp>
 #include <memory>
 
 // Only TensorRT 11 is supported (same pin as rf-detr-cpp-inference:
