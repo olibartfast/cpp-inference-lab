@@ -1,0 +1,4 @@
+add_executable(depth_anything_v2_tests unit/test_depth_anything_v2.cpp)
+target_compile_options(depth_anything_v2_tests PRIVATE ${PROJECT_WARNING_FLAGS})
+target_link_libraries(depth_anything_v2_tests PRIVATE depthanythingv2::depth_anything_v2 GTest::gtest_main)
+add_test(NAME DepthAnythingV2Tests COMMAND depth_anything_v2_tests)

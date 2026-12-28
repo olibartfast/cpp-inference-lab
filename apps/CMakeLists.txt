@@ -1,0 +1,3 @@
+add_executable(depth_anything_v2_app depth_anything_v2_app.cpp)
+target_compile_options(depth_anything_v2_app PRIVATE ${PROJECT_WARNING_FLAGS})
+target_link_libraries(depth_anything_v2_app PRIVATE depthanythingv2::depth_anything_v2)
