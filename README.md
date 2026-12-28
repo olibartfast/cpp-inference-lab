@@ -707,6 +707,15 @@ python3 scripts/ci/benchmark-to-json.py build/benchmark.json build/benchmark-act
 
 ---
 
+## License
+
+The original C++ code and documentation in this repository are released under
+the [MIT License](LICENSE). This does not change the terms of upstream
+Depth Anything 3 code (Apache-2.0) or pretrained model weights (see the model
+licenses above); no weights are bundled in this repository.
+
+---
+
 ## Acknowledgements
 
 - **Depth Anything 3** model: [ByteDance-Seed/Depth-Anything-3](https://github.com/ByteDance-Seed/Depth-Anything-3)
