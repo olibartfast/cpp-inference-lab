@@ -1,8 +1,10 @@
 #include "demo_io.hpp"
+#include "depth_cli.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <foundationflow/api.hpp>
+#include <foundationflow/depth_frontend.hpp>
 #include <iostream>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
@@ -26,6 +28,7 @@ struct Args {
     double depth_png_scale{1000.0};
     float depth_scale{foundationflow::kDefaultDepthScale};
     std::optional<bool> camera_motion_fusion;
+    ff_depth_cli::Options depth;
 };
 
 bool parse_args(int argc, char **argv, Args &args) {
@@ -66,18 +69,34 @@ bool parse_args(int argc, char **argv, Args &args) {
             args.camera_motion_fusion = false;
         } else if (flag == "--fusion") {
             args.camera_motion_fusion = true;
+        } else if (ff_depth_cli::consume_option(flag, i, argc, argv, args.depth)) {
+            continue;
         } else if (flag == "--help" || flag == "-h") {
-            std::cout << "Usage: ff_demo --weights FILE --image1 IMG --image2 IMG --depth1 DEPTH --depth2 DEPTH "
-                         "--intrinsics K.txt --out-dir DIR [--device cpu|cuda] [--repeats N] "
-                         "[--depth-scale 2.0] [--no-fusion|--fusion]\n";
+            std::cout << "Usage: ff_demo --weights FILE --image1 IMG --image2 IMG "
+                         "[--depth1 DEPTH --depth2 DEPTH] --intrinsics K.txt --out-dir DIR "
+                         "[--device cpu|cuda] [--repeats N] [--depth-scale 2.0] [--no-fusion|--fusion]\n"
+                      << "Depth source: " << ff_depth_cli::help_text()
+                      << "\ndepth1/depth2 are required only for --depth-backend precomputed.\n";
             return false;
         } else {
             throw std::runtime_error("unknown argument: " + flag);
         }
     }
-    if (args.weights.empty() || args.image1.empty() || args.image2.empty() || args.depth1.empty() ||
-        args.depth2.empty() || args.intrinsics.empty() || args.out_dir.empty()) {
+    if (args.weights.empty() || args.image1.empty() || args.image2.empty() || args.intrinsics.empty() ||
+        args.out_dir.empty()) {
         throw std::runtime_error("missing required arguments; use --help");
+    }
+    const foundationflow::DepthBackend backend = foundationflow::parse_depth_backend(args.depth.backend_name);
+    if (backend == foundationflow::DepthBackend::Precomputed && (args.depth1.empty() || args.depth2.empty())) {
+        throw std::runtime_error("--depth1 and --depth2 are required for --depth-backend precomputed");
+    }
+    if (backend != foundationflow::DepthBackend::Precomputed && args.depth.model_path.empty()) {
+        throw std::runtime_error("--depth-model is required for --depth-backend " +
+                                 std::string(foundationflow::depth_backend_name(backend)));
+    }
+    if (backend == foundationflow::DepthBackend::FoundationStereo &&
+        (args.depth.right1.empty() || args.depth.right2.empty())) {
+        throw std::runtime_error("--right1 and --right2 are required for --depth-backend foundationstereo");
     }
     return true;
 }
@@ -95,9 +114,32 @@ int main(int argc, char **argv) {
         if (image1.empty() || image2.empty()) {
             throw std::runtime_error("failed to read input images");
         }
-        const cv::Mat depth1 = ff_demo_io::load_depth(args.depth1, args.depth_png_scale);
-        const cv::Mat depth2 = ff_demo_io::load_depth(args.depth2, args.depth_png_scale);
         const foundationflow::Intrinsics intrinsics = ff_demo_io::load_intrinsics(args.intrinsics);
+
+        const foundationflow::DepthBackend depth_backend = foundationflow::parse_depth_backend(args.depth.backend_name);
+        cv::Mat depth1;
+        cv::Mat depth2;
+        if (depth_backend == foundationflow::DepthBackend::Precomputed) {
+            depth1 = ff_demo_io::load_depth(args.depth1, args.depth_png_scale);
+            depth2 = ff_demo_io::load_depth(args.depth2, args.depth_png_scale);
+            std::cerr << "depth backend: precomputed\n";
+        } else {
+            const foundationflow::DepthFrontendConfig depth_config =
+                ff_depth_cli::make_config(args.depth, depth_backend, args.device);
+            std::cerr << "depth backend: " << foundationflow::depth_backend_name(depth_backend) << " model "
+                      << args.depth.model_path << " (provider " << depth_config.device << ")\n";
+            auto depth_frontend = foundationflow::DepthFrontend::create(depth_config);
+            const auto depth_start = std::chrono::steady_clock::now();
+            auto depths = ff_depth_cli::estimate_pair(*depth_frontend, image1, image2, intrinsics, args.depth.right1,
+                                                      args.depth.right2);
+            const long long depth_ms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - depth_start)
+                    .count();
+            depth1 = std::move(depths.first);
+            depth2 = std::move(depths.second);
+            std::cerr << "depth estimates ready in " << depth_ms << " ms\n";
+        }
+        ff_depth_cli::save_depth_pair(args.depth.save_depth_out, depth1, depth2);
 
         std::cerr << "loading weights: " << args.weights << " (device " << args.device << ")\n";
         auto model = foundationflow::FoundationFlow::from_pretrained(args.weights, args.device);

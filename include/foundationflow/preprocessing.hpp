@@ -7,9 +7,10 @@
 namespace foundationflow {
 
 // Padded, normalized model inputs for one RGB-D pair.
-// Image tensors are NCHW float32 (1, 3, padded_height, padded_width), RGB order and
-// ImageNet-normalized. Depth tensors are (1, 1, padded_height, padded_width) float32 in
-// model depth units. Missing depth values (zero, negative, non-finite) are preserved.
+// Image buffers are NCHW float32 (1, 3, padded_height, padded_width), RGB order and
+// ImageNet-normalized. Depth buffers hold padded_height * padded_width float32 values in
+// model depth units; the engine reshapes them to (1, padded_height, padded_width). Missing
+// depth values (zero, negative, non-finite) are preserved.
 struct PreparedInputs {
     int original_height{};
     int original_width{};

@@ -151,4 +151,7 @@ Limitations: GPU timing includes one warmup but excludes weight loading (outside
 representative 30 s sample sequences, not the official benchmark test sets; optional upstream
 CUDA correlation extension was not compiled. The long showcase processes 1,650 pairs; the
 time/memory table uses one warmed pair per domain, and the manifest records all 1,650 per-pair
-C++ timings.
+C++ timings. The measured showcase used offline Depth Anything V2 depth maps. Runtime depth
+switching (`da2`, `da3`, `foundationstereo`) is implemented in `ff_demo`/`ff_batch` and
+documented in `docs/depth-frontends.md`; `ff_batch` reports depth time separately as
+`DEPTH <job> depth_ms <ms>`, and no re-benchmark of the runtime depth backends has been run yet.

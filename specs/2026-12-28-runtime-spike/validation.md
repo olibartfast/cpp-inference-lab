@@ -248,3 +248,50 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   pending publication authorization. ORT/TensorRT runtime comparison remains
   pending, so the Wave 0 gate is still open.
 - **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  $WORK/long_out/sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg`
+
+## Runtime-switchable depth frontend (local validation, 2026-12-28)
+
+The FoundationFlow core remains RGB-D (`FoundationFlow::predict` and the upstream numeric
+contract are unchanged). Runtime depth selection was added as an optional pre-stage exposed in
+`include/foundationflow/depth_frontend.hpp`, `ff_demo`, and `ff_batch`:
+
+- `--depth-backend precomputed` remains the default and preserves existing depth1/depth2 file
+  behavior.
+- `--depth-backend da2` uses a Depth Anything V2 metric ONNX export (cubic post-resize; DA V2
+  offline Hugging Face prep in `scripts/showcase_depth_batch.py` is also kept).
+- `--depth-backend da3` uses a Depth Anything V3 `DA3Metric-Large` ONNX export with
+  `depth_m = raw * focal_at_model_input / 300`; dynamic shapes use DA3 patch-14-aligned geometry,
+  fixed-shape exports use their exported dimensions. Nested DA3 is not supported.
+- `--depth-backend foundationstereo` uses an NVlabs FoundationStereo ONNX export (`left`,
+  `right`, `disp`), requires rectified left/right images and `--baseline-m`, and computes
+  `depth = fx_model * baseline / disparity`. It is supported for stereo-capable inputs only
+  (not Aria/Panoptic monocular sequences).
+- ONNX Runtime is an optional compile-time dependency
+  (`-DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT=...`); CPU, CUDA,
+  and TensorRT ORT providers are runtime-selectable via `--depth-device`.
+- `ff_batch` accepts optional trailing `right1 right2` TSV columns for FoundationStereo;
+  `scripts/build_long_jobs.py --stereo-columns` emits them when `right_XXXX.(png|jpg)` exist.
+- `--save-depth-out` writes computed depth maps for inspection; `ff_batch` logs
+  `DEPTH <job> depth_ms <ms>` separately from the unchanged `JOB ... inference_ms` lines.
+
+Local checks (no weights downloaded, no Brev GPU run, no showcase re-render):
+
+- `build-no-torch` (Release, `-Werror`): **17/17** tests pass.
+- `build-torch` (Torch, Release, `-Werror`): **34/34** tests pass.
+- `build-depth` (Torch + ONNX Runtime 1.28.0, Release, `-Werror`): **34/34** tests pass.
+- `tests/parity/depth_runtime_smoke.py` on `build-depth/ff_demo` and `ff_batch` with tiny
+  synthetic ONNX models: **PASS** for `da2`, `da3`, and `foundationstereo`; verified expected
+  synthetic depths (`da2` 2.5 m, `da3` 1.458333 m with focal scaling, `foundationstereo`
+  1.4 m with disparity conversion), finite scene-flow outputs, and batch job parsing.
+- Real local `DA3Metric-Large` ONNX check (CPUExecutionProvider, 96×64 frame, fixed 504×504
+  export): C++ runtime depth matched Python ONNX Runtime reference with `max_abs_diff = 1.49e-6 m`
+  and `mean_abs_diff = 9.42e-7 m` (metric range 0.863–1.004 m); all four C++ outputs finite.
+  Evidence: `evidence/depth_runtime/smoke_test.log`.
+
+Limitations: real DA2/FoundationStereo weights were not downloaded; FoundationStereo
+is stereo-only and needs rectified pairs plus baseline; the existing 30 s showcase video remains
+the offline DA V2 prep described above and has not been re-rendered with the runtime backends.
+No Brev GPU run was needed for this local slice.
+Model weights remain outside Git and external exports/licenses are documented in
+`docs/depth-frontends.md` and `THIRD_PARTY_NOTICES.md`. This local slice does not alter the
+pending ORT/TensorRT Wave 0 runtime decision for the core FoundationFlow graph.

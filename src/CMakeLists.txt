@@ -1,6 +1,7 @@
 set(FF_SOURCES
     core/preprocessing.cpp
     core/postprocessing.cpp
+    depth/depth_frontend.cpp
 )
 
 if(FOUNDATIONFLOW_WITH_TORCH)
@@ -31,4 +32,19 @@ if(FOUNDATIONFLOW_WITH_TORCH)
     target_link_libraries(ff_inference_lib PUBLIC ${TORCH_LIBRARIES})
     target_compile_options(ff_inference_lib PRIVATE ${TORCH_CXX_FLAGS})
     target_include_directories(ff_inference_lib SYSTEM PRIVATE ${TORCH_INCLUDE_DIRS})
+endif()
+
+if(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
+    target_compile_definitions(ff_inference_lib PRIVATE FOUNDATIONFLOW_WITH_ONNX_RUNTIME=1)
+    target_include_directories(ff_inference_lib SYSTEM PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+    target_link_libraries(ff_inference_lib PUBLIC ${ONNXRUNTIME_LIBRARY})
+    if(ONNXRUNTIME_LIBRARY_DIR)
+        set_property(TARGET ff_inference_lib APPEND PROPERTY INTERFACE_LINK_DIRECTORIES "${ONNXRUNTIME_LIBRARY_DIR}")
+        get_target_property(_ff_existing_rpath ff_inference_lib BUILD_RPATH)
+        if(NOT _ff_existing_rpath)
+            set(_ff_existing_rpath "")
+        endif()
+        set_property(TARGET ff_inference_lib PROPERTY BUILD_RPATH "${_ff_existing_rpath};${ONNXRUNTIME_LIBRARY_DIR}")
+        set_property(TARGET ff_inference_lib PROPERTY INSTALL_RPATH "${ONNXRUNTIME_LIBRARY_DIR}")
+    endif()
 endif()

@@ -11,6 +11,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inputs-root", required=True)
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--stereo-columns", action="store_true",
+                    help="append right1/right2 columns from right_XXXX.(png|jpg) for FoundationStereo")
     args = ap.parse_args()
     root = Path(args.inputs_root)
     out = Path(args.out_dir)
@@ -32,14 +34,24 @@ def main():
             depth2 = d / f"depth_{k+1:04d}.npy"
             if not depth1.exists() or not depth2.exists():
                 raise RuntimeError(f"{key}: missing depth for pair {k}")
-            # Use the last frame path if needed; indices are zero padded so lexical order matches.
-            lines.append(" ".join([
+            fields = [
                 f"{key}/pair_{k:04d}", str(frames[k]), str(frames[k + 1]),
                 str(depth1), str(depth2), str(intr), str(scale),
-            ]))
+            ]
+            if args.stereo_columns:
+                right1 = next((d / f"right_{k:04d}{suffix}" for suffix in (".png", ".jpg")
+                               if (d / f"right_{k:04d}{suffix}").exists()), None)
+                right2 = next((d / f"right_{k + 1:04d}{suffix}" for suffix in (".png", ".jpg")
+                               if (d / f"right_{k + 1:04d}{suffix}").exists()), None)
+                if right1 is None or right2 is None:
+                    raise RuntimeError(f"{key}: missing right stereo image for pair {k}")
+                fields.extend([str(right1), str(right2)])
+            # Use the last frame path if needed; indices are zero padded so lexical order matches.
+            lines.append(" ".join(fields))
         jobs_path = out / f"jobs_{key}.tsv"
         jobs_path.write_text("\n".join(lines) + "\n")
-        summary[key] = {"frames": len(frames), "pairs": len(lines), "jobs": str(jobs_path)}
+        summary[key] = {"frames": len(frames), "pairs": len(lines), "jobs": str(jobs_path),
+                        "stereo_columns": bool(args.stereo_columns)}
         print(f"{key}: {len(lines)} jobs -> {jobs_path}", flush=True)
     (out / "jobs_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 

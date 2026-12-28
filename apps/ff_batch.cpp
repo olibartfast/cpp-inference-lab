@@ -1,9 +1,11 @@
 #include "demo_io.hpp"
+#include "depth_cli.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <foundationflow/api.hpp>
+#include <foundationflow/depth_frontend.hpp>
 #include <fstream>
 #include <iostream>
 #include <opencv2/imgcodecs.hpp>
@@ -23,6 +25,8 @@ struct Job {
     std::string depth2;
     std::string intrinsics;
     float depth_scale{foundationflow::kDefaultDepthScale};
+    std::string right1;
+    std::string right2;
 };
 
 struct Args {
@@ -36,6 +40,7 @@ struct Args {
     double depth_png_scale{1000.0};
     bool skip_existing{false};
     bool no_fusion{false};
+    ff_depth_cli::Options depth;
 };
 
 std::vector<Job> load_jobs(const std::string &path, double depth_png_scale) {
@@ -59,6 +64,21 @@ std::vector<Job> load_jobs(const std::string &path, double depth_png_scale) {
             throw std::runtime_error("invalid jobs line " + std::to_string(line_no) + " in " + path);
         }
         job.depth_scale = std::stof(scale);
+        std::string right1;
+        std::string right2;
+        if (parser >> right1) {
+            if (!(parser >> right2)) {
+                throw std::runtime_error("invalid jobs line " + std::to_string(line_no) + " in " + path +
+                                         ": expected right1 and right2 columns together");
+            }
+            job.right1 = right1;
+            job.right2 = right2;
+        }
+        std::string extra;
+        if (parser >> extra) {
+            throw std::runtime_error("invalid jobs line " + std::to_string(line_no) + " in " + path +
+                                     ": unexpected extra column " + extra);
+        }
         jobs.push_back(std::move(job));
     }
     return jobs;
@@ -93,10 +113,16 @@ bool parse_args(int argc, char **argv, Args &args) {
             args.skip_existing = true;
         } else if (flag == "--no-fusion") {
             args.no_fusion = true;
+        } else if (ff_depth_cli::consume_option(flag, i, argc, argv, args.depth)) {
+            continue;
         } else if (flag == "--help" || flag == "-h") {
             std::cout << "Usage: ff_batch --weights FILE --jobs TSV --out-root DIR [--device cpu|cuda] "
                          "[--start N] [--end N] [--log FILE] [--skip-existing] [--no-fusion]\n"
-                         "TSV columns: name image1 image2 depth1 depth2 intrinsics depth_scale\n";
+                      << "Depth source: " << ff_depth_cli::help_text()
+                      << "\nTSV columns: name image1 image2 depth1 depth2 intrinsics depth_scale "
+                         "[right1 right2]\n"
+                         "depth1/depth2 are ignored by neural depth backends; right1/right2 are "
+                         "required by foundationstereo.\n";
             return false;
         } else {
             throw std::runtime_error("unknown argument: " + flag);
@@ -104,6 +130,11 @@ bool parse_args(int argc, char **argv, Args &args) {
     }
     if (args.weights.empty() || args.jobs_file.empty() || args.out_root.empty()) {
         throw std::runtime_error("missing required arguments; use --help");
+    }
+    const foundationflow::DepthBackend backend = foundationflow::parse_depth_backend(args.depth.backend_name);
+    if (backend != foundationflow::DepthBackend::Precomputed && args.depth.model_path.empty()) {
+        throw std::runtime_error("--depth-model is required for --depth-backend " +
+                                 std::string(foundationflow::depth_backend_name(backend)));
     }
     return true;
 }
@@ -130,6 +161,17 @@ int main(int argc, char **argv) {
                 throw std::runtime_error("cannot open log file: " + args.log_file);
             }
         }
+        const foundationflow::DepthBackend depth_backend = foundationflow::parse_depth_backend(args.depth.backend_name);
+        std::unique_ptr<foundationflow::DepthFrontend> depth_frontend;
+        if (depth_backend == foundationflow::DepthBackend::Precomputed) {
+            std::cerr << "depth backend: precomputed\n";
+        } else {
+            const foundationflow::DepthFrontendConfig depth_config =
+                ff_depth_cli::make_config(args.depth, depth_backend, args.device);
+            std::cerr << "depth backend: " << foundationflow::depth_backend_name(depth_backend) << " model "
+                      << args.depth.model_path << " (provider " << depth_config.device << ")\n";
+            depth_frontend = foundationflow::DepthFrontend::create(depth_config);
+        }
         std::cerr << "loading weights: " << args.weights << " (device " << args.device << ")\n";
         auto model = foundationflow::FoundationFlow::from_pretrained(args.weights, args.device);
         std::optional<bool> fusion;
@@ -151,9 +193,27 @@ int main(int argc, char **argv) {
             if (image1.empty() || image2.empty()) {
                 throw std::runtime_error("failed to read input images for " + job.name);
             }
-            const cv::Mat depth1 = ff_demo_io::load_depth(job.depth1, args.depth_png_scale);
-            const cv::Mat depth2 = ff_demo_io::load_depth(job.depth2, args.depth_png_scale);
             const foundationflow::Intrinsics intrinsics = ff_demo_io::load_intrinsics(job.intrinsics);
+            cv::Mat depth1;
+            cv::Mat depth2;
+            if (depth_frontend) {
+                const auto depth_start = std::chrono::steady_clock::now();
+                auto depths =
+                    ff_depth_cli::estimate_pair(*depth_frontend, image1, image2, intrinsics, job.right1, job.right2);
+                depth1 = std::move(depths.first);
+                depth2 = std::move(depths.second);
+                const long long depth_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                               std::chrono::steady_clock::now() - depth_start)
+                                               .count();
+                std::cout << "DEPTH " << job.name << " depth_ms " << depth_ms << "\n" << std::flush;
+            } else {
+                depth1 = ff_demo_io::load_depth(job.depth1, args.depth_png_scale);
+                depth2 = ff_demo_io::load_depth(job.depth2, args.depth_png_scale);
+            }
+            if (!args.depth.save_depth_out.empty()) {
+                ff_depth_cli::save_depth_pair((std::filesystem::path(args.depth.save_depth_out) / job.name).string(),
+                                              depth1, depth2);
+            }
             const auto start = std::chrono::steady_clock::now();
             const foundationflow::SceneFlowResult result =
                 model->predict(image1, image2, depth1, depth2, intrinsics, job.depth_scale, fusion);

@@ -58,6 +58,13 @@ Anything V2 is offline demo prep only; the C++ engine consumes the resulting met
 All 1,650 C++ pair outputs passed the finite-output check and are recorded in
 `long_output_sanity.json`; per-pair inference times are in the manifest and `long_infer.log`.
 
+**Runtime depth switching:** `ff_demo` and `ff_batch` can now select `precomputed`, Depth
+Anything V2 (`da2`), Depth Anything V3 metric (`da3`), or FoundationStereo (`foundationstereo`)
+at runtime without rebuilding; see `docs/depth-frontends.md`. This showcase video was rendered
+with the offline DA V2 path and has not yet been regenerated with the runtime depth backends.
+FoundationStereo is stereo-only and applies only where rectified left/right pairs and a baseline
+exist; DA3Metric-Large covers all six domains as a monocular metric model.
+
 ### Per-domain manifest summary
 
 | Domain | Source frames | C++ pairs | Sequence playback | Segment length | C++ inference median / total |
@@ -92,7 +99,8 @@ source ~/env.sh
   --dirs ~/stage/seq_inputs/adt ~/stage/seq_inputs/dynrep \
          ~/stage/seq_inputs/panoptic ~/stage/seq_inputs/droid --batch-size 4
 
-# 3. Build the C++ engine (Release, -Werror) and run its 28 tests
+# 3. Build the C++ engine (Release, -Werror) and run its tests
+#    (the original showcase run had 28 tests; the current suite has 34)
 cmake --build ~/ff/build-torch -j4
 ~/ff/build-torch/tests/unit_tests
 
@@ -128,10 +136,13 @@ cmake --build ~/ff/build-torch -j4
   compares both fusion and no-fusion outputs including missing/NaN depth. Local run at seed
   1234: all 8 output comparisons passed, max absolute difference **1.07e-4**, identical NaN
   masks (`evidence/showcase/random_weights_parity.json`). CI runs this on every push/PR.
-- **Unit tests:** 28/28 C++ tests pass on the integrated build, including weight-loader
-  hardening (truncated/overflow/misaligned/overlapping/duplicate/missing/unexpected/config
-  validation), too-small input and intrinsics rejection, Fortran-order `.npy` rejection,
-  16-bit depth PNG enforcement, write-failure handling, and fusion local-RNG determinism.
+- **Unit tests:** the showcase-run build passed 28/28 C++ tests. The current integrated build
+  adds 6 runtime depth-frontend tests and passes 34/34, including weight-loader hardening
+  (truncated/overflow/misaligned/overlapping/duplicate/missing/unexpected/config validation),
+  too-small input and intrinsics rejection, Fortran-order `.npy` rejection, 16-bit depth PNG
+  enforcement, write-failure handling, and fusion local-RNG determinism. A synthetic ONNX
+  smoke test (`tests/parity/depth_runtime_smoke.py`) verifies runtime switching among `da2`,
+  `da3`, and `foundationstereo` without downloading weights.
 
 ### Benchmarks
 

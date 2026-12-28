@@ -27,6 +27,36 @@ if(FOUNDATIONFLOW_WITH_TORCH)
     message(STATUS "Torch: ${TORCH_VERSION} (${Torch_DIR})")
 endif()
 
+# --- Runtime-switchable depth frontend (optional ONNX Runtime) ---
+option(FOUNDATIONFLOW_WITH_ONNX_RUNTIME "Build runtime-switchable ONNX Runtime depth backends" OFF)
+set(FOUNDATIONFLOW_ONNXRUNTIME_ROOT "" CACHE PATH "ONNX Runtime installation root (include/ and lib/)")
+if(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
+    if(NOT FOUNDATIONFLOW_ONNXRUNTIME_ROOT AND DEFINED ENV{ONNXRUNTIME_ROOT})
+        set(FOUNDATIONFLOW_ONNXRUNTIME_ROOT "$ENV{ONNXRUNTIME_ROOT}")
+    endif()
+    find_path(ONNXRUNTIME_INCLUDE_DIR
+        NAMES onnxruntime_cxx_api.h
+        HINTS
+            "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}/include"
+            "/usr/include"
+            "/usr/local/include"
+    )
+    find_file(ONNXRUNTIME_LIBRARY
+        NAMES libonnxruntime.so libonnxruntime.so.1.28.0 libonnxruntime.so.1.19.2 onnxruntime.lib
+        HINTS
+            "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}/lib"
+            "/usr/lib"
+            "/usr/local/lib"
+    )
+    if(NOT ONNXRUNTIME_INCLUDE_DIR OR NOT ONNXRUNTIME_LIBRARY)
+        message(FATAL_ERROR
+            "FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON requires ONNX Runtime headers and library. "
+            "Set -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT=/path/to/onnxruntime.")
+    endif()
+    get_filename_component(ONNXRUNTIME_LIBRARY_DIR "${ONNXRUNTIME_LIBRARY}" DIRECTORY)
+    message(STATUS "ONNX Runtime: ${ONNXRUNTIME_LIBRARY} (headers: ${ONNXRUNTIME_INCLUDE_DIR})")
+endif()
+
 # --- GoogleTest (system package preferred, pinned FetchContent fallback) ---
 if(FOUNDATIONFLOW_BUILD_TESTS)
     find_package(GTest QUIET)

@@ -28,7 +28,8 @@ tests. It matches upstream `foundationflow/api.py::_as_image_batch` and
 3. Produce NCHW float32 images `(1, 3, padded_h, padded_w)`.
 4. Multiply depth in metres by `depth_scale` into model units; missing values are not
    repaired or masked at this stage.
-5. Depth tensors are `(1, 1, padded_h, padded_w)` float32.
+5. Depth buffers hold `padded_h * padded_w` float32 values; the engine reshapes them to
+   `(1, padded_h, padded_w)` model tensors.
 
 Any mismatch in padding, channel order, normalization order, or depth scaling changes outputs
 silently. The C++ API rejects non-finite or zero-focal intrinsics and inputs whose padded
@@ -72,7 +73,105 @@ Missing/invalid depth is not handled specially by upstream backprojection; it re
 responsibility to supply valid depth where metric 3D output is required. Do not silently clamp
 or repair it in C++ before parity is established.
 
+### Optional runtime depth frontend
+
+The FoundationFlow core contract above still consumes two RGB-D frames and is unchanged. For
+end-to-end RGB input, `DepthFrontend` (`include/foundationflow/depth_frontend.hpp`) optionally
+derives the two metric depth maps before `FoundationFlow::predict`. Selection is at runtime via
+`--depth-backend precomputed|da2|da3|foundationstereo` (default `precomputed`, which preserves
+the original depth-file path). Runtime backends use ONNX Runtime when built with
+`-DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`; they are an optional input pre-stage, not part of the
+pinned upstream parity contract. Model contracts, scaling rules, and stereo-only constraints
+for FoundationStereo are documented in `docs/depth-frontends.md`.
+
 ## 3. Upstream network and stage map
+
+### End-to-end inference data flow
+
+```mermaid
+flowchart TD
+    subgraph FRONT["Optional runtime depth frontend — before the unchanged RGB-D core"]
+        F1["frame 1, frame 2<br/>BGR CV_8UC3, same H×W + K"]
+        SEL{"--depth-backend"}
+        FILES["precomputed (default)<br/>load depth1, depth2 .npy / 16-bit PNG<br/>metres"]
+        DA2["da2 — Depth Anything V2 Metric ONNX<br/>pixel_values → predicted_depth<br/>direct resize + ImageNet norm, cubic resize back"]
+        DA3["da3 — DA3Metric-Large ONNX<br/>image → raw depth<br/>metric = raw × focal_model / 300, linear resize back"]
+        FS["foundationstereo — FoundationStereo ONNX<br/>rectified left, right → disp px<br/>depth = fx_model × baseline / disp<br/>stereo-only, requires baseline"]
+        DPAIR["depth1, depth2<br/>CV_32FC1 metres"]
+
+        F1 --> SEL
+        SEL -->|"precomputed"| FILES --> DPAIR
+        SEL -->|"da2"| DA2 --> DPAIR
+        SEL -->|"da3"| DA3 --> DPAIR
+        SEL -->|"foundationstereo"| FS --> DPAIR
+        F1 -.->|"RGB pair + K"| DA2
+        F1 -.->|"RGB pair + K"| DA3
+        F1 -.->|"left/right pair + baseline"| FS
+    end
+
+    subgraph CORE["FoundationFlow::predict — pinned upstream core, LibTorch FP32"]
+        K["Intrinsics K<br/>fx, fy, cx, cy"]
+
+        subgraph PREP["Preprocessing — preprocessing.cpp"]
+            PAD["Replicate-pad bottom/right to multiple of 16<br/>H×W → Hp×Wp"]
+            IMG["BGR→RGB, ÷255, ImageNet mean/std<br/>image1, image2 (1,3,Hp,Wp) float32"]
+            DM["depth × depth_scale (default 2.0)<br/>depth1, depth2 (1,Hp,Wp) float32<br/>missing values preserved"]
+            PAD --> IMG
+            PAD --> DM
+        end
+
+        subgraph BB["Backbone and pyramids — dinov3.cpp / pyramids.cpp"]
+            DINO["DINOv3 ViT-L/16 shared backbone<br/>stacked pair (2,3,Hp,Wp)<br/>returns layers 4, 11, 17, 23"]
+            CTX["Context encoder on frame 1<br/>4 scales, strides 16/8/4/2<br/>split into net 256 tanh + inp 768 relu"]
+            MATCH["Matching pyramids for frames 1 and 2<br/>4 scales, strides 16/8/4/2<br/>channels 160/128/96/64"]
+            DINO --> CTX
+            DINO --> MATCH
+        end
+
+        subgraph DEC["Recurrent decoder — FoundationFlowMotionHead"]
+            INIT["flow = 0, shape (1,Hp/16,Wp/16,3)<br/>state is du, dv, d(1/Z) in model units"]
+            SCALE["Scale loop i = 0..3, stride 16 >> i<br/>iterations [4, 5, 5, 6]"]
+            CORR["CorrBlock — 2 levels, radius 4<br/>bilinear lookup at coords0 + flow<br/>162 correlation channels"]
+            DSTEP["Depth consistency residual<br/>sample frame-2 inverse depth at flow endpoints<br/>invalid samples fall back to inv_depth1 + Δinv_depth"]
+            RIGID["Robust rigid fit — 4 Gauss–Newton steps<br/>warm-started across iterations and scales<br/>rigid_flow + inlier evidence → 9 channels"]
+            GRU["Update block — ConvGRU<br/>correlation + flow + depth residual + rigid prior<br/>predicts delta du, dv, d(1/Z)"]
+            MASK["Mask head at end of each scale<br/>convex upsample cvx_upsample<br/>du, dv ×2, d(1/Z) unchanged"]
+
+            INIT --> SCALE
+            SCALE --> CORR
+            SCALE --> DSTEP
+            SCALE --> RIGID
+            CORR --> GRU
+            DSTEP --> GRU
+            RIGID --> GRU
+            GRU -->|"flow += delta, loop iterations"| SCALE
+            GRU -->|"scale complete"| MASK
+            MASK -->|"next scale (coarse→fine)"| SCALE
+        end
+
+        FUSION["Camera-motion fusion — default enabled<br/>25 iterations, 1024 hypotheses, 20,000 samples<br/>threshold 2.0, seed 0, float64 reductions<br/>modifies d(1/Z) only"]
+        CROP["Crop padded flow and depth1 back to H×W<br/>before backprojection"]
+        BP["Projective backprojection<br/>inv_depth2 = inv_depth1 + d(1/Z)<br/>clamp inv_depth2 ≥ inv_depth1 / 10<br/>xyz0, xyz1 from K → 3D flow"]
+        OUT["SceneFlowResult<br/>flow2d (H,W,2) px<br/>inverse_depth_change (H,W) 1/m<br/>flow3d (H,W,3) m, frame-1 camera<br/>depth2 (H,W) m"]
+
+        IMG --> DINO
+        DM --> DSTEP
+        DM --> RIGID
+        DM --> FUSION
+        DM --> BP
+        K -.-> RIGID
+        K -.-> FUSION
+        K -.-> BP
+        CTX -->|"net init, inp per scale"| SCALE
+        MATCH -->|"fmap1, fmap2 per scale"| CORR
+        MASK -->|"after finest scale: flow (1,Hp,Wp,3)"| FUSION
+        MASK -.->|"fusion disabled"| CROP
+        FUSION --> CROP --> BP --> OUT
+    end
+
+    F1 -->|"BGR pair"| PAD
+    DPAIR -->|"depth1, depth2 in metres"| PAD
+```
 
 | Stage | Upstream module | Notes |
 |---|---|---|
@@ -129,7 +228,8 @@ then, Wave 1 parallel writers must not begin.
 
 ## 6. Out of scope for this contract
 
-- Depth estimation or stereo (the C++ API consumes RGB-D input).
+- Depth-model accuracy, benchmarking, and training. The optional runtime depth frontend supplies
+  RGB-derived depth to the unchanged RGB-D core contract; it is not evaluated for accuracy here.
 - Training, dataset generation, and benchmark dataset reconstruction.
 - Benchmark-suite accuracy claims across KITTI/Spring/ADT-Flow/Dynamic Replica/Panoptic/DROID
   (would trigger the EDD revisit in `docs/methodology.md`).

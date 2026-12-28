@@ -1,6 +1,7 @@
 add_executable(unit_tests
     unit/test_preprocessing.cpp
     unit/test_postprocessing.cpp
+    unit/test_depth_frontend.cpp
 )
 if(FOUNDATIONFLOW_WITH_TORCH)
     target_sources(unit_tests PRIVATE unit/test_engine.cpp unit/test_demo_io.cpp)
