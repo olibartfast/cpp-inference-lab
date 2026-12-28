@@ -86,3 +86,10 @@ target_link_libraries(your_target PRIVATE depthanythingv2::depth_anything_v2)
 The library exports the namespaced alias target `depthanythingv2::depth_anything_v2`;
 apps/tests default OFF when consumed as a subproject. This repo intentionally contains only
 the DA V2 metric frontend, separate from the DA3 repository.
+
+## License
+
+The original C++ code and documentation in this repository are released under the MIT License
+in [`LICENSE`](LICENSE). This does not change the terms of upstream Depth Anything V2 code or
+pretrained model weights; DA V2 Small metric checkpoints are Apache-2.0 per their upstream
+model cards, and no weights are bundled in this repository.
