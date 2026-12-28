@@ -58,9 +58,10 @@ Real DA3Metric-Large ONNX smoke check (local cached model, CPUExecutionProvider,
      PASS (threshold 0.001 m)
 
 Limitations:
-  - Synthetic ONNX models verify runtime selection, preprocessing geometry, and metric/disparity
-    scaling; a real local DA3Metric-Large ONNX model was also checked on CPU.
-  - Real Depth Anything V2 and FoundationStereo weights were not downloaded in this local slice.
-  - No Brev GPU run or full 30-second showcase re-render was performed for this slice.
+  - This log records the synthetic smoke test and the earlier real DA3Metric-Large CPU check;
+    full real-model DA2/DA3/FoundationStereo results are in
+    `evidence/depth_runtime/real_models_local.log` and
+    `evidence/depth_runtime/real_models_brev/`.
   - The existing showcase video was rendered with offline Depth Anything V2 Metric Small.
     FoundationStereo is stereo-only and does not apply to monocular Aria/Panoptic inputs.
+  - No full 30-second showcase re-render was performed with runtime depth backends.

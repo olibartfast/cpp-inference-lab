@@ -170,7 +170,29 @@ Local validation uses:
 - `tests/parity/depth_runtime_smoke.py` — generates tiny synthetic ONNX models (no network) and
   runs `ff_demo`/`ff_batch` through `da2`, `da3`, and `foundationstereo`, checking the expected
   metric depth scaling and finite scene-flow outputs.
+- `tests/parity/depth_da2_real_check.py` — optional real Depth Anything V2 metric ONNX check
+  comparing C++ runtime depth against Python ONNX Runtime (local CPU run on a real 320x180
+  resize: max abs diff 1.36e-5 m; evidence `evidence/depth_runtime/real_models_local.log`).
 - `tests/parity/depth_da3_real_check.py` — optional real `DA3Metric-Large` ONNX check comparing
-  C++ runtime depth against Python ONNX Runtime preprocessing/scaling (local cached model used:
-  max abs diff 1.49e-6 m on a 96x64 test frame). Evidence:
-  `evidence/depth_runtime/smoke_test.log`.
+  C++ runtime depth against Python ONNX Runtime preprocessing/scaling (local CPU run on the
+  1280x720 demo pair: max abs diff 1.31e-5 m; evidence `evidence/depth_runtime/real_models_local.log`).
+- `tests/parity/depth_foundationstereo_real_check.py` — optional real FoundationStereo ONNX
+  disparity-to-depth check against a Python ONNX Runtime reference.
+
+Real-model validation (local CPU 2026-12-28 plus ephemeral A6000 GPU 2026-12-28/29):
+
+- DA V2 Metric Indoor Small ONNX (518x518, exported from the real Hugging Face checkpoint):
+  CPU C++ depth matched Python ONNX Runtime to max 1.36e-5 m on a real 320x180 pair; GPU
+  `--depth-device cuda` matched CPU Python reference to max 0.0105 m / mean 2.5e-4 m
+  (cross-provider CUDA vs CPU, threshold 0.05 m); scene-flow outputs finite.
+- DA3Metric-Large ONNX (fixed 504x504): CPU C++ depth matched Python to max 1.31e-5 m on the
+  1280x720 demo pair; GPU run matched CPU Python reference to max 0.0020 m / mean 6.3e-5 m;
+  scene-flow outputs finite.
+- FoundationStereo official ViT-L `23-51-11` checkpoint (`model_best_bp2.pth`, SHA-256
+  `60e79b...c5f1`) exported to 448x672 ONNX on the A6000: C++ GPU run produced finite
+  `ff_demo` and `ff_batch` outputs and depth maps in range 0.347–1.146 m. Versus CPU ONNX
+  Runtime reference: mean abs depth diff 3.0e-4 m, with a localized max outlier of 0.335 m
+  at one/few pixels (cross-provider CUDA vs CPU caveat); ONNX-vs-PyTorch disparity mean diff
+  0.0043 px, p99 0.018 px, max 2.28 px outlier. The ephemeral Brev instance was deleted after
+  copying evidence; scripts and logs are in `evidence/depth_runtime/real_models_local.log`
+  and `evidence/depth_runtime/real_models_brev/`.

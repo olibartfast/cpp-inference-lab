@@ -4,7 +4,7 @@ Host/toolchain:
   Linux x86_64, g++ 14.2/15.2 local toolchain, CMake/Ninja, Release, -Werror
   C++ binary: build-depth/ff_demo (LibTorch 2.8.0+cpu, ONNX Runtime 1.28.0 CPUExecutionProvider)
   The C++ depth backend uses CPUExecutionProvider for all runs in this file; a separate
-  ephemeral Brev GPU run (real_models_brev.log) covers CUDAExecutionProvider.
+  ephemeral Brev GPU run (evidence/depth_runtime/real_models_brev/) covers CUDAExecutionProvider.
 
 1) Depth Anything V2 Metric Indoor Small — real checkpoint export + C++ runtime
 
@@ -79,11 +79,11 @@ Python ONNX Runtime reference vs C++ saved depth (tests/parity/depth_da3_real_ch
 3) FoundationStereo (real ViT-L 23-51-11 checkpoint)
   Not tested locally in this CPU-only environment because the official export script requires
   CUDA and the checkpoint/export is large; covered by the ephemeral Brev GPU run in
-  real_models_brev.log.
+  evidence/depth_runtime/real_models_brev/.
 
 Limitations:
   - These local runs exercise CPU ONNX Runtime only; CUDAExecutionProvider verification is in
-    real_models_brev.log.
+    evidence/depth_runtime/real_models_brev/.
   - Models/checkpoints were stored outside Git under /tmp/opencode or ~/.cache; no weights or
     ONNX binaries are added to the repository.
   - The 30-second showcase video has not been re-rendered with runtime depth backends.

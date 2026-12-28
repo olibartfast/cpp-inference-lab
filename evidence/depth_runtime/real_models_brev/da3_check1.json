@@ -1,0 +1,24 @@
+{
+  "backend": "da3",
+  "model": "da3metric-large-504.onnx",
+  "image_size": [
+    1280,
+    720
+  ],
+  "process_res": 504,
+  "focal_px_at_model_input": 285.88838578125,
+  "metric_scale": 0.9529612859375001,
+  "cuda": false,
+  "reference_range_m": [
+    0.15810690820217133,
+    1.1103407144546509
+  ],
+  "cpp_range_m": [
+    0.15810956060886383,
+    1.1103005409240723
+  ],
+  "max_abs_diff_m": 0.001367330551147461,
+  "mean_abs_diff_m": 3.3987871574936435e-05,
+  "max_abs_diff_limit_m": 0.05
+}
+PASS: real DA3Metric C++ runtime depth matches Python ONNX Runtime reference

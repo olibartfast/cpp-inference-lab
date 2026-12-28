@@ -274,7 +274,7 @@ contract are unchanged). Runtime depth selection was added as an optional pre-st
 - `--save-depth-out` writes computed depth maps for inspection; `ff_batch` logs
   `DEPTH <job> depth_ms <ms>` separately from the unchanged `JOB ... inference_ms` lines.
 
-Local checks (no weights downloaded, no Brev GPU run, no showcase re-render):
+Local checks (no showcase re-render; real models stored outside Git):
 
 - `build-no-torch` (Release, `-Werror`): **17/17** tests pass.
 - `build-torch` (Torch, Release, `-Werror`): **34/34** tests pass.
@@ -283,15 +283,31 @@ Local checks (no weights downloaded, no Brev GPU run, no showcase re-render):
   synthetic ONNX models: **PASS** for `da2`, `da3`, and `foundationstereo`; verified expected
   synthetic depths (`da2` 2.5 m, `da3` 1.458333 m with focal scaling, `foundationstereo`
   1.4 m with disparity conversion), finite scene-flow outputs, and batch job parsing.
-- Real local `DA3Metric-Large` ONNX check (CPUExecutionProvider, 96×64 frame, fixed 504×504
-  export): C++ runtime depth matched Python ONNX Runtime reference with `max_abs_diff = 1.49e-6 m`
-  and `mean_abs_diff = 9.42e-7 m` (metric range 0.863–1.004 m); all four C++ outputs finite.
-  Evidence: `evidence/depth_runtime/smoke_test.log`.
+- Real local `DA3Metric-Large` ONNX check (CPUExecutionProvider, fixed 504×504 export):
+  max depth diff `1.49e-6 m` on a 96×64 frame and `1.31e-5 m` on the full 1280×720 demo pair
+  against Python ONNX Runtime; all four C++ outputs finite.
+- Real local DA V2 Metric Indoor Small ONNX (exported from the real Hugging Face checkpoint,
+  518×518): C++ CPU depth matched Python ONNX Runtime to max `1.36e-5 m` on a real 320×180
+  pair; all four C++ outputs finite.
+- Ephemeral NVIDIA Brev A6000 GPU validation (RTX A6000, driver 595.91.07, deleted after
+  copying artifacts): C++ built with Torch cu128 + ONNX Runtime 1.28.0 CUDA 12 provider and
+  `-Werror`; `ctest` passed 34/34. Real-model `--depth-device cuda` runs succeeded for DA2
+  (max cross-provider diff 0.0105 m, mean 2.5e-4 m), DA3 (max 0.0020 m, mean 6.3e-5 m),
+  and FoundationStereo official ViT-L `23-51-11` checkpoint exported to 448×672 ONNX
+  (mean 3.0e-4 m, localized max outlier 0.335 m; caveat documented in evidence). All
+  `ff_demo` and `ff_batch` scene-flow outputs were finite. Evidence:
+  `evidence/depth_runtime/real_models_local.log` and
+  `evidence/depth_runtime/real_models_brev/`.
 
-Limitations: real DA2/FoundationStereo weights were not downloaded; FoundationStereo
-is stereo-only and needs rectified pairs plus baseline; the existing 30 s showcase video remains
-the offline DA V2 prep described above and has not been re-rendered with the runtime backends.
-No Brev GPU run was needed for this local slice.
-Model weights remain outside Git and external exports/licenses are documented in
-`docs/depth-frontends.md` and `THIRD_PARTY_NOTICES.md`. This local slice does not alter the
-pending ORT/TensorRT Wave 0 runtime decision for the core FoundationFlow graph.
+GPU provider fix found during validation: `DepthFrontend::create` now creates the ONNX Runtime
+environment before constructing `SessionOptions` and appending the CUDA provider; previously
+CUDA initialization failed with `DefaultLogger` not registered.
+
+Limitations: FoundationStereo is stereo-only and needs rectified pairs plus baseline; the
+existing 30 s showcase video remains the offline DA V2 prep described above and has not been
+re-rendered with the runtime backends. Python ORT on the ephemeral host used CPU fallback
+because its wheel required CUDA 13 libraries while Torch provided CUDA 12; the FoundationStereo
+localized depth outlier and ONNX-vs-PyTorch disparity outlier remain open caveats. Model weights
+remain outside Git and external exports/licenses are documented in `docs/depth-frontends.md`
+and `THIRD_PARTY_NOTICES.md`. This slice does not alter the pending ORT/TensorRT Wave 0 runtime
+decision for the core FoundationFlow graph.

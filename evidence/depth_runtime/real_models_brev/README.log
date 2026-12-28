@@ -1,0 +1,71 @@
+=== Real-depth-model validation on ephemeral NVIDIA Brev RTX A6000 (2026-12-28) ===
+
+Instance: `<ephemeral-instance>` (massedcompute_A6000_plus, RTX A6000 48 GB, driver 595.91.07,
+12 vCPU). It was deleted immediately after copying this evidence directory; `brev ls`
+confirmed no remaining instances.
+
+Build/runtime:
+  - C++ source: `main` at 6596108 plus the working-tree ORT environment-order fix
+    (`depth_frontend.cpp` now creates `Ort::Env` before `SessionOptions` and provider append).
+    The fix was validated by CUDA runs here and is included in commit 6596108.
+  - Build: Release, Torch 2.8.0+cu128, ONNX Runtime 1.28.0 CUDA 12 GPU package, `-Werror`.
+    `ctest` UnitTests passed (unit_tests2.log; all 34 C++ tests).
+  - Python reference environment: Python 3.10, torch 2.8.0+cu128, onnxruntime-gpu 1.23.2.
+    The Python ORT wheel requested CUDA 13 libraries; CUDA 12 libraries were present with
+    Torch, so Python reference checks ran on CPUExecutionProvider while the C++ binary used
+    The ONNX Runtime CUDAExecutionProvider (ORT 1.28.0 CUDA 12 package).
+  - Models:
+    * FFW1 v2: `foundationflow_v1.ffweights` SHA-256
+      941dd7d4ba18c5d29f532c440732743e003db333dc91a8b49f5955517bfc1b47
+    * DA V2 Metric Indoor Small ONNX (exported from
+      `depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf`, 518x518, opset 18):
+      SHA-256 e994951688ccb2ba6b5a87155bdab2cc7905b01e2d51f46acb29aba56f95c3bd
+    * DA3Metric-Large ONNX (504x504, fixed):
+      SHA-256 13e5727d8cd7f1078e591d993f93b80050c6f512a8c0c3f9d1cdb9d39e8e1573
+    * FoundationStereo: NVlabs/FoundationStereo commit
+      6e8806816b533e4d13ddbb95ffa907b797060a62, checkpoint `23-51-11/model_best_bp2.pth`
+      SHA-256 60e79bde9c6a00acea551625ff814fe06e5a6806e2c0c9829baee248de87c5f1
+      (downloaded from the official Google Drive link and SHA-verified), cfg.yaml SHA-256
+      a9d9dd2137c30edc2236194f62df14d222dad5fd3287a33c7540b543bb93853f.
+      Exported with `scripts/make_onnx.py --height 448 --width 672 --valid_iters 16`
+      (ephemeral copy patched for PyTorch 2.8: `torch.hub.load(..., trust_repo=True)` and
+      `torch.load(..., map_location='cpu', weights_only=False)` after SHA verification).
+      Exported ONNX SHA-256: 7a10860c8066088eb496056aea2d09ddc60ca04ce12e6934aa69fe1e7afc1b34
+
+C++ GPU runs (ff_demo --device cuda --depth-device cuda):
+  - DA2 1280x720 demo pair: depth 693 ms, FoundationFlow 2527 ms (out_da2 finite).
+  - DA3 1280x720 demo pair: depth 479 ms, FoundationFlow 2447 ms (out_da3 finite).
+  - FoundationStereo official assets 960x540 (left/right duplicated as frame pair, baseline
+    0.063 m, min disparity 0.5 px): depth 48152 ms, FoundationFlow 1727 ms (out_fs finite);
+    ORT reported 182 added CUDA Memcpy nodes and some unassigned CPU nodes.
+  - ff_batch FoundationStereo 9-column TSV: batch_fs/fs_real finite (batch_fs_run.log).
+  All four public scene-flow outputs for da2, da3, foundationstereo, and fs_batch are finite
+  (output_sanity.json).
+
+Python ONNX Runtime reference checks vs saved C++ depth maps:
+  - DA2 (1280x720, 518x518 fixed ONNX):
+    frame 1: max_abs_diff 0.010487 m, mean_abs_diff 0.0002528 m
+    frame 2: max_abs_diff 0.008542 m, mean_abs_diff 0.0002500 m
+    (passed 0.05 m cross-provider limit; local CPU C++ vs CPU Python reference matches to
+    <=1.36e-5 m, see evidence/depth_runtime/real_models_local.log).
+  - DA3 (1280x720, fixed 504x504):
+    frame 1: max_abs_diff 0.001367 m, mean_abs_diff 3.40e-5 m
+    frame 2: max_abs_diff 0.002035 m, mean_abs_diff 6.35e-5 m
+    (passed 0.05 m cross-provider limit; local CPU CPU-vs-CPU matches to <=1.31e-5 m).
+  - FoundationStereo (official 960x540 assets, 448x672 ONNX):
+    reference range 0.346827..1.146840 m; C++ range 0.346814..1.146307 m;
+    mean_abs_diff 0.000300 m, max_abs_diff 0.334736 m at a localized outlier
+    (depth_nonzero_mismatch_pixels 0). The maximum exceeds the provisional 0.05 m screen;
+    mean error and range agreement are close, but the outlier is recorded as an unresolved
+    cross-provider/export-precision caveat rather than hidden.
+  - FoundationStereo ONNX export vs PyTorch GPU model on the same assets:
+    ONNX CPU reference mean_abs_diff 0.00429 px, p99 0.0182 px, max 2.28 px outlier
+    (range 29.014..95.963 px vs 29.019..95.969 px); strict max 0.5 px screen not met at the
+    localized outlier. See fs_onnx_vs_torch.log.
+
+Limitations:
+  - Python ORT on this ephemeral host used CPU fallback (CUDA 13 wheel vs Torch CUDA 12 libs);
+    C++ used ORT 1.28.0 CUDA 12 GPU provider. This explains the larger max cross-provider
+    differences than the local CPU-vs-CPU checks; FS outlier needs a same-provider follow-up.
+  - The existing 30-second showcase video was not re-rendered with runtime depth models.
+  - No model weights or ONNX binaries are tracked in Git.
