@@ -1,0 +1,397 @@
+{
+  "video": "$WORK/seq_out/foundationflow_cpp_sequence_showcase.mp4",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "total_frames": 1038,
+  "total_sequence_frames": 23,
+  "total_pairs": 17,
+  "domains": [
+    {
+      "key": "kitti",
+      "frames": 4,
+      "pairs": 3,
+      "frame_size": [
+        640,
+        152
+      ],
+      "inference_ms_median": 1790,
+      "inference_ms_total": 5389,
+      "pair_stats": [
+        {
+          "pair": 0,
+          "frames": [
+            0,
+            1
+          ],
+          "inference_ms": 1679,
+          "flow2d_p98": 64.6934585571289,
+          "inverse_depth_change": [
+            -0.0024859639815986156,
+            0.042120128870010376
+          ],
+          "depth2": [
+            5.165860652923584,
+            69.16903686523438
+          ]
+        },
+        {
+          "pair": 1,
+          "frames": [
+            1,
+            2
+          ],
+          "inference_ms": 1920,
+          "flow2d_p98": 64.87841033935547,
+          "inverse_depth_change": [
+            -0.007519375067204237,
+            0.04095550999045372
+          ],
+          "depth2": [
+            5.24131965637207,
+            71.84407806396484
+          ]
+        },
+        {
+          "pair": 2,
+          "frames": [
+            2,
+            3
+          ],
+          "inference_ms": 1790,
+          "flow2d_p98": 62.909584045410156,
+          "inverse_depth_change": [
+            -0.00014882138930261135,
+            0.039130307734012604
+          ],
+          "depth2": [
+            5.352870941162109,
+            69.06141662597656
+          ]
+        }
+      ]
+    },
+    {
+      "key": "spring",
+      "frames": 4,
+      "pairs": 3,
+      "frame_size": [
+        640,
+        360
+      ],
+      "inference_ms_median": 1767,
+      "inference_ms_total": 5577,
+      "pair_stats": [
+        {
+          "pair": 0,
+          "frames": [
+            0,
+            1
+          ],
+          "inference_ms": 1767,
+          "flow2d_p98": 0.658549964427948,
+          "inverse_depth_change": [
+            -0.0006244636024348438,
+            5.266352309263311e-05
+          ],
+          "depth2": [
+            4.242438316345215,
+            19.37688446044922
+          ]
+        },
+        {
+          "pair": 1,
+          "frames": [
+            1,
+            2
+          ],
+          "inference_ms": 2054,
+          "flow2d_p98": 2.8787519931793213,
+          "inverse_depth_change": [
+            -0.0002941815182566643,
+            0.00029815296875312924
+          ],
+          "depth2": [
+            4.2292561531066895,
+            19.560842514038086
+          ]
+        },
+        {
+          "pair": 2,
+          "frames": [
+            2,
+            3
+          ],
+          "inference_ms": 1756,
+          "flow2d_p98": 7.675891399383545,
+          "inverse_depth_change": [
+            -1.3999156180943828e-06,
+            0.0017262469045817852
+          ],
+          "depth2": [
+            4.23291015625,
+            19.801610946655273
+          ]
+        }
+      ]
+    },
+    {
+      "key": "adt",
+      "frames": 3,
+      "pairs": 2,
+      "frame_size": [
+        512,
+        512
+      ],
+      "inference_ms_median": 2031,
+      "inference_ms_total": 3870,
+      "pair_stats": [
+        {
+          "pair": 0,
+          "frames": [
+            0,
+            1
+          ],
+          "inference_ms": 1839,
+          "flow2d_p98": 8.360154151916504,
+          "inverse_depth_change": [
+            -0.026834864169359207,
+            0.03941025584936142
+          ],
+          "depth2": [
+            0.8453108668327332,
+            5.996660232543945
+          ]
+        },
+        {
+          "pair": 1,
+          "frames": [
+            1,
+            2
+          ],
+          "inference_ms": 2031,
+          "flow2d_p98": 12.415389060974121,
+          "inverse_depth_change": [
+            -0.029343843460083008,
+            0.0519694983959198
+          ],
+          "depth2": [
+            0.8061351180076599,
+            5.806671619415283
+          ]
+        }
+      ]
+    },
+    {
+      "key": "dynrep",
+      "frames": 4,
+      "pairs": 3,
+      "frame_size": [
+        640,
+        360
+      ],
+      "inference_ms_median": 1979,
+      "inference_ms_total": 5745,
+      "pair_stats": [
+        {
+          "pair": 0,
+          "frames": [
+            0,
+            1
+          ],
+          "inference_ms": 1991,
+          "flow2d_p98": 41.62856674194336,
+          "inverse_depth_change": [
+            -0.020699072629213333,
+            0.006737887859344482
+          ],
+          "depth2": [
+            1.4717018604278564,
+            4.653459548950195
+          ]
+        },
+        {
+          "pair": 1,
+          "frames": [
+            1,
+            2
+          ],
+          "inference_ms": 1979,
+          "flow2d_p98": 48.78976821899414,
+          "inverse_depth_change": [
+            -0.021788340061903,
+            0.052806105464696884
+          ],
+          "depth2": [
+            1.7012234926223755,
+            5.020949840545654
+          ]
+        },
+        {
+          "pair": 2,
+          "frames": [
+            2,
+            3
+          ],
+          "inference_ms": 1775,
+          "flow2d_p98": 20.19076919555664,
+          "inverse_depth_change": [
+            -0.015577352605760098,
+            0.04861319065093994
+          ],
+          "depth2": [
+            1.702170729637146,
+            4.44493293762207
+          ]
+        }
+      ]
+    },
+    {
+      "key": "panoptic",
+      "frames": 4,
+      "pairs": 3,
+      "frame_size": [
+        640,
+        360
+      ],
+      "inference_ms_median": 1757,
+      "inference_ms_total": 5534,
+      "pair_stats": [
+        {
+          "pair": 0,
+          "frames": [
+            0,
+            1
+          ],
+          "inference_ms": 1741,
+          "flow2d_p98": 4.438499927520752,
+          "inverse_depth_change": [
+            8.980242273537442e-05,
+            0.0767223909497261
+          ],
+          "depth2": [
+            2.4976892471313477,
+            6.059337139129639
+          ]
+        },
+        {
+          "pair": 1,
+          "frames": [
+            1,
+            2
+          ],
+          "inference_ms": 1757,
+          "flow2d_p98": 6.758730888366699,
+          "inverse_depth_change": [
+            -0.00021881777502130717,
+            0.08878114819526672
+          ],
+          "depth2": [
+            2.16029953956604,
+            5.573119163513184
+          ]
+        },
+        {
+          "pair": 2,
+          "frames": [
+            2,
+            3
+          ],
+          "inference_ms": 2036,
+          "flow2d_p98": 9.421653747558594,
+          "inverse_depth_change": [
+            -0.11621303856372833,
+            4.3112227103847545e-06
+          ],
+          "depth2": [
+            2.1391382217407227,
+            5.556960105895996
+          ]
+        }
+      ]
+    },
+    {
+      "key": "droid",
+      "frames": 4,
+      "pairs": 3,
+      "frame_size": [
+        640,
+        360
+      ],
+      "inference_ms_median": 1718,
+      "inference_ms_total": 5355,
+      "pair_stats": [
+        {
+          "pair": 0,
+          "frames": [
+            0,
+            1
+          ],
+          "inference_ms": 1718,
+          "flow2d_p98": 88.55651092529297,
+          "inverse_depth_change": [
+            -1.400120735168457,
+            0.06575844436883926
+          ],
+          "depth2": [
+            0.2842490077018738,
+            9.246460914611816
+          ]
+        },
+        {
+          "pair": 1,
+          "frames": [
+            1,
+            2
+          ],
+          "inference_ms": 1922,
+          "flow2d_p98": 83.29961395263672,
+          "inverse_depth_change": [
+            -0.830051839351654,
+            0.0010785359190776944
+          ],
+          "depth2": [
+            0.6406165957450867,
+            3.6912920475006104
+          ]
+        },
+        {
+          "pair": 2,
+          "frames": [
+            2,
+            3
+          ],
+          "inference_ms": 1715,
+          "flow2d_p98": 70.94213104248047,
+          "inverse_depth_change": [
+            -0.556298553943634,
+            0.076451875269413
+          ],
+          "depth2": [
+            0.8239269852638245,
+            32.15510559082031
+          ]
+        }
+      ]
+    }
+  ],
+  "timings_ms": {
+    "kitti/pair_00": 1679,
+    "kitti/pair_01": 1920,
+    "kitti/pair_02": 1790,
+    "spring/pair_00": 1767,
+    "spring/pair_01": 2054,
+    "spring/pair_02": 1756,
+    "adt/pair_00": 1839,
+    "adt/pair_01": 2031,
+    "dynrep/pair_00": 1991,
+    "dynrep/pair_01": 1979,
+    "dynrep/pair_02": 1775,
+    "panoptic/pair_00": 1741,
+    "panoptic/pair_01": 1757,
+    "panoptic/pair_02": 2036,
+    "droid/pair_00": 1718,
+    "droid/pair_01": 1922,
+    "droid/pair_02": 1715
+  }
+}

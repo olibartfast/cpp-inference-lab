@@ -1,0 +1,24 @@
+# Build directories
+/build*/
+/cmake-build-*/
+
+# Local worktrees (default harness location is ../foundationflow-worktrees)
+/.lane/
+
+# Generated models, checkpoints, and downloaded assets
+/checkpoints/
+/models/
+/weights/
+/data/*.onnx
+/data/*.trt
+/data/*.engine
+/data/*.pth
+/data/*.npz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Large generated reference fixture arrays (regenerate offline with reference/generate_reference.py)
+/tests/fixtures/*/*.npy

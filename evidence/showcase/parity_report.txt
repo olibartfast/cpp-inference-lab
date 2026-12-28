@@ -1,0 +1,5 @@
+FoundationFlow C++ vs upstream PyTorch reference (demo_640_fp32, 640x352, FP32)
+flow2d: shape=(352, 640, 2) finite=True cpp_mean=0.330910 ref_mean=0.327780 MAE=0.037871 median=0.010145 p99=0.309627 max=10.976341
+inverse_depth_change: shape=(352, 640) finite=True cpp_mean=-0.108954 ref_mean=-0.107275 MAE=0.002422 median=0.000042 p99=0.026229 max=0.249305
+flow3d: shape=(352, 640, 3) finite=True cpp_mean=0.001071 ref_mean=0.001051 MAE=0.000097 median=0.000016 p99=0.000779 max=0.249310
+depth2: shape=(352, 640) finite=True cpp_mean=0.497908 ref_mean=0.497816 MAE=0.002304 median=0.000525 p99=0.037750 max=0.922357

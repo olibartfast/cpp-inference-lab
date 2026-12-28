@@ -1,0 +1,474 @@
+{
+  "format": "foundationflow.reference.v1",
+  "upstream": {
+    "commit": "62f8dfbddf5872aba05513385640edcb49d37aca",
+    "describe": "62f8dfb",
+    "status_short": ""
+  },
+  "checkpoint": {
+    "path": "$HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.pth",
+    "sha256": "6e07176e01a659e5598d3b6a465dab65d247c2810aee8187c4d238a3d73f6389"
+  },
+  "inputs": {
+    "image1": "/tmp/opencode/fixtures/demo_640/image1.png",
+    "image2": "/tmp/opencode/fixtures/demo_640/image2.png",
+    "depth1": "/tmp/opencode/fixtures/demo_640/depth1.npy",
+    "depth2": "/tmp/opencode/fixtures/demo_640/depth2.npy",
+    "intrinsics": "/tmp/opencode/fixtures/demo_640/intrinsics.txt",
+    "height": 352,
+    "width": 640,
+    "intrinsics_3x3": [
+      [
+        261.3836669921875,
+        0.0,
+        319.61773681640625
+      ],
+      [
+        0.0,
+        255.57513427734375,
+        172.33413696289062
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "settings": {
+    "depth_scale": 2.0,
+    "depth_png_scale": 1000.0,
+    "precision": "fp32",
+    "device": "cpu",
+    "config": {
+      "dinov3_size": "vitl16",
+      "dinov3_ckpt": null,
+      "context_feature_layers": [
+        23,
+        17,
+        11,
+        4
+      ],
+      "matching_feature_layers": [
+        17,
+        11
+      ],
+      "decoder_dim": 256,
+      "direct_head_dim": 256,
+      "hidden_dim": 256,
+      "context_dim": 768,
+      "iterations": [
+        4,
+        5,
+        5,
+        6
+      ],
+      "correlation_levels": 2,
+      "correlation_radius": 4,
+      "rigid_prior_iterations": 4,
+      "camera_motion_fusion_postprocess": {
+        "iterations": 25
+      },
+      "inference_precision": "fp32",
+      "inference_compile": false
+    }
+  },
+  "environment": {
+    "python": "3.11.15",
+    "torch": "2.8.0+cpu",
+    "cuda": null,
+    "gpu": null
+  },
+  "arrays": {
+    "flow2d": {
+      "file": "flow2d.npy",
+      "shape": [
+        352,
+        640,
+        2
+      ],
+      "dtype": "float32",
+      "min": -18.387853622436523,
+      "max": 14.111213684082031,
+      "mean": 0.3277797996997833
+    },
+    "inverse_depth_change": {
+      "file": "inverse_depth_change.npy",
+      "shape": [
+        352,
+        640
+      ],
+      "dtype": "float32",
+      "min": -0.6070131063461304,
+      "max": 0.028287695720791817,
+      "mean": -0.1072750836610794
+    },
+    "flow3d": {
+      "file": "flow3d.npy",
+      "shape": [
+        352,
+        640,
+        3
+      ],
+      "dtype": "float32",
+      "min": -0.016273021697998047,
+      "max": 0.2227393388748169,
+      "mean": 0.0010505663231015205
+    },
+    "depth2": {
+      "file": "depth2.npy",
+      "shape": [
+        352,
+        640
+      ],
+      "dtype": "float32",
+      "min": 0.08492834866046906,
+      "max": 1.7699815034866333,
+      "mean": 0.4978161156177521
+    },
+    "prepared_image1": {
+      "file": "prepared_image1.npy",
+      "shape": [
+        1,
+        3,
+        352,
+        640
+      ],
+      "dtype": "float32",
+      "min": -2.1179039478302,
+      "max": 2.640000104904175,
+      "mean": 0.00435793399810791
+    },
+    "prepared_image2": {
+      "file": "prepared_image2.npy",
+      "shape": [
+        1,
+        3,
+        352,
+        640
+      ],
+      "dtype": "float32",
+      "min": -2.1179039478302,
+      "max": 2.640000104904175,
+      "mean": 0.03118058107793331
+    },
+    "prepared_depth1": {
+      "file": "prepared_depth1.npy",
+      "shape": [
+        1,
+        1,
+        352,
+        640
+      ],
+      "dtype": "float32",
+      "min": 0.16200000047683716,
+      "max": 3.5417556762695312,
+      "mean": 0.991976797580719
+    },
+    "prepared_depth2": {
+      "file": "prepared_depth2.npy",
+      "shape": [
+        1,
+        1,
+        352,
+        640
+      ],
+      "dtype": "float32",
+      "min": 0.1679999828338623,
+      "max": 3.490511178970337,
+      "mean": 0.9817779064178467
+    },
+    "backbone_layer4_f1": {
+      "file": "backbone_layer4_f1.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -104.57920837402344,
+      "max": 147.14073181152344,
+      "mean": 0.0385291688144207
+    },
+    "backbone_layer4_f2": {
+      "file": "backbone_layer4_f2.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -105.40738677978516,
+      "max": 146.7449951171875,
+      "mean": 0.0394928902387619
+    },
+    "backbone_layer11_f1": {
+      "file": "backbone_layer11_f1.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -66.03666687011719,
+      "max": 66.78755187988281,
+      "mean": 0.012789284810423851
+    },
+    "backbone_layer11_f2": {
+      "file": "backbone_layer11_f2.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -65.66738891601562,
+      "max": 71.69512939453125,
+      "mean": 0.013146959245204926
+    },
+    "backbone_layer17_f1": {
+      "file": "backbone_layer17_f1.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -36.9968147277832,
+      "max": 35.903785705566406,
+      "mean": 0.015839247032999992
+    },
+    "backbone_layer17_f2": {
+      "file": "backbone_layer17_f2.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -36.61208724975586,
+      "max": 34.86388397216797,
+      "mean": 0.016315661370754242
+    },
+    "backbone_layer23_f1": {
+      "file": "backbone_layer23_f1.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -2.6152453422546387,
+      "max": 3.0777335166931152,
+      "mean": -0.00665148114785552
+    },
+    "backbone_layer23_f2": {
+      "file": "backbone_layer23_f2.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -2.602038860321045,
+      "max": 3.136077642440796,
+      "mean": -0.006731431931257248
+    },
+    "matching_scale0_f1": {
+      "file": "matching_scale0_f1.npy",
+      "shape": [
+        1,
+        160,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -7.929585933685303,
+      "max": 7.135124683380127,
+      "mean": -0.013756969012320042
+    },
+    "matching_scale0_f2": {
+      "file": "matching_scale0_f2.npy",
+      "shape": [
+        1,
+        160,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -9.076904296875,
+      "max": 7.124777317047119,
+      "mean": -0.012398548424243927
+    },
+    "matching_scale1_f1": {
+      "file": "matching_scale1_f1.npy",
+      "shape": [
+        1,
+        128,
+        44,
+        80
+      ],
+      "dtype": "float32",
+      "min": -5.1278839111328125,
+      "max": 5.956727981567383,
+      "mean": -0.0150662986561656
+    },
+    "matching_scale1_f2": {
+      "file": "matching_scale1_f2.npy",
+      "shape": [
+        1,
+        128,
+        44,
+        80
+      ],
+      "dtype": "float32",
+      "min": -5.166169166564941,
+      "max": 6.440406322479248,
+      "mean": -0.014948244206607342
+    },
+    "matching_scale2_f1": {
+      "file": "matching_scale2_f1.npy",
+      "shape": [
+        1,
+        96,
+        88,
+        160
+      ],
+      "dtype": "float32",
+      "min": -5.125596523284912,
+      "max": 5.415159702301025,
+      "mean": 0.0018724373076111078
+    },
+    "matching_scale2_f2": {
+      "file": "matching_scale2_f2.npy",
+      "shape": [
+        1,
+        96,
+        88,
+        160
+      ],
+      "dtype": "float32",
+      "min": -5.457452297210693,
+      "max": 5.1436896324157715,
+      "mean": 0.0016446348745375872
+    },
+    "matching_scale3_f1": {
+      "file": "matching_scale3_f1.npy",
+      "shape": [
+        1,
+        64,
+        176,
+        320
+      ],
+      "dtype": "float32",
+      "min": -5.619451999664307,
+      "max": 5.482564926147461,
+      "mean": -0.001291045919060707
+    },
+    "matching_scale3_f2": {
+      "file": "matching_scale3_f2.npy",
+      "shape": [
+        1,
+        64,
+        176,
+        320
+      ],
+      "dtype": "float32",
+      "min": -5.435032844543457,
+      "max": 5.676547050476074,
+      "mean": -0.0010024863295257092
+    },
+    "context_scale0": {
+      "file": "context_scale0.npy",
+      "shape": [
+        1,
+        1024,
+        22,
+        40
+      ],
+      "dtype": "float32",
+      "min": -3.285292863845825,
+      "max": 3.4156525135040283,
+      "mean": 0.11159822344779968
+    },
+    "context_scale1": {
+      "file": "context_scale1.npy",
+      "shape": [
+        1,
+        1024,
+        44,
+        80
+      ],
+      "dtype": "float32",
+      "min": -3.5830986499786377,
+      "max": 3.1090095043182373,
+      "mean": 0.14105510711669922
+    },
+    "context_scale2": {
+      "file": "context_scale2.npy",
+      "shape": [
+        1,
+        1024,
+        88,
+        160
+      ],
+      "dtype": "float32",
+      "min": -4.948546409606934,
+      "max": 3.0812060832977295,
+      "mean": 0.12922698259353638
+    },
+    "context_scale3": {
+      "file": "context_scale3.npy",
+      "shape": [
+        1,
+        1024,
+        176,
+        320
+      ],
+      "dtype": "float32",
+      "min": -6.142559051513672,
+      "max": 4.448143005371094,
+      "mean": 0.14561092853546143
+    },
+    "raw_flow_padded_no_fusion": {
+      "file": "raw_flow_padded_no_fusion.npy",
+      "shape": [
+        1,
+        352,
+        640,
+        3
+      ],
+      "dtype": "float32",
+      "min": -18.387853622436523,
+      "max": 14.111213684082031,
+      "mean": 0.20220382511615753
+    },
+    "raw_flow_no_fusion": {
+      "file": "raw_flow_no_fusion.npy",
+      "shape": [
+        1,
+        352,
+        640,
+        3
+      ],
+      "dtype": "float32",
+      "min": -18.387853622436523,
+      "max": 14.111213684082031,
+      "mean": 0.20220382511615753
+    }
+  },
+  "preprocessing": {
+    "pad_w": 0,
+    "pad_h": 0,
+    "padded_height": 352,
+    "padded_width": 640
+  }
+}

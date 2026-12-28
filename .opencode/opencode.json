@@ -1,0 +1,119 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "coordinator",
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "buffer": "50%"
+  },
+  "instructions": ["docs/agent-harness.md"],
+  "permissions": [
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "pip *", "effect": "ask" },
+    { "action": "shell", "resource": "pip3 *", "effect": "ask" },
+    { "action": "shell", "resource": "apt *", "effect": "ask" },
+    { "action": "shell", "resource": "apt-get *", "effect": "ask" },
+    { "action": "shell", "resource": "brev *", "effect": "ask" }
+  ],
+  "experimental": {
+    "subagent_depth": 1
+  },
+  "worktree": {
+    "directory": "../foundationflow-worktrees"
+  },
+  "agents": {
+    "coordinator": {
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "explorer", "effect": "allow" },
+        { "action": "subagent", "resource": "export-worker", "effect": "allow" },
+        { "action": "subagent", "resource": "kernel-worker", "effect": "allow" },
+        { "action": "subagent", "resource": "verifier", "effect": "allow" }
+      ]
+    },
+    "explorer": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" }
+      ]
+    },
+    "export-worker": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "deploy/**", "effect": "allow" },
+        { "action": "edit", "resource": "tests/export/**", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git *", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "sudo *", "effect": "deny" },
+        { "action": "shell", "resource": "pip *", "effect": "deny" },
+        { "action": "shell", "resource": "pip3 *", "effect": "deny" },
+        { "action": "shell", "resource": "python -m pip *", "effect": "deny" },
+        { "action": "shell", "resource": "python3 -m pip *", "effect": "deny" },
+        { "action": "shell", "resource": "apt *", "effect": "deny" },
+        { "action": "shell", "resource": "apt-get *", "effect": "deny" },
+        { "action": "shell", "resource": "brev *", "effect": "deny" }
+      ]
+    },
+    "kernel-worker": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "include/foundationflow/kernels/**", "effect": "allow" },
+        { "action": "edit", "resource": "include/foundationflow/backends/**", "effect": "allow" },
+        { "action": "edit", "resource": "src/kernels/**", "effect": "allow" },
+        { "action": "edit", "resource": "src/backends/**", "effect": "allow" },
+        { "action": "edit", "resource": "tests/unit/kernels/**", "effect": "allow" },
+        { "action": "edit", "resource": "tests/unit/backends/**", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git *", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "sudo *", "effect": "deny" },
+        { "action": "shell", "resource": "pip *", "effect": "deny" },
+        { "action": "shell", "resource": "pip3 *", "effect": "deny" },
+        { "action": "shell", "resource": "python -m pip *", "effect": "deny" },
+        { "action": "shell", "resource": "python3 -m pip *", "effect": "deny" },
+        { "action": "shell", "resource": "apt *", "effect": "deny" },
+        { "action": "shell", "resource": "apt-get *", "effect": "deny" },
+        { "action": "shell", "resource": "brev *", "effect": "deny" }
+      ]
+    },
+    "verifier": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "reference/**", "effect": "allow" },
+        { "action": "edit", "resource": "tests/parity/**", "effect": "allow" },
+        { "action": "edit", "resource": "tests/fixtures/**", "effect": "allow" },
+        { "action": "edit", "resource": "evidence/**", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git *", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "sudo *", "effect": "deny" },
+        { "action": "shell", "resource": "pip *", "effect": "deny" },
+        { "action": "shell", "resource": "pip3 *", "effect": "deny" },
+        { "action": "shell", "resource": "python -m pip *", "effect": "deny" },
+        { "action": "shell", "resource": "python3 -m pip *", "effect": "deny" },
+        { "action": "shell", "resource": "apt *", "effect": "deny" },
+        { "action": "shell", "resource": "apt-get *", "effect": "deny" },
+        { "action": "shell", "resource": "brev *", "effect": "deny" }
+      ]
+    }
+  }
+}

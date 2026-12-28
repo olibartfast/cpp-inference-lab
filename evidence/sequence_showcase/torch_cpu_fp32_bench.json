@@ -1,0 +1,27 @@
+{
+  "device": "cpu",
+  "precision": "fp32",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": null,
+  "jobs": {
+    "kitti/pair_00": {
+      "times_ms": [
+        21039.474
+      ],
+      "median_ms": 21039.474,
+      "mean_ms": 21039.474,
+      "peak_gpu_alloc_mb": null,
+      "peak_gpu_reserved_mb": null
+    },
+    "droid/pair_00": {
+      "times_ms": [
+        44450.065
+      ],
+      "median_ms": 44450.065,
+      "mean_ms": 44450.065,
+      "peak_gpu_alloc_mb": null,
+      "peak_gpu_reserved_mb": null
+    }
+  }
+}

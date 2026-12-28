@@ -1,0 +1,179 @@
+{
+  "device": "cuda",
+  "precision": "fp32",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA RTX A6000",
+  "jobs": {
+    "kitti/pair_00": {
+      "times_ms": [
+        999.755,
+        1025.92
+      ],
+      "median_ms": 1012.837,
+      "mean_ms": 1012.837,
+      "peak_gpu_alloc_mb": 1953.86572265625,
+      "peak_gpu_reserved_mb": 2280.0
+    },
+    "kitti/pair_01": {
+      "times_ms": [
+        1068.386,
+        989.937
+      ],
+      "median_ms": 1029.161,
+      "mean_ms": 1029.161,
+      "peak_gpu_alloc_mb": 1953.86572265625,
+      "peak_gpu_reserved_mb": 2280.0
+    },
+    "kitti/pair_02": {
+      "times_ms": [
+        1007.957,
+        1019.328
+      ],
+      "median_ms": 1013.642,
+      "mean_ms": 1013.642,
+      "peak_gpu_alloc_mb": 1953.86572265625,
+      "peak_gpu_reserved_mb": 2280.0
+    },
+    "spring/pair_00": {
+      "times_ms": [
+        1126.975,
+        1170.914
+      ],
+      "median_ms": 1148.944,
+      "mean_ms": 1148.944,
+      "peak_gpu_alloc_mb": 2422.04638671875,
+      "peak_gpu_reserved_mb": 2998.0
+    },
+    "spring/pair_01": {
+      "times_ms": [
+        1136.582,
+        1135.951
+      ],
+      "median_ms": 1136.267,
+      "mean_ms": 1136.267,
+      "peak_gpu_alloc_mb": 2421.666015625,
+      "peak_gpu_reserved_mb": 2998.0
+    },
+    "spring/pair_02": {
+      "times_ms": [
+        1122.067,
+        1159.511
+      ],
+      "median_ms": 1140.789,
+      "mean_ms": 1140.789,
+      "peak_gpu_alloc_mb": 2421.666015625,
+      "peak_gpu_reserved_mb": 2998.0
+    },
+    "adt/pair_00": {
+      "times_ms": [
+        1201.117,
+        1300.214
+      ],
+      "median_ms": 1250.666,
+      "mean_ms": 1250.666,
+      "peak_gpu_alloc_mb": 2554.8251953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "adt/pair_01": {
+      "times_ms": [
+        1158.909,
+        1192.158
+      ],
+      "median_ms": 1175.534,
+      "mean_ms": 1175.534,
+      "peak_gpu_alloc_mb": 2554.8251953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "dynrep/pair_00": {
+      "times_ms": [
+        1103.589,
+        1161.458
+      ],
+      "median_ms": 1132.523,
+      "mean_ms": 1132.523,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "dynrep/pair_01": {
+      "times_ms": [
+        1123.274,
+        1143.175
+      ],
+      "median_ms": 1133.225,
+      "mean_ms": 1133.225,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "dynrep/pair_02": {
+      "times_ms": [
+        1162.177,
+        1216.698
+      ],
+      "median_ms": 1189.438,
+      "mean_ms": 1189.438,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "panoptic/pair_00": {
+      "times_ms": [
+        1159.944,
+        1197.34
+      ],
+      "median_ms": 1178.642,
+      "mean_ms": 1178.642,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "panoptic/pair_01": {
+      "times_ms": [
+        1136.156,
+        1144.464
+      ],
+      "median_ms": 1140.31,
+      "mean_ms": 1140.31,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "panoptic/pair_02": {
+      "times_ms": [
+        1142.351,
+        1157.663
+      ],
+      "median_ms": 1150.007,
+      "mean_ms": 1150.007,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "droid/pair_00": {
+      "times_ms": [
+        1143.223,
+        1116.834
+      ],
+      "median_ms": 1130.028,
+      "mean_ms": 1130.028,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "droid/pair_01": {
+      "times_ms": [
+        1152.611,
+        1141.935
+      ],
+      "median_ms": 1147.273,
+      "mean_ms": 1147.273,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    },
+    "droid/pair_02": {
+      "times_ms": [
+        1165.529,
+        1124.755
+      ],
+      "median_ms": 1145.142,
+      "mean_ms": 1145.142,
+      "peak_gpu_alloc_mb": 2418.501953125,
+      "peak_gpu_reserved_mb": 2932.0
+    }
+  }
+}

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopencv-dev libgtest-dev ninja-build
+
+      - name: Validate agent harness
+        run: python3 scripts/check_agent_harness.py
+
+      - name: Configure (Release)
+        run: cmake --preset default
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check Python reference scripts
+        run: python3 -m py_compile reference/*.py

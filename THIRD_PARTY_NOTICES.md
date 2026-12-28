@@ -1,0 +1,182 @@
+# Third-Party Notices
+
+This repository is a C++20 inference port of
+[FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) (upstream commit
+`62f8dfbddf5872aba05513385640edcb49d37aca`) and is distributed under the NVIDIA License in
+`LICENSE`. That license covers NVIDIA's original code and NVIDIA's modifications; third-party
+code, model weights and data remain under their own licenses, as listed below. Nothing in the
+NVIDIA License restricts the rights those licenses grant.
+
+## Code and algorithms adapted into this repository
+
+| Upstream project and revision | License and copyright | Adapted into |
+|---|---|---|
+| [FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) @ `62f8dfbddf5872aba05513385640edcb49d37aca` | NVIDIA License (see `LICENSE`). Copyright (c) 2026-Present, NVIDIA Corporation & affiliates | C++ model port and pipeline (`src/models/**`, `src/core/**`, `include/foundationflow/**`, `apps/**`), offline converter (`deploy/convert_checkpoint.py`), reference oracle (`reference/generate_reference.py`), and benchmark/evaluation protocols described in `docs/` |
+| [DINOv3](https://github.com/facebookresearch/dinov3) @ `6876159a11b4df116f30f667f8c9888617df0751` | DINOv3 License (full text in `LICENSES/DINOv3-LICENSE.md`). Copyright (c) Meta Platforms, Inc. and affiliates | Inference-only ViT/axial-RoPE implementation in `src/models/dinov3.cpp`; the FoundationFlow checkpoint embeds Meta's DINOv3 ViT-L/16 LVD-1689M weights unmodified under `backbone.dinov3.vit.*` |
+| [RAFT-3D](https://github.com/princeton-vl/RAFT-3D) @ `877eb806cd0261ec828c684b41ecdb2490dccbb3`, as modified in [MS-RAFT-3D](https://github.com/cv-stuttgart/MS-RAFT-3D) @ `418af6b342135231fc9bc1c42ea911998f100bbe` | BSD 3-Clause. Copyright (c) 2020, Princeton Vision & Learning Lab; Copyright (c) 2025 Jakob Schmid | Correlation sampling, convex upsampling and ConvGRU update-block algorithms ported to `src/models/decoder.cpp` |
+| [flow_library](https://github.com/cv-stuttgart/flow_library) @ `8454aed75172b230304ea9942b95626b99106534` | MIT. Copyright (c) 2022 Lukas Mehl | Flow/disparity I/O conventions referenced by the offline reference and benchmark tooling |
+| [spring_utils](https://github.com/cv-stuttgart/spring_utils) @ `9e9ff9198d8f756a30fa9a81246d461f6c171d0e` | MIT. Copyright (c) 2023 Computer Vision Group | Spring dataset layout/intrinsics conventions referenced by offline tooling |
+
+## Model weights and checkpoints
+
+The upstream `foundationflow_v1.pth` checkpoint and the converted `FFW1`
+`foundationflow_v1.ffweights` file are **not bundled** in this repository; they are downloaded
+and converted locally. The checkpoint is distributed by NVIDIA under the NVIDIA License and
+includes Meta's DINOv3 ViT-L/16 weights under the DINOv3 License (full text in
+`LICENSES/DINOv3-LICENSE.md`). Review both licenses before use or redistribution.
+
+## Data and media included in this repository
+
+| Files | Source and license |
+|---|---|
+| `tests/fixtures/demo_640_fp32/` | Reference tensors generated from the upstream FoundationFlow PyTorch oracle and the DROID demo pair (DROID data CC BY 4.0; see below). Reference tensors are derivative outputs of upstream NVIDIA code/weights, under the NVIDIA License; not for commercial use. |
+| `evidence/showcase/` (pairs showcase video, panels, outputs, logs) | Generated from representative samples of KITTI 2015 (cvlibs.net), Spring (DaRUS doi:10.18419/darus-3376), ADT-Flow / Project Aria ADT (Project Aria terms), Dynamic Replica (CC BY-NC 4.0), Panoptic Studio / TAPVid-3D (Panoptic Studio terms; TAPVid-3D), and DROID-Flow (DROID CC BY 4.0). Rendered panels/video embed frames from those sources; raw `.npy` outputs are derivative model outputs. Showcase artifacts are for non-commercial research demonstration only and remain subject to each source dataset's license. |
+| `evidence/sequence_showcase/` (sequence showcase video, panels, outputs, logs, benchmark report) | Same source datasets as above, using consecutive video frames (KITTI raw drive 0001, Spring scene 0012, Project Aria ADT test clip, Dynamic Replica preview clip, Panoptic Studio `basketball_1`, DROID episode `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`). Same non-commercial demonstration terms; source datasets are not redistributed beyond the rendered frames in the showcase panels/video. |
+| `scripts/showcase_depth.py`, depth maps in evidence outputs | Offline demo prep uses Depth Anything V2 Metric Small (`depth-anything/Depth-Anything-V2-Metric-{Indoor,Outdoor}-Small-hf`, Apache-2.0); model weights are not bundled. |
+
+The DROID demo pair (`assets/demo/` in upstream FoundationFlow; frames 158/159 of episode
+`IRIS+7dfa2da3+2023-04-27-15h-52m-57s`, camera 29838012) is from the DROID dataset
+(https://droid-dataset.github.io/), licensed under CC BY 4.0
+(Khazatsky et al., "DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset", RSS 2024).
+FoundationStereo depth and benchmark construction details are from NVIDIA FoundationFlow.
+
+## Dependencies and tools installed separately (not bundled)
+
+| Package / tool | License | Used for |
+|---|---|---|
+| PyTorch / LibTorch, torchvision | BSD 3-Clause | C++ inference and upstream reference runs |
+| OpenCV | Apache 2.0 | Image I/O, preprocessing, offline visualization |
+| GoogleTest | BSD 3-Clause | C++ unit tests |
+| CMake, Ninja | BSD 3-Clause / Apache 2.0 | Build system |
+| NumPy | BSD 3-Clause | Offline scripts |
+| Pillow | MIT-CMU | Offline sample decoding/rendering |
+| Hugging Face `transformers`, `safetensors`, `huggingface_hub` | Apache 2.0 | Offline depth prep and checkpoint download |
+| `projectaria_tools` | Apache 2.0 | Offline decoding of the Project Aria ADT test VRS |
+| FFmpeg | LGPL/GPL (system build) | Showcase video encoding |
+| Depth Anything V2 (Metric Small) | Apache 2.0 | Offline metric depth prep for showcase samples |
+
+Benchmark data sources and optional tools (FoundationStereo, MegaSaM/TAPIP3D, SAM 2, MuJoCo,
+Open3D, trimesh, OmegaConf, Abseil) are installed separately under their own licenses and are
+not bundled here. Dataset samples are subject to the license of each source dataset.
+
+## Third-party license texts
+
+## RAFT-3D
+
+```
+BSD 3-Clause License
+
+Copyright (c) 2020, Princeton Vision & Learning Lab
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## MS-RAFT-3D
+
+```
+Copyright (c) 2025 Jakob Schmid. All Rights Reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+ 1. Redistribution of source code must retain the above copyright notice, this
+    list of conditions and the following disclaimer.
+
+ 2. Redistribution in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+ 3. Neither the name of the copyright holder nor the names of its contributors
+    may be used to endorse or promote products derived from this software without
+    specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+OF THE POSSIBILITY OF SUCH DAMAGE.
+
+You acknowledge that this software is not designed, licensed or intended for use
+in the design, construction, operation or maintenance of any military facility.
+```
+
+## flow_library
+
+```
+MIT License
+
+Copyright (c) 2022 Lukas Mehl
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## spring_utils
+
+```
+MIT License
+
+Copyright (c) 2023 Computer Vision Group
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
