@@ -1,11 +1,49 @@
 {
-  "video": "$WORK/seq_out/foundationflow_cpp_sequence_showcase.mp4",
+  "video": "/tmp/opencode/seq_out_final/foundationflow_cpp_sequence_showcase.mp4",
   "width": 1280,
   "height": 720,
   "fps": 30,
-  "total_frames": 1038,
+  "total_frames": 5895,
+  "total_duration_seconds": 196.5,
   "total_sequence_frames": 23,
   "total_pairs": 17,
+  "intro_frames": 90,
+  "outro_frames": 150,
+  "title_frames": 90,
+  "pair_frames_by_domain": {
+    "kitti": 285,
+    "spring": 285,
+    "adt": 420,
+    "dynrep": 285,
+    "panoptic": 285,
+    "droid": 285
+  },
+  "segment_frames_by_domain": {
+    "kitti": 945,
+    "spring": 945,
+    "adt": 930,
+    "dynrep": 945,
+    "panoptic": 945,
+    "droid": 945
+  },
+  "seconds_per_task": {
+    "kitti": 31.5,
+    "spring": 31.5,
+    "adt": 31.0,
+    "dynrep": 31.5,
+    "panoptic": 31.5,
+    "droid": 31.5
+  },
+  "focus_cycle": [
+    "flow2d",
+    "inverse_depth_change",
+    "flow3d",
+    "depth2"
+  ],
+  "pacing": {
+    "flow_fraction": 0.4,
+    "focus_tour_fraction": 0.5
+  },
   "domains": [
     {
       "key": "kitti",
@@ -25,14 +63,25 @@
             1
           ],
           "inference_ms": 1679,
-          "flow2d_p98": 64.6934585571289,
+          "flow2d_p98": 64.69345169067383,
           "inverse_depth_change": [
             -0.0024859639815986156,
             0.042120128870010376
           ],
+          "flow3d_scales": [
+            0.8417583537101765,
+            0.1379909610748293,
+            1.8910899746418028
+          ],
           "depth2": [
             5.165860652923584,
             69.16903686523438
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 64.69 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.002 \u2026 +0.042",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 5.17 \u2026 69.17 m"
           ]
         },
         {
@@ -42,14 +91,25 @@
             2
           ],
           "inference_ms": 1920,
-          "flow2d_p98": 64.87841033935547,
+          "flow2d_p98": 64.87840026855469,
           "inverse_depth_change": [
             -0.007519375067204237,
             0.04095550999045372
           ],
+          "flow3d_scales": [
+            1.1002822411060333,
+            0.150244218856097,
+            1.4903401589393628
+          ],
           "depth2": [
             5.24131965637207,
             71.84407806396484
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 64.88 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.008 \u2026 +0.041",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 5.24 \u2026 71.84 m"
           ]
         },
         {
@@ -59,17 +119,37 @@
             3
           ],
           "inference_ms": 1790,
-          "flow2d_p98": 62.909584045410156,
+          "flow2d_p98": 62.909573974609366,
           "inverse_depth_change": [
             -0.00014882138930261135,
             0.039130307734012604
           ],
+          "flow3d_scales": [
+            0.5388236105442048,
+            0.12317984916269782,
+            1.5780591201782228
+          ],
           "depth2": [
             5.352870941162109,
             69.06141662597656
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 62.91 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.000 \u2026 +0.039",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 5.35 \u2026 69.06 m"
           ]
         }
-      ]
+      ],
+      "title_frames": 90,
+      "pair_frames": 285,
+      "segment_frames": 945,
+      "segment_seconds": 31.5,
+      "title_seconds": 3.0,
+      "pair_seconds": 9.5,
+      "flow_seconds": 3.8,
+      "focus_tour_seconds": 4.73,
+      "overview_seconds": 0.97
     },
     {
       "key": "spring",
@@ -89,14 +169,25 @@
             1
           ],
           "inference_ms": 1767,
-          "flow2d_p98": 0.658549964427948,
+          "flow2d_p98": 0.6585489034652701,
           "inverse_depth_change": [
             -0.0006244636024348438,
             5.266352309263311e-05
           ],
+          "flow3d_scales": [
+            0.008002868611365607,
+            0.014244073871523162,
+            0.0006795445806346834
+          ],
           "depth2": [
             4.242438316345215,
             19.37688446044922
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 0.66 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.001 \u2026 +0.000",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 4.24 \u2026 19.38 m"
           ]
         },
         {
@@ -106,14 +197,25 @@
             2
           ],
           "inference_ms": 2054,
-          "flow2d_p98": 2.8787519931793213,
+          "flow2d_p98": 2.878747797012325,
           "inverse_depth_change": [
             -0.0002941815182566643,
             0.00029815296875312924
           ],
+          "flow3d_scales": [
+            0.06654480494558812,
+            0.036851788572967094,
+            0.017178532537072903
+          ],
           "depth2": [
             4.2292561531066895,
             19.560842514038086
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 2.88 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.000 \u2026 +0.000",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 4.23 \u2026 19.56 m"
           ]
         },
         {
@@ -123,17 +225,37 @@
             3
           ],
           "inference_ms": 1756,
-          "flow2d_p98": 7.675891399383545,
+          "flow2d_p98": 7.67558664321871,
           "inverse_depth_change": [
             -1.3999156180943828e-06,
             0.0017262469045817852
           ],
+          "flow3d_scales": [
+            0.37600065082311646,
+            0.019321807958185704,
+            0.09153296455740932
+          ],
           "depth2": [
             4.23291015625,
             19.801610946655273
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 7.68 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.000 \u2026 +0.002",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 4.23 \u2026 19.80 m"
           ]
         }
-      ]
+      ],
+      "title_frames": 90,
+      "pair_frames": 285,
+      "segment_frames": 945,
+      "segment_seconds": 31.5,
+      "title_seconds": 3.0,
+      "pair_seconds": 9.5,
+      "flow_seconds": 3.8,
+      "focus_tour_seconds": 4.73,
+      "overview_seconds": 0.97
     },
     {
       "key": "adt",
@@ -153,14 +275,25 @@
             1
           ],
           "inference_ms": 1839,
-          "flow2d_p98": 8.360154151916504,
+          "flow2d_p98": 8.360153255462635,
           "inverse_depth_change": [
             -0.026834864169359207,
             0.03941025584936142
           ],
+          "flow3d_scales": [
+            0.16961193919181827,
+            0.12229182600975042,
+            0.1102916479110718
+          ],
           "depth2": [
             0.8453108668327332,
             5.996660232543945
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 8.36 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.027 \u2026 +0.039",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 0.85 \u2026 6.00 m"
           ]
         },
         {
@@ -170,17 +303,37 @@
             2
           ],
           "inference_ms": 2031,
-          "flow2d_p98": 12.415389060974121,
+          "flow2d_p98": 12.415388774871824,
           "inverse_depth_change": [
             -0.029343843460083008,
             0.0519694983959198
           ],
+          "flow3d_scales": [
+            0.17864181518554695,
+            0.0942391097545624,
+            0.09508579254150407
+          ],
           "depth2": [
             0.8061351180076599,
             5.806671619415283
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 12.42 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.029 \u2026 +0.052",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 0.81 \u2026 5.81 m"
           ]
         }
-      ]
+      ],
+      "title_frames": 90,
+      "pair_frames": 420,
+      "segment_frames": 930,
+      "segment_seconds": 31.0,
+      "title_seconds": 3.0,
+      "pair_seconds": 14.0,
+      "flow_seconds": 5.6,
+      "focus_tour_seconds": 7.0,
+      "overview_seconds": 1.4
     },
     {
       "key": "dynrep",
@@ -200,14 +353,25 @@
             1
           ],
           "inference_ms": 1991,
-          "flow2d_p98": 41.62856674194336,
+          "flow2d_p98": 41.628565292358395,
           "inverse_depth_change": [
             -0.020699072629213333,
             0.006737887859344482
           ],
+          "flow3d_scales": [
+            0.23978687375783977,
+            0.0842519621551037,
+            0.08927750587463379
+          ],
           "depth2": [
             1.4717018604278564,
             4.653459548950195
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 41.63 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.021 \u2026 +0.007",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 1.47 \u2026 4.65 m"
           ]
         },
         {
@@ -217,14 +381,25 @@
             2
           ],
           "inference_ms": 1979,
-          "flow2d_p98": 48.78976821899414,
+          "flow2d_p98": 48.78976402282714,
           "inverse_depth_change": [
             -0.021788340061903,
             0.052806105464696884
           ],
+          "flow3d_scales": [
+            0.25331352353096015,
+            0.1944127543270589,
+            0.1201949143409729
+          ],
           "depth2": [
             1.7012234926223755,
             5.020949840545654
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 48.79 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.022 \u2026 +0.053",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 1.70 \u2026 5.02 m"
           ]
         },
         {
@@ -234,17 +409,37 @@
             3
           ],
           "inference_ms": 1775,
-          "flow2d_p98": 20.19076919555664,
+          "flow2d_p98": 20.19076736450195,
           "inverse_depth_change": [
             -0.015577352605760098,
             0.04861319065093994
           ],
+          "flow3d_scales": [
+            0.08607158482074741,
+            0.06790466986596584,
+            0.1032421946525574
+          ],
           "depth2": [
             1.702170729637146,
             4.44493293762207
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 20.19 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.016 \u2026 +0.049",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 1.70 \u2026 4.44 m"
           ]
         }
-      ]
+      ],
+      "title_frames": 90,
+      "pair_frames": 285,
+      "segment_frames": 945,
+      "segment_seconds": 31.5,
+      "title_seconds": 3.0,
+      "pair_seconds": 9.5,
+      "flow_seconds": 3.8,
+      "focus_tour_seconds": 4.73,
+      "overview_seconds": 0.97
     },
     {
       "key": "panoptic",
@@ -264,14 +459,25 @@
             1
           ],
           "inference_ms": 1741,
-          "flow2d_p98": 4.438499927520752,
+          "flow2d_p98": 4.438492507934563,
           "inverse_depth_change": [
             8.980242273537442e-05,
             0.0767223909497261
           ],
+          "flow3d_scales": [
+            0.04262126207351685,
+            0.03625405032187709,
+            0.018185622692108383
+          ],
           "depth2": [
             2.4976892471313477,
             6.059337139129639
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 4.44 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range +0.000 \u2026 +0.077",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 2.50 \u2026 6.06 m"
           ]
         },
         {
@@ -281,14 +487,25 @@
             2
           ],
           "inference_ms": 1757,
-          "flow2d_p98": 6.758730888366699,
+          "flow2d_p98": 6.758730449676513,
           "inverse_depth_change": [
             -0.00021881777502130717,
             0.08878114819526672
           ],
+          "flow3d_scales": [
+            0.27549309015274054,
+            0.1940416646003742,
+            0.37176270008087176
+          ],
           "depth2": [
             2.16029953956604,
             5.573119163513184
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 6.76 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.000 \u2026 +0.089",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 2.16 \u2026 5.57 m"
           ]
         },
         {
@@ -298,17 +515,37 @@
             3
           ],
           "inference_ms": 2036,
-          "flow2d_p98": 9.421653747558594,
+          "flow2d_p98": 9.421647377014155,
           "inverse_depth_change": [
             -0.11621303856372833,
             4.3112227103847545e-06
           ],
+          "flow3d_scales": [
+            0.13055584311485294,
+            0.33673879176378274,
+            0.7018784976005557
+          ],
           "depth2": [
             2.1391382217407227,
             5.556960105895996
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 9.42 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.116 \u2026 +0.000",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 2.14 \u2026 5.56 m"
           ]
         }
-      ]
+      ],
+      "title_frames": 90,
+      "pair_frames": 285,
+      "segment_frames": 945,
+      "segment_seconds": 31.5,
+      "title_seconds": 3.0,
+      "pair_seconds": 9.5,
+      "flow_seconds": 3.8,
+      "focus_tour_seconds": 4.73,
+      "overview_seconds": 0.97
     },
     {
       "key": "droid",
@@ -328,14 +565,25 @@
             1
           ],
           "inference_ms": 1718,
-          "flow2d_p98": 88.55651092529297,
+          "flow2d_p98": 88.55650329589844,
           "inverse_depth_change": [
             -1.400120735168457,
             0.06575844436883926
           ],
+          "flow3d_scales": [
+            0.191781699359417,
+            0.11929106049239636,
+            0.34641923636198046
+          ],
           "depth2": [
             0.2842490077018738,
             9.246460914611816
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 88.56 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -1.400 \u2026 +0.066",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 0.28 \u2026 9.25 m"
           ]
         },
         {
@@ -345,14 +593,25 @@
             2
           ],
           "inference_ms": 1922,
-          "flow2d_p98": 83.29961395263672,
+          "flow2d_p98": 83.29960525512695,
           "inverse_depth_change": [
             -0.830051839351654,
             0.0010785359190776944
           ],
+          "flow3d_scales": [
+            0.12609811544418364,
+            0.1717761918902397,
+            0.31092186748981526
+          ],
           "depth2": [
             0.6406165957450867,
             3.6912920475006104
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 83.30 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.830 \u2026 +0.001",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 0.64 \u2026 3.69 m"
           ]
         },
         {
@@ -362,17 +621,37 @@
             3
           ],
           "inference_ms": 1715,
-          "flow2d_p98": 70.94213104248047,
+          "flow2d_p98": 70.94210708618162,
           "inverse_depth_change": [
             -0.556298553943634,
             0.076451875269413
           ],
+          "flow3d_scales": [
+            0.2293919438123705,
+            0.21821558728814125,
+            0.4014616608619691
+          ],
           "depth2": [
             0.8239269852638245,
             32.15510559082031
+          ],
+          "focus_captions": [
+            "OUTPUT 1/4 \u00b7 FLOW2D \u2014 dense 2D optical flow (u,v) in px  \u00b7  p98 |flow| 70.94 px",
+            "OUTPUT 2/4 \u00b7 INVERSE_DEPTH_CHANGE \u2014 1/depth change in 1/m  \u00b7  range -0.556 \u2026 +0.076",
+            "OUTPUT 3/4 \u00b7 FLOW3D \u2014 metric 3D scene flow in metres  \u00b7  signed RGB = X, Y, Z",
+            "OUTPUT 4/4 \u00b7 DEPTH2 \u2014 frame-2 metric depth in metres  \u00b7  range 0.82 \u2026 32.16 m"
           ]
         }
-      ]
+      ],
+      "title_frames": 90,
+      "pair_frames": 285,
+      "segment_frames": 945,
+      "segment_seconds": 31.5,
+      "title_seconds": 3.0,
+      "pair_seconds": 9.5,
+      "flow_seconds": 3.8,
+      "focus_tour_seconds": 4.73,
+      "overview_seconds": 0.97
     }
   ],
   "timings_ms": {

@@ -13,6 +13,17 @@ W, H, FPS = base.W, base.H, base.FPS
 RECT_TL, RECT_TR, RECT_BL, RECT_BM, RECT_BR = base.RECT_TL, base.RECT_TR, base.RECT_BL, base.RECT_BM, base.RECT_BR
 font = base.font
 
+# Showcase pacing: every task/domain runs for at least 30 seconds (31-31.5 s here).
+INTRO_FRAMES = 90          # 3.0 s
+OUTRO_FRAMES = 150         # 5.0 s
+TITLE_FRAMES = 90          # 3.0 s per domain
+PAIR_FRAMES_3 = 285        # 9.5 s per pair -> 31.5 s for 3-pair domains
+PAIR_FRAMES_2 = 420        # 14.0 s per pair -> 31.0 s for the 2-pair ADT sequence
+FLOW_FRACTION = 0.40       # animated flow2d particles + input crossfade
+TOUR_FRACTION = 0.50       # four-output focus tour
+STATIC_PHASE = 0.98        # particle phase held when output tour starts
+FOCUS_NAMES = ["flow2d", "inverse_depth_change", "flow3d", "depth2"]
+
 DOMAINS = [
     dict(key="kitti", num="01", tag="DRIVING", title="KITTI 2015",
          subtitle="Real driving sequence · outdoor metric depth",
@@ -104,7 +115,7 @@ def chip_tuple(rect_xy, text, fnt, top=True):
     cy = (y0 + 10) if top else (y0 + h - 10 - (th + 8))
     return (cx, cy, tw + 16, th + 8, text, fnt, (245, 248, 255), (8, 11, 18), 190, 8, 4)
 
-def make_title_card(img1, d, n_frames):
+def make_title_card(img1, d, n_frames, frames=None):
     ih, iw = img1.shape[:2]
     scale = max(W / iw, H / ih)
     nw, nh = int(iw * scale), int(ih * scale)
@@ -121,16 +132,101 @@ def make_title_card(img1, d, n_frames):
     im = Image.fromarray(rgb).convert("RGBA")
     dr = ImageDraw.Draw(im)
     ac = d["accent"]
-    dr.rectangle((80, 250, 86, 492), fill=(*ac, 255))
-    dr.text((112, 244), f"DOMAIN {d['num']} / 06  ·  {d['tag']}", font=font(15, True), fill=(*ac, 255))
-    dr.text((108, 272), d["title"], font=font(62, True), fill=(248, 250, 255, 255))
-    dr.text((112, 360), d["subtitle"], font=font(21), fill=(200, 210, 226, 255))
-    dr.line((112, 410, 820, 410), fill=(*ac, 180), width=2)
-    dr.text((112, 430), f"Video sequence: {n_frames} frames  ·  {n_frames-1} C++ inference pairs", font=font(16, True),
-            fill=(235, 240, 250, 255))
-    dr.text((112, 460), f"depth input: {d['depth_source']}  ·  depth_scale {d['scale']}", font=font(13),
+    dr.rectangle((80, 220, 86, 462), fill=(*ac, 255))
+    dr.text((112, 214), f"DOMAIN {d['num']} / 06  ·  {d['tag']}", font=font(15, True), fill=(*ac, 255))
+    dr.text((108, 242), d["title"], font=font(62, True), fill=(248, 250, 255, 255))
+    dr.text((112, 330), d["subtitle"], font=font(21), fill=(200, 210, 226, 255))
+    dr.line((112, 380, 820, 380), fill=(*ac, 180), width=2)
+    dr.text((112, 400), f"Video sequence: {n_frames} frames  ·  {n_frames-1} C++ inference pairs  ·  {n_frames-1} sequential pair animations",
+            font=font(16, True), fill=(235, 240, 250, 255))
+    dr.text((112, 430), f"depth input: {d['depth_source']}  ·  depth_scale {d['scale']}", font=font(13),
             fill=(150, 164, 188, 255))
+    if frames:
+        # filmstrip of the actual sequence frames
+        n = len(frames)
+        gap = 14
+        strip_w = W - 224
+        cell_w = min(330, int((strip_w - gap * (n - 1)) / n))
+        cell_h = 150
+        total_w = n * cell_w + (n - 1) * gap
+        sx = (W - total_w) // 2
+        dr.text((sx, 492), "SEQUENCE FRAMES  ·  CONSECUTIVE C++ PAIRS", font=font(12, True), fill=(*ac, 255))
+        for i, fr in enumerate(frames):
+            panel, _ = base.fit_image(fr, cell_w, cell_h)
+            thumb = Image.fromarray(panel[..., ::-1])
+            px = sx + i * (cell_w + gap)
+            py = 514
+            im.paste(thumb, (px, py))
+            dr.rounded_rectangle((px, py, px + cell_w - 1, py + cell_h - 1), radius=8,
+                                 outline=(180, 195, 220, 200), width=1)
+            badge = f"frame {i}"
+            dr.rounded_rectangle((px + 8, py + 8, px + 82, py + 30), radius=4, fill=(8, 11, 18, 210))
+            dr.text((px + 15, py + 12), badge, font=font(11, True), fill=(245, 248, 255, 255))
+            if i < n - 1:
+                ax = px + cell_w + gap // 2
+                ay = py + cell_h // 2
+                dr.polygon([(ax - 4, ay - 7), (ax + 4, ay), (ax - 4, ay + 7)], fill=(*ac, 255))
     return np.asarray(im.convert("RGB"))
+
+def prep_chip_layer(rgba_img):
+    bbox = rgba_img.getbbox()
+    if bbox is None:
+        return None
+    arr = np.asarray(rgba_img.crop(bbox)).astype(np.uint8).copy()
+    return (bbox[0], bbox[1], bbox[2], bbox[3], arr)
+
+def composite_chip_layer(frame, layer):
+    if layer is None:
+        return
+    x0, y0, x1, y1, arr = layer
+    reg = frame[y0:y1, x0:x1].astype(np.float32)
+    a = arr[..., 3:4].astype(np.float32) / 255.0
+    rgb = arr[..., :3].astype(np.float32)
+    frame[y0:y1, x0:x1] = np.clip(reg * (1.0 - a) + rgb * a, 0, 255).astype(np.uint8)
+
+def paste_tl_panel(frame, panel_bgr, mask):
+    x, y, w, h = RECT_TL
+    target = frame[y:y+h, x:x+w]
+    img_rgb = panel_bgr[..., ::-1]
+    target[:] = (target.astype(np.float32) * (1.0 - mask[..., None])
+                 + img_rgb.astype(np.float32) * mask[..., None]).astype(np.uint8)
+
+def make_focus_canvas(static_canvas, d, rects, focus_idx, caption_tag, caption_detail):
+    canvas = static_canvas.copy()
+    for j, (rect, _) in enumerate(rects):
+        if j == focus_idx:
+            continue
+        x, y, w, h = rect
+        canvas[y:y+h, x:x+w] = (canvas[y:y+h, x:x+w].astype(np.float32) * 0.30).astype(np.uint8)
+    im = Image.fromarray(canvas).convert("RGBA")
+    dr = ImageDraw.Draw(im)
+    ac = d["accent"]
+    x, y, w, h = rects[focus_idx][0]
+    dr.rounded_rectangle((x-3, y-3, x+w+2, y+h+2), radius=15, outline=(*ac, 110), width=8)
+    dr.rounded_rectangle((x-1, y-1, x+w, y+h), radius=13, outline=(*ac, 255), width=3)
+    dr.rounded_rectangle((20, 671, W-20, 716), radius=10, fill=(8, 12, 20, 242), outline=(*ac, 210), width=1)
+    ftag = font(13, True); fdet = font(13)
+    tag_w = dr.textlength(caption_tag, font=ftag)
+    det_w = dr.textlength(caption_detail, font=fdet)
+    tx = max(34, int((W - tag_w - det_w) / 2))
+    dr.text((tx, 685), caption_tag, font=ftag, fill=(*ac, 255))
+    dr.text((tx + tag_w, 685), caption_detail, font=fdet, fill=(240, 245, 255, 255))
+    return np.asarray(im.convert("RGB"))
+
+def render_flow_frame(pair, tl_bases, tl_mask, k, f_flow, flow_len):
+    frac = f_flow / float(max(1, flow_len - 1))
+    frac = min(1.0, max(0.0, frac))
+    if frac > 0.68:
+        a = smoothstep((frac - 0.68) / 0.32)
+        base_panel = blend(tl_bases[k], tl_bases[k + 1], a)
+    else:
+        base_panel = tl_bases[k]
+    t_anim = STATIC_PHASE * frac
+    tl_panel = base.render_input_panel(base_panel, pair["flow_panel"], pair["pts"], pair["arrows"], t_anim)
+    frame = pair["canvas"].copy()
+    paste_tl_panel(frame, tl_panel, tl_mask)
+    composite_chip_layer(frame, pair["tl_chip_layer"])
+    return frame
 
 def build_sequence_pack(idx, d, out_dir, base_dir, timings):
     inp = Path(base_dir) / "seq_inputs" / d["key"]
@@ -210,16 +306,41 @@ def build_sequence_pack(idx, d, out_dir, base_dir, timings):
             chip_tuple(RECT_TL, f"pair {k+1}/{n-1} · frames {k+1}→{k+2} of {n} · C++ flow2d", fsmall, False),
         ]
         tl_chip_rgba = make_chips_to_rgba(tl_chips)
-        pairs.append(dict(k=k, canvas=canvas, flow_panel=flow_panel, pts=pts, arrows=arrows,
-                          tl_chip_rgba=tl_chip_rgba, flow_p98=flow_p98,
-                          inv_range=[float(np.min(inv)), float(np.max(inv))],
-                          depth2_range=[float(depth_min), float(depth_max)]))
+        tl_chip_layer = prep_chip_layer(tl_chip_rgba)
+        inv_min, inv_max = float(np.min(inv)), float(np.max(inv))
+        depth_min_f, depth_max_f = float(depth_min), float(depth_max)
+        focus_specs = [
+            ("OUTPUT 1/4 · FLOW2D", f" — dense 2D optical flow (u,v) in px  ·  p98 |flow| {flow_p98:.2f} px"),
+            ("OUTPUT 2/4 · INVERSE_DEPTH_CHANGE", f" — 1/depth change in 1/m  ·  range {inv_min:+.3f} … {inv_max:+.3f}"),
+            ("OUTPUT 3/4 · FLOW3D", " — metric 3D scene flow in metres  ·  signed RGB = X, Y, Z"),
+            ("OUTPUT 4/4 · DEPTH2", f" — frame-2 metric depth in metres  ·  range {depth_min_f:.2f} … {depth_max_f:.2f} m"),
+        ]
+        pair_dict = dict(k=k, canvas=canvas, flow_panel=flow_panel, pts=pts, arrows=arrows,
+                         tl_chip_rgba=tl_chip_rgba, tl_chip_layer=tl_chip_layer,
+                         flow_p98=flow_p98, inv_range=[inv_min, inv_max],
+                         depth2_range=[depth_min_f, depth_max_f],
+                         flow3d_scales=[float(x) for x in f3_scales],
+                         focus_captions=[tag + det for tag, det in focus_specs])
+        static_tl = base.render_input_panel(tl_bases[k + 1], flow_panel, pts, arrows, STATIC_PHASE)
+        static_canvas = canvas.copy()
+        paste_tl_panel(static_canvas, static_tl, tl_mask)
+        composite_chip_layer(static_canvas, tl_chip_layer)
+        pair_dict["static_canvas"] = static_canvas
+        rects = [(RECT_TR, None), (RECT_BL, None), (RECT_BM, None), (RECT_BR, None)]
+        pair_dict["focus_canvases"] = [
+            make_focus_canvas(static_canvas, d, rects, j, tag, det)
+            for j, (tag, det) in enumerate(focus_specs)
+        ]
+        pair_dict["first_frame"] = render_flow_frame(pair_dict, tl_bases, tl_mask, k, 0, 1)
+        pairs.append(pair_dict)
         stats["pair_stats"].append(dict(pair=k, frames=[k, k+1],
                                         inference_ms=timings.get(f"{d['key']}/pair_{k:02d}"),
                                         flow2d_p98=flow_p98,
-                                        inverse_depth_change=[float(np.min(inv)), float(np.max(inv))],
-                                        depth2=[float(depth_min), float(depth_max)]))
-    title_card = make_title_card(frames[0], d, n)
+                                        inverse_depth_change=[inv_min, inv_max],
+                                        flow3d_scales=[float(x) for x in f3_scales],
+                                        depth2=[depth_min_f, depth_max_f],
+                                        focus_captions=[tag + det for tag, det in focus_specs]))
+    title_card = make_title_card(frames[0], d, n, frames)
     return dict(key=d["key"], frames=n, tl_bases=tl_bases, pairs=pairs, title_card=title_card,
                 tl_mask=tl_mask, stats=stats)
 
@@ -236,8 +357,8 @@ def make_intro(total_frames, total_pairs):
     dr.text((64, 88), "FOUNDATIONFLOW  ·  C++ INFERENCE ENGINE", font=font(14, True), fill=(100, 190, 255, 255))
     dr.text((60, 122), "Scene flow across", font=font(58, True), fill=(247, 250, 255, 255))
     dr.text((60, 188), "six video sequences", font=font(58, True), fill=(247, 250, 255, 255))
-    dr.text((64, 282), f"One C++ LibTorch engine  ·  {total_frames} frames  ·  {total_pairs} C++ pair runs  ·  four dense outputs",
-            font=font(18), fill=(185, 197, 216, 255))
+    dr.text((64, 282), f"One C++ LibTorch engine  ·  6 tasks × 31+ s  ·  {total_frames} frames  ·  {total_pairs} C++ pair runs  ·  four dense outputs",
+            font=font(17), fill=(185, 197, 216, 255))
     starts = [(64, 350), (452, 350), (840, 350), (64, 470), (452, 470), (840, 470)]
     for d, (x, y) in zip(DOMAINS, starts):
         dr.rounded_rectangle((x, y, x+360, y+96), radius=14, fill=(20, 27, 40, 235), outline=(52, 66, 88, 255), width=1)
@@ -306,7 +427,6 @@ def main():
         print("loading sequence", d["key"], flush=True)
         packs.append(build_sequence_pack(idx, d, out_dir, base_dir, timings))
 
-    total_frames = sum(len(frames_for_pack["tl_bases"]) for frames_for_pack in packs) if False else 23
     total_pairs = sum(p["stats"]["pairs"] for p in packs)
     total_imgs = sum(p["stats"]["frames"] for p in packs)
     intro = make_intro(total_imgs, total_pairs)
@@ -321,7 +441,7 @@ def main():
     def emit(frame):
         proc.stdin.write(frame.tobytes())
 
-    n_intro = 90
+    n_intro = INTRO_FRAMES
     for f in range(n_intro):
         if f < 12:
             emit(blend(black, intro, f / 12.0))
@@ -330,55 +450,74 @@ def main():
         else:
             emit(intro)
 
-    TITLE_LEN = 36
-    PAIR_HOLD = 36
+    domain_plan = {}
+    total_frames = n_intro + OUTRO_FRAMES
+    for pack in packs:
+        n_pairs = len(pack["pairs"])
+        pair_frames = PAIR_FRAMES_3 if n_pairs >= 3 else PAIR_FRAMES_2
+        seg_frames = TITLE_FRAMES + n_pairs * pair_frames
+        domain_plan[pack["key"]] = (pair_frames, seg_frames)
+        total_frames += seg_frames
+
     for pack in packs:
         d = DOMAINS[DOMAINS.index(next(x for x in DOMAINS if x["key"] == pack["key"]))]
         title_card = pack["title_card"]
         pairs = pack["pairs"]
         tl_bases = pack["tl_bases"]
         tl_mask = pack["tl_mask"]
-        total = TITLE_LEN + len(pairs) * PAIR_HOLD
-        print("encoding sequence", d["key"], "frames", pack["frames"], "pairs", len(pairs), flush=True)
+        pair_frames, total = domain_plan[pack["key"]]
+        flow_len = int(round(pair_frames * FLOW_FRACTION))
+        tour_len = int(round(pair_frames * TOUR_FRACTION))
+        over_len = pair_frames - flow_len - tour_len
+        print("encoding sequence", d["key"], "frames", pack["frames"], "pairs", len(pairs),
+              "segment_s", round(total / FPS, 2), "pair_s", round(pair_frames / FPS, 2), flush=True)
+        pack["stats"].update(dict(
+            title_frames=TITLE_FRAMES, pair_frames=pair_frames,
+            segment_frames=total, segment_seconds=round(total / FPS, 2),
+            title_seconds=round(TITLE_FRAMES / FPS, 2),
+            pair_seconds=round(pair_frames / FPS, 2),
+            flow_seconds=round(flow_len / FPS, 2),
+            focus_tour_seconds=round(tour_len / FPS, 2),
+            overview_seconds=round(over_len / FPS, 2),
+        ))
         for f in range(total):
             if f < 10:
-                emit(blend(black, title_card, f / 10.0))
-            elif f < TITLE_LEN - 10:
-                emit(title_card)
-            elif f < TITLE_LEN:
-                # fade title -> first pair panel
-                a = smoothstep((f - (TITLE_LEN - 10)) / 10.0)
-                pair0 = pairs[0]
-                frame = pair0["canvas"].copy()
-                x, y, w, h = RECT_TL
-                target = frame[y:y+h, x:x+w]
-                img_rgb = tl_bases[0][..., ::-1]
-                target[:] = (target * (1.0 - tl_mask[..., None]) + img_rgb * tl_mask[..., None]).astype(np.uint8)
-                frame = np.asarray(Image.alpha_composite(Image.fromarray(frame).convert("RGBA"), pair0["tl_chip_rgba"]).convert("RGB"))
-                emit(blend(title_card, frame, a))
+                frame = blend(black, title_card, f / 10.0)
+            elif f < TITLE_FRAMES - 12:
+                frame = title_card
+            elif f < TITLE_FRAMES:
+                a = smoothstep((f - (TITLE_FRAMES - 12)) / 12.0)
+                frame = blend(title_card, pairs[0]["first_frame"], a)
             else:
-                pf = f - TITLE_LEN
-                k = min(len(pairs) - 1, pf // PAIR_HOLD)
-                u = (pf - k * PAIR_HOLD) / float(PAIR_HOLD)
+                pf = f - TITLE_FRAMES
+                k = min(len(pairs) - 1, pf // pair_frames)
+                ff = pf - k * pair_frames
                 pair = pairs[k]
-                frame = pair["canvas"].copy()
-                # crossfade input frame k -> k+1 over last quarter of the pair
-                if u > 0.72:
-                    a = smoothstep((u - 0.72) / 0.28)
-                    tl_base = blend(tl_bases[k], tl_bases[k + 1], a)
+                if ff < flow_len:
+                    frame = render_flow_frame(pair, tl_bases, tl_mask, k, ff, flow_len)
+                elif ff < flow_len + tour_len:
+                    ft = ff - flow_len
+                    pos = (ft / float(max(1, tour_len))) * 4.0
+                    j = min(3, int(pos))
+                    local = pos - j
+                    if j < 3 and local > 0.82:
+                        a = smoothstep((local - 0.82) / 0.18)
+                        frame = blend(pair["focus_canvases"][j], pair["focus_canvases"][j + 1], a)
+                    else:
+                        frame = pair["focus_canvases"][j]
                 else:
-                    tl_base = tl_bases[k]
-                tl_panel = base.render_input_panel(tl_base, pair["flow_panel"], pair["pts"], pair["arrows"], u)
-                x, y, w, h = RECT_TL
-                target = frame[y:y+h, x:x+w]
-                img_rgb = tl_panel[..., ::-1]
-                target[:] = (target * (1.0 - tl_mask[..., None]) + img_rgb * tl_mask[..., None]).astype(np.uint8)
-                frame = np.asarray(Image.alpha_composite(Image.fromarray(frame).convert("RGBA"), pair["tl_chip_rgba"]).convert("RGB"))
-                if f >= total - 8:
-                    frame = blend(frame, black, (f - (total - 9)) / 8.0)
-                emit(frame)
+                    fo = ff - flow_len - tour_len
+                    a = smoothstep(fo / float(max(1, int(over_len * 0.45))))
+                    if a >= 1.0:
+                        frame = pair["static_canvas"]
+                    else:
+                        frame = blend(pair["focus_canvases"][3], pair["static_canvas"], a)
+            # fade out -> black at the end of each domain segment
+            if f >= total - 10:
+                frame = blend(frame, black, (f - (total - 11)) / 10.0)
+            emit(frame)
 
-    n_outro = 120
+    n_outro = OUTRO_FRAMES
     for f in range(n_outro):
         if f < 12:
             emit(blend(black, outro, f / 12.0))
@@ -392,14 +531,22 @@ def main():
         raise SystemExit(f"ffmpeg failed with {ret}")
     manifest = {
         "video": video_path, "width": W, "height": H, "fps": FPS,
-        "total_frames": n_intro + 120 + sum(TITLE_LEN + p["stats"]["pairs"] * PAIR_HOLD for p in packs),
+        "total_frames": total_frames,
+        "total_duration_seconds": round(total_frames / FPS, 2),
         "total_sequence_frames": total_imgs,
         "total_pairs": total_pairs,
+        "intro_frames": n_intro, "outro_frames": n_outro,
+        "title_frames": TITLE_FRAMES,
+        "pair_frames_by_domain": {k: v[0] for k, v in domain_plan.items()},
+        "segment_frames_by_domain": {k: v[1] for k, v in domain_plan.items()},
+        "seconds_per_task": {k: round(v[1] / FPS, 2) for k, v in domain_plan.items()},
+        "focus_cycle": FOCUS_NAMES,
+        "pacing": {"flow_fraction": FLOW_FRACTION, "focus_tour_fraction": TOUR_FRACTION},
         "domains": [p["stats"] for p in packs],
         "timings_ms": timings,
     }
     Path(out_dir, "sequence_showcase_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print("wrote", video_path, "frames", manifest["total_frames"], flush=True)
+    print("wrote", video_path, "frames", manifest["total_frames"], "duration_s", manifest["total_duration_seconds"], flush=True)
 
 if __name__ == "__main__":
     main()

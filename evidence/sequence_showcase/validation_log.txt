@@ -899,27 +899,33 @@ PyTorch CPU; cat torch_cpu_fp32_bench.json
   }
 }
 
+
+--- long-form sequence showcase render (30+ s per task) ---
+Re-rendered offline from the same C++ CUDA FP32 outputs (no new inference); 23 frames -> 17 consecutive C++ pair runs.
+Each task/domain segment: title card (3.0 s) + per-pair animated flow2d particles/input crossfade (40%) + four-output focus tour (50%) + full overview (10%).
+Segment lengths: KITTI 31.5 s | Spring 31.5 s | ADT-Flow 31.0 s | Dynamic Replica 31.5 s | Panoptic Studio 31.5 s | DROID-Flow 31.5 s
+Total: intro 3.0 s + domains 188.5 s + outro 5.0 s = 196.5 s (5895 frames at 30 fps).
+
 --- ffprobe ---
 codec_name=h264
 width=1280
 height=720
 pix_fmt=yuv420p
 r_frame_rate=30/1
-nb_frames=1038
+nb_frames=5895
 format_name=mov,mp4,m4a,3gp,3g2,mj2
-duration=34.600000
-size=2684801
+duration=196.500000
+size=9645294
 
 --- sha256 ---
-21bd2cae4e35464fc0b6f9cd59f54f628584a35fd049b102c1c0477fdebe9941  $WORK/seq_out/foundationflow_cpp_sequence_showcase.mp4
-da3aa5a74dab9c98c0f4238379572481ff34ca91b680b65aa3868a806c02e8f9  $WORK/seq_out/sequence_showcase_manifest.json
-941dd7d4ba18c5d29f532c440732743e003db333dc91a8b49f5955517bfc1b47  $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+007dbc67ac5f8afb133eaff756fecbfc83ca4abf4ee863ac0a6548f010472d15  evidence/sequence_showcase/foundationflow_cpp_sequence_showcase.mp4
+4d8b60083de4255e40ad3f62fac79178982b700c1cec2203abb3ded34c6fe7e2  evidence/sequence_showcase/sequence_showcase_manifest.json
 
 --- sequence manifest summary ---
-video frames 1038 sequence frames 23 pairs 17 fps 30
-kitti frames 4 pairs 3 median_ms 1790 total_ms 5389
-spring frames 4 pairs 3 median_ms 1767 total_ms 5577
-adt frames 3 pairs 2 median_ms 2031 total_ms 3870
-dynrep frames 4 pairs 3 median_ms 1979 total_ms 5745
-panoptic frames 4 pairs 3 median_ms 1757 total_ms 5534
-droid frames 4 pairs 3 median_ms 1718 total_ms 5355
+video frames 5895 duration_s 196.5 sequence frames 23 pairs 17 fps 30
+kitti frames 4 pairs 3 segment_s 31.5 pair_s 9.5 median_ms 1790 total_ms 5389
+spring frames 4 pairs 3 segment_s 31.5 pair_s 9.5 median_ms 1767 total_ms 5577
+adt frames 3 pairs 2 segment_s 31.0 pair_s 14.0 median_ms 2031 total_ms 3870
+dynrep frames 4 pairs 3 segment_s 31.5 pair_s 9.5 median_ms 1979 total_ms 5745
+panoptic frames 4 pairs 3 segment_s 31.5 pair_s 9.5 median_ms 1757 total_ms 5534
+droid frames 4 pairs 3 segment_s 31.5 pair_s 9.5 median_ms 1718 total_ms 5355

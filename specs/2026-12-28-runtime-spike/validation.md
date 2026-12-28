@@ -125,9 +125,15 @@ video frames through the C++ engine:
   Studio `basketball_1` frames 44,47,50,53; DROID episode `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`
   frames 158,162,166,170. 23 frames → **17 C++ pair inferences**, all CUDA FP32.
 - Deliverables copied locally before closing `<ephemeral-instance>`:
-  `evidence/sequence_showcase/foundationflow_cpp_sequence_showcase.mp4` (34.6 s, 1280×720,
-  30 fps), `preview_sequence_contact_sheet.jpg`, `panels/`, `sequence_showcase_manifest.json`,
+  `evidence/sequence_showcase/foundationflow_cpp_sequence_showcase.mp4`,
+  `preview_sequence_contact_sheet.jpg`, `panels/`, `sequence_showcase_manifest.json`,
   `validation_log.txt`, `unit_tests.log`, `sequence_evidence_pack.tar.gz` (raw outputs + JSONs).
+  The final video is the **long-form cut: 196.5 s (3:16.5)**, 5895 frames, 1280×720 at 30 fps;
+  every task/domain runs **31.0–31.5 s** (title card with sequence filmstrip, per-pair animated
+  flow2d particles + input crossfade, four-output focus tour with value ranges, full overview),
+  re-rendered offline from the same C++ CUDA FP32 outputs. ADT input frames were re-decoded from
+  the VRS on a short-lived `<ephemeral-instance>` instance (deleted immediately after copying the 3 raw
+  frames back; no inference or benchmarks were rerun).
 - Unit tests on the CUDA-enabled build: **11/11 passed**.
 - C++ vs upstream PyTorch CUDA FP32 parity across all 17 sequence pairs (`parity_sequence.json`):
   `flow2d` MAE mean **0.000838 px** (median 0.000363), EPE2D **0.00133 px**,

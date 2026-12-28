@@ -7,8 +7,13 @@ outputs: `flow2d`, `inverse_depth_change`, `flow3d`, and `depth2`.
 ## Video-sequence showcase (current)
 
 - **Video:** `evidence/sequence_showcase/foundationflow_cpp_sequence_showcase.mp4`
-  (34.6 s, 1280×720, 30 fps, H.264; 6 video sequences, 23 frames, **17 consecutive C++ pair
-  inferences**, CUDA path of the C++ engine on an RTX A6000)
+  (**3:16.5 / 196.5 s**, 1280×720, 30 fps, H.264; 6 video sequences, 23 frames, **17 consecutive
+  C++ pair inferences**, CUDA path of the C++ engine on an RTX A6000).
+  Each task/domain runs for **31.0–31.5 s**: 3 s title card with the sequence filmstrip, then
+  per pair a 3.8–5.6 s animated `flow2d`-particle/input-crossfade phase, a 4.7–7.0 s
+  four-output focus tour (`flow2d` → `inverse_depth_change` → `flow3d` → `depth2` with
+  range values), and a full overview before the next pair (see `seconds_per_task` and
+  `pacing` in `sequence_showcase_manifest.json`).
 - **Contact sheet:** `evidence/sequence_showcase/preview_sequence_contact_sheet.jpg`
 - **Panels:** `evidence/sequence_showcase/panels/` (one rendered frame per C++ pair)
 - **Manifest / logs:** `evidence/sequence_showcase/sequence_showcase_manifest.json`,
@@ -18,23 +23,26 @@ outputs: `flow2d`, `inverse_depth_change`, `flow3d`, and `depth2`.
 - **Benchmarks and speedups:** `docs/benchmarks.md` (GPU/CPU speedups, PyTorch parity,
   Panoptic sample metric, memory, and upstream published reference table)
 
-| # | Domain | Sequence frames | C++ pairs | Frame source |
-|---|---|---|---:|---|
-| 01 | KITTI 2015 · driving | 4 frames (`10,11,12,13`) | 3 | KITTI raw `2011_09_26_drive_0001` sync `image_02` (crop 80 rows, 640×152) |
-| 02 | Spring · animation | 4 frames (`30,32,34,36`) | 3 | Spring train scene `0012` left camera (640×360) |
-| 03 | ADT-Flow · egocentric | 3 frames (`0,1,2`) | 2 | Project Aria ADT test `video.vrs`, rotated 90° CW upright (512×512) |
-| 04 | Dynamic Replica · indoor dynamic | 4 frames (`120,132,144,156`) | 3 | official Dynamic Replica preview video (640×360) |
-| 05 | Panoptic Studio · human motion | 4 frames (`44,47,50,53`) | 3 | TAPVid-3D rc5 `basketball_1` + Dynamic 3D Gaussians images (640×360) |
-| 06 | DROID-Flow · robotics | 4 frames (`158,162,166,170`) | 3 | DROID raw episode `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`, camera 29838012 left eye (640×360) |
+| # | Domain | Sequence frames | C++ pairs | Showcase segment | Frame source |
+|---|---|---|---:|---:|---|
+| 01 | KITTI 2015 · driving | 4 frames (`10,11,12,13`) | 3 | 31.5 s | KITTI raw `2011_09_26_drive_0001` sync `image_02` (crop 80 rows, 640×152) |
+| 02 | Spring · animation | 4 frames (`30,32,34,36`) | 3 | 31.5 s | Spring train scene `0012` left camera (640×360) |
+| 03 | ADT-Flow · egocentric | 3 frames (`0,1,2`) | 2 | 31.0 s | Project Aria ADT test `video.vrs`, rotated 90° CW upright (512×512) |
+| 04 | Dynamic Replica · indoor dynamic | 4 frames (`120,132,144,156`) | 3 | 31.5 s | official Dynamic Replica preview video (640×360) |
+| 05 | Panoptic Studio · human motion | 4 frames (`44,47,50,53`) | 3 | 31.5 s | TAPVid-3D rc5 `basketball_1` + Dynamic 3D Gaussians images (640×360) |
+| 06 | DROID-Flow · robotics | 4 frames (`158,162,166,170`) | 3 | 31.5 s | DROID raw episode `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`, camera 29838012 left eye (640×360) |
 
 Depth input for the sequence showcase: Depth Anything V2 Metric Small (indoor/outdoor variants
 per scene) was run offline on Brev for every frame (`scripts/showcase_depth.py`), with
 `depth_scale` 0.19 (KITTI), 2.31 (Spring), 2.0 (indoor domains) per upstream `eval/README.md`.
-Each pair was inferred by `ff_demo --device cuda`; the video plays the sequence through all
-pairs, animating `flow2d` particles and crossfading consecutive input frames while all four C++
-output panels update per pair. These are representative showcase samples, not official
-benchmark test pairs. License/provenance notes are in `THIRD_PARTY_NOTICES.md`; full license
-is in `LICENSE`.
+Each pair was inferred by `ff_demo --device cuda`; the long-form video plays every task for at
+least 30 seconds: title card + sequence filmstrip, then for each consecutive pair an animated
+`flow2d`-particle phase with input-frame crossfade, a guided tour highlighting each of the four
+C++ outputs with its value range, and a full overview (the sequence continues seamlessly into
+the next pair). The extra duration is offline rendering of the captured C++ outputs only — no
+synthetic outputs and no extra inference. These are representative showcase samples, not
+official benchmark test pairs. License/provenance notes are in `THIRD_PARTY_NOTICES.md`; full
+license is in `LICENSE`.
 
 ## Single-pair showcase (earlier iteration)
 
@@ -83,8 +91,10 @@ evidence pack.
   `evidence/showcase/validation_log.txt` (3.0–3.8 GiB peak RSS per run).
 - Offline helpers used for data prep/rendering: `scripts/showcase_depth.py`,
   `scripts/showcase_decode_adt.py`, `scripts/render_showcase.py`,
-  `scripts/render_sequence_showcase.py`. Python is used only for offline sample preparation and
-  video assembly; all scene-flow inference ran in the C++ engine.
+  `scripts/render_sequence_showcase.py`, `scripts/make_sequence_contact_sheet.py`,
+  `scripts/bench_cpp.py`, `scripts/benchmark_reference.py`, `scripts/eval_parity.py`,
+  `scripts/panoptic_metric.py`. Python is used only for offline sample preparation, video
+  assembly, and benchmark/parity measurement; all scene-flow inference ran in the C++ engine.
 - Sequence showcase GPU benchmark: C++ CUDA FP32 geomean **1.28×** faster than PyTorch CUDA
   FP32 (1.13× vs PyTorch BF16) across the six pair_00 inputs; C++ vs PyTorch parity over all 17
   sequence pairs: `flow2d` MAE **0.00084 px**, EPE2D **0.00133 px**; Panoptic sample EPE2D

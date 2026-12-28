@@ -102,9 +102,10 @@ CUDA (avoiding Python dispatch overhead and using the same ATen kernels), not fr
 Scripts: `scripts/bench_cpp.py`, `scripts/benchmark_reference.py`, `scripts/eval_parity.py`,
 `scripts/panoptic_metric.py`, `scripts/render_sequence_showcase.py`.
 Evidence files under `evidence/sequence_showcase/`:
-`foundationflow_cpp_sequence_showcase.mp4`, `preview_sequence_contact_sheet.jpg`,
-`sequence_showcase_manifest.json`, `validation_log.txt`, `unit_tests.log`, `panels/`, and
-`sequence_evidence_pack.tar.gz` (17 raw output directories + all benchmark JSON/logs).
+`foundationflow_cpp_sequence_showcase.mp4` (long-form 3:16 cut, 31+ s per task),
+`preview_sequence_contact_sheet.jpg`, `sequence_showcase_manifest.json`, `validation_log.txt`,
+`unit_tests.log`, `panels/`, and `sequence_evidence_pack.tar.gz` (17 raw output directories + all
+benchmark JSON/logs).
 
 Example C++ GPU benchmark command:
 

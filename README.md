@@ -10,9 +10,9 @@ target is the released `foundationflow_v1.pth` pipeline with no Python runtime a
 offline upstream reference oracle, and the LibTorch C++ functional engine (`ff_demo` /
 `FoundationFlow::predict`) are implemented with CPU and CUDA (`--device cuda`) execution. A
 multi-domain video-sequence showcase, raw outputs, benchmark/parity measurements, and speedups
-are available under `evidence/sequence_showcase/` and `docs/benchmarks.md`. The runtime/export
-decision (ORT/TensorRT comparison) remains pending; all GPU runs used an ephemeral NVIDIA Brev
-host that was closed after copying artifacts.
+are available under `evidence/sequence_showcase/` (long-form 3:16 video, 31+ s per task) and
+`docs/benchmarks.md`. The runtime/export decision (ORT/TensorRT comparison) remains pending;
+all GPU runs used an ephemeral NVIDIA Brev host that was closed after copying artifacts.
 
 See:
 
