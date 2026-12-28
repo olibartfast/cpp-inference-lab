@@ -38,6 +38,14 @@ if(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
     target_compile_definitions(ff_inference_lib PRIVATE FOUNDATIONFLOW_WITH_ONNX_RUNTIME=1)
     target_include_directories(ff_inference_lib SYSTEM PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
     target_link_libraries(ff_inference_lib PUBLIC ${ONNXRUNTIME_LIBRARY})
+    if(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+        target_compile_definitions(ff_inference_lib PRIVATE FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=1)
+        target_link_libraries(ff_inference_lib PUBLIC
+            depthanythingv2::depth_anything_v2
+            da3::inference
+            foundationstereo::foundation_stereo
+        )
+    endif()
     if(ONNXRUNTIME_LIBRARY_DIR)
         set_property(TARGET ff_inference_lib APPEND PROPERTY INTERFACE_LINK_DIRECTORIES "${ONNXRUNTIME_LIBRARY_DIR}")
         get_target_property(_ff_existing_rpath ff_inference_lib BUILD_RPATH)

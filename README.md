@@ -16,7 +16,9 @@ Torch-enabled engine with `-Werror` and runs a gated-weight-free random-initiali
 check against pinned upstream FoundationFlow; the local engine suite has 34 tests. An optional
 ONNX Runtime depth frontend lets `ff_demo`/`ff_batch` switch at runtime between
 `precomputed`, Depth Anything V2, Depth Anything V3 metric, and FoundationStereo ONNX models
-(see `docs/depth-frontends.md`). The runtime/export decision (ORT/TensorRT comparison) remains
+(see `docs/depth-frontends.md`). The validated inline frontend remains the offline/default
+fallback; an opt-in pinned FetchContent mode can consume the external DA2/DA3/FoundationStereo
+C++ libraries instead. The runtime/export decision (ORT/TensorRT comparison) remains
 pending; all GPU runs used an ephemeral NVIDIA Brev host that was closed after copying
 artifacts.
 
@@ -91,7 +93,11 @@ ctest --test-dir build-engine --output-on-failure
 
 Add `-DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT=/path/to/onnxruntime`
 to enable runtime depth backend switching (`precomputed`, DA V2, DA V3, FoundationStereo); see
-`docs/depth-frontends.md`.
+`docs/depth-frontends.md`. The default ONNX Runtime build uses the validated inline frontend and
+stays the offline fallback. Optional `-DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON` instead
+consumes the pinned external DA2/DA3/FoundationStereo libraries through FetchContent (requires
+the same ONNX Runtime root; apps/tests for the external repos stay off). Local source overrides
+are available via `FETCHCONTENT_SOURCE_DIR_{DEPTHANYTHINGV2_INFERENCE,DA3_INFERENCE,FOUNDATIONSTEREO_INFERENCE}`.
 
 Prerequisites: CMake ≥ 3.21, Ninja, a C++20 compiler, OpenCV 4.x, and GoogleTest (system
 package preferred; CMake fetches pinned GoogleTest 1.12.1 if missing).

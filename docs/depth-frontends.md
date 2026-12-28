@@ -58,6 +58,42 @@ runtime error if a neural backend is requested. CPU, CUDA, and TensorRT ONNX Run
 are selectable with `--depth-device cpu|cuda|tensorrt`; the provider must be present in the
 installed ONNX Runtime and is reported clearly if unavailable.
 
+### Inline (default) vs external FetchContent mode
+
+The default ONNX Runtime build compiles the validated inline `DepthFrontend` implementation in
+`src/depth/depth_frontend.cpp`. It stays the offline/default fallback and requires only the local
+ONNX Runtime root above.
+
+The opt-in external mode consumes the reusable depth repositories through pinned
+`FetchContent` commits:
+
+```bash
+cmake -S . -B build-depth-external -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON \
+  -DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON \
+  -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT=/path/to/onnxruntime
+cmake --build build-depth-external
+ctest --test-dir build-depth-external --output-on-failure
+```
+
+It requires `FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON` and an explicit
+`FOUNDATIONFLOW_ONNXRUNTIME_ROOT` (or `ONNXRUNTIME_ROOT`). The shared ONNX Runtime root is passed
+to each subproject, and the external apps, tests, and standalone ONNX Runtime downloads are
+disabled. `DepthFrontend` keeps the same public API and behavior while delegating to:
+
+| Backend | Pinned repository | Library target |
+|---|---|---|
+| `da2` | `olibartfast/depth-anything-v2-cpp-inference` @ `f2c8ba4` | `depthanythingv2::depth_anything_v2` |
+| `da3` | `olibartfast/depth-anything-3-cpp-inference` @ `d42cce1` | `da3::inference` |
+| `foundationstereo` | `olibartfast/foundation-stereo-cpp-inference` @ `127b478` | `foundationstereo::foundation_stereo` |
+
+For offline/local testing, override any source with
+`FETCHCONTENT_SOURCE_DIR_DA3_INFERENCE`,
+`FETCHCONTENT_SOURCE_DIR_DEPTHANYTHINGV2_INFERENCE`, or
+`FETCHCONTENT_SOURCE_DIR_FOUNDATIONSTEREO_INFERENCE` pointing at a local clone of the pinned
+commit. External mode has the same model contracts, CLI flags, and provider selection as the
+inline frontend.
+
 ## Model contracts
 
 Model weights and exported ONNX files are **not bundled or downloaded by this repository**.
@@ -167,9 +203,21 @@ Local validation uses:
 
 - `ctest --test-dir build-depth --output-on-failure` — 34 C++ tests including depth backend
   parsing, DA3 input geometry/focal scaling, stereo disparity conversion, and config validation.
+- `ctest --test-dir build-external-depth --output-on-failure` — the same unit suite built with
+  `FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`; the pinned FetchContent mode built and passed
+  locally against ONNX Runtime 1.28.0 and 1.21.0, and the remote pinned commits resolved to the
+  exact SHAs in the table above.
 - `tests/parity/depth_runtime_smoke.py` — generates tiny synthetic ONNX models (no network) and
   runs `ff_demo`/`ff_batch` through `da2`, `da3`, and `foundationstereo`, checking the expected
-  metric depth scaling and finite scene-flow outputs.
+  metric depth scaling and finite scene-flow outputs. Passed for both the inline and external
+  builds.
+- External-mode real-model local CPU checks (2026-12-29): DA2 Metric Indoor Small matched Python
+  ONNX Runtime to max 1.06e-5 m and the inline C++ depth to 0.0 m; DA3Metric-Large matched
+  Python to max 1.54e-5 m and the inline C++ depth to max 5.96e-6 m / mean 6.4e-8 m. Evidence:
+  `evidence/depth_runtime/external_fetchcontent.log`. FoundationStereo was exercised with the
+  synthetic stereo model in the external mode; no real FoundationStereo ONNX was retained
+  locally after the ephemeral Brev instance was closed, so no new real FoundationStereo CPU
+  comparison was run for this external-mode record.
 - `tests/parity/depth_da2_real_check.py` — optional real Depth Anything V2 metric ONNX check
   comparing C++ runtime depth against Python ONNX Runtime (local CPU run on a real 320x180
   resize: max abs diff 1.36e-5 m; evidence `evidence/depth_runtime/real_models_local.log`).

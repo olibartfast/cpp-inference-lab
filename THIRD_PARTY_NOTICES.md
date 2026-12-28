@@ -69,11 +69,16 @@ FoundationStereo depth and benchmark construction details are from NVIDIA Founda
 | Depth Anything V3 (`DA3Metric-Large`) | Apache 2.0 | Optional runtime metric-depth ONNX frontend (external export/weights not bundled) |
 | FoundationStereo (`23-51-11`) | NVIDIA License (non-commercial) | Optional runtime stereo-depth ONNX frontend for rectified stereo inputs (external export/weights not bundled) |
 | ONNX Runtime | MIT | Optional C++ runtime inference for switchable depth backends |
+| [olibartfast/depth-anything-v2-cpp-inference](https://github.com/olibartfast/depth-anything-v2-cpp-inference) @ `f2c8ba4` | MIT | Optional FetchContent library for the DA V2 metric ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
+| [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference) @ `d42cce1` | MIT | Optional FetchContent library for the DA3 metric ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
+| [olibartfast/foundation-stereo-cpp-inference](https://github.com/olibartfast/foundation-stereo-cpp-inference) @ `127b478` | MIT | Optional FetchContent library for the FoundationStereo ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
 
 The runtime depth frontend follows the documented model I/O contracts of
 [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference)
 and [neuriplo/neuriplo-tasks](https://github.com/neuriplo/neuriplo-tasks/tree/main/include/neuriplo/tasks/depth_estimation)
-without vendoring their code or weights. Benchmark data sources and optional tools
+without vendoring their code or weights. The opt-in external FetchContent mode fetches pinned
+commits of the three MIT-licensed C++ wrapper repositories above; their `LICENSE` files remain
+in those repositories. Benchmark data sources and optional tools
 (FoundationStereo, MegaSaM/TAPIP3D, SAM 2, MuJoCo, Open3D, trimesh, OmegaConf, Abseil) are
 installed separately under their own licenses and are not bundled here. Dataset samples are
 subject to the license of each source dataset.

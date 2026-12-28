@@ -57,6 +57,55 @@ if(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
     message(STATUS "ONNX Runtime: ${ONNXRUNTIME_LIBRARY} (headers: ${ONNXRUNTIME_INCLUDE_DIR})")
 endif()
 
+# --- Opt-in external depth repositories (FetchContent, pinned) ---
+option(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS
+       "Use pinned external DA2/DA3/FoundationStereo C++ libraries via FetchContent (requires ONNX Runtime)" OFF)
+if(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+    if(NOT FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
+        message(FATAL_ERROR
+            "FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON requires FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON.")
+    endif()
+    if(NOT FOUNDATIONFLOW_ONNXRUNTIME_ROOT)
+        message(FATAL_ERROR
+            "FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON requires FOUNDATIONFLOW_ONNXRUNTIME_ROOT "
+            "(or ONNXRUNTIME_ROOT in the environment) so the external depth targets share the same "
+            "ONNX Runtime installation.")
+    endif()
+
+    include(FetchContent)
+
+    # Pass the caller's ONNX Runtime root and keep the external repositories library-only.
+    set(DEPTHANYTHINGV2_WITH_ONNX_RUNTIME ON CACHE BOOL "" FORCE)
+    set(DEPTHANYTHINGV2_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+    set(DEPTHANYTHINGV2_BUILD_APPS OFF CACHE BOOL "" FORCE)
+    set(DEPTHANYTHINGV2_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+    set(DA3_DOWNLOAD_ONNXRUNTIME OFF CACHE BOOL "" FORCE)
+    set(DA3_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+    set(DA3_BUILD_APPS OFF CACHE BOOL "" FORCE)
+    set(DA3_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+    set(FOUNDATIONSTEREO_WITH_ONNX_RUNTIME ON CACHE BOOL "" FORCE)
+    set(FOUNDATIONSTEREO_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+    set(FOUNDATIONSTEREO_BUILD_APPS OFF CACHE BOOL "" FORCE)
+    set(FOUNDATIONSTEREO_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+    FetchContent_Declare(depthanythingv2_inference
+        GIT_REPOSITORY https://github.com/olibartfast/depth-anything-v2-cpp-inference.git
+        GIT_TAG f2c8ba4922a36d8d0ad99ef674f4348f9702cc79
+    )
+    FetchContent_Declare(da3_inference
+        GIT_REPOSITORY https://github.com/olibartfast/depth-anything-3-cpp-inference.git
+        GIT_TAG d42cce1d4522b02873ad9ea01824d549c6bb4c39
+    )
+    FetchContent_Declare(foundationstereo_inference
+        GIT_REPOSITORY https://github.com/olibartfast/foundation-stereo-cpp-inference.git
+        GIT_TAG 127b47831d5f9ff89bc815aa966f57e1951565c5
+    )
+    FetchContent_MakeAvailable(depthanythingv2_inference da3_inference foundationstereo_inference)
+    message(STATUS "External depth repositories: DA2 + DA3 + FoundationStereo (pinned FetchContent)")
+endif()
+
 # --- GoogleTest (system package preferred, pinned FetchContent fallback) ---
 if(FOUNDATIONFLOW_BUILD_TESTS)
     find_package(GTest QUIET)

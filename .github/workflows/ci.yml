@@ -35,6 +35,42 @@ jobs:
       - name: Check Python scripts
         run: python3 -m py_compile reference/*.py scripts/*.py tests/parity/*.py deploy/*.py
 
+  depth-frontend-build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopencv-dev libgtest-dev ninja-build
+
+      - name: Install ONNX Runtime 1.21.0 (CPU)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/microsoft/onnxruntime/releases/download/v1.21.0/onnxruntime-linux-x64-1.21.0.tgz
+          tar -xzf onnxruntime-linux-x64-1.21.0.tgz
+          echo "ONNX_RUNTIME_ROOT=$RUNNER_TEMP/onnxruntime-linux-x64-1.21.0" >> "$GITHUB_ENV"
+
+      - name: Configure/build/test inline depth frontend
+        run: |
+          cmake -S . -B build-depth-inline -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DFOUNDATIONFLOW_WITH_TORCH=OFF -DFOUNDATIONFLOW_BUILD_TESTS=ON \
+            -DFOUNDATIONFLOW_WERROR=ON -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON \
+            -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT="$ONNX_RUNTIME_ROOT"
+          cmake --build build-depth-inline
+          ctest --test-dir build-depth-inline --output-on-failure
+
+      - name: Configure/build/test external FetchContent depth frontends
+        run: |
+          cmake -S . -B build-depth-external -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DFOUNDATIONFLOW_WITH_TORCH=OFF -DFOUNDATIONFLOW_BUILD_TESTS=ON \
+            -DFOUNDATIONFLOW_WERROR=ON -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON \
+            -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT="$ONNX_RUNTIME_ROOT" \
+            -DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON
+          cmake --build build-depth-external
+          ctest --test-dir build-depth-external --output-on-failure
+
   engine-build-test:
     runs-on: ubuntu-latest
     steps:
