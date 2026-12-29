@@ -4,12 +4,10 @@ This page records what was measured on the C++ engine, what upstream reference n
 and the exact commands/artifacts. The long-sequence parity, GPU, and fair CPU timing runs below
 were executed on an ephemeral NVIDIA RTX A6000 host (`massedcompute_A6000_plus`:
 RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07,
-CUDA 12.8, PyTorch/LibTorch 2.8.0, g++ 11.4, Release build with `-Werror`). The host was
-deleted after copying evidence; raw logs and JSON are in `evidence/sequence_showcase/`. Earlier
-17-pair sequence evidence was purged from Git history and is kept outside Git as
-`sequence_evidence_pack_legacy_17pairs.tar.gz`. Generated showcase media and raw archives are
-kept outside Git; watch the showcase video on
-[YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
+CUDA 12.8, PyTorch/LibTorch 2.8.0, g++ 11.4, Release build with `-Werror`). Raw logs and JSON
+are in `evidence/sequence_showcase/`. Generated showcase media and raw archives are kept
+outside Git; watch the
+[showcase video on YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 
 For how these engineering parity/latency benchmarks differ from the paper's Appendix C
 accuracy evaluation benchmarks (and from a classical CV pipeline), see
