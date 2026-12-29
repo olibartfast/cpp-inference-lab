@@ -120,6 +120,9 @@ TEST(DepthBackend, ConfigValidationAndCompiledRuntimeProbe) {
     }
     config.model_path = temp_model.string();
     if (!foundationflow::depth_frontend_compiled_with_onnx_runtime()) {
+        // The external native-TensorRT build validates --depth-device before loading the model,
+        // so select tensorrt explicitly to exercise the invalid-model error path there.
+        config.device = "tensorrt";
         EXPECT_THROW(foundationflow::DepthFrontend::create(config), std::runtime_error);
         EXPECT_TRUE(foundationflow::depth_frontend_available_providers().empty());
     } else {

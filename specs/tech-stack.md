@@ -28,7 +28,10 @@ Fixed items change only with a recorded decision.
   Tensor values are unchanged from the original checkpoint, so all parity and benchmark evidence
   still describes the same model.
 - **Runtime depth frontend:** optional ONNX Runtime pre-stage (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`),
-  separate from the core runtime; `precomputed` depth remains the default.
+  separate from the core runtime; `precomputed` depth remains the default. External mode can
+  instead build the fetched depth libraries with their native TensorRT 11 engine backends
+  (`FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`, pre-staged TensorRT root, no download); this does
+  not change the LibTorch core runtime decision.
 
 ## Preferred patterns
 

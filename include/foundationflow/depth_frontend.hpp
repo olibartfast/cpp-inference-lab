@@ -12,9 +12,10 @@ namespace foundationflow {
 /// Selects the depth source used before FoundationFlow scene-flow inference.
 ///
 /// Precomputed keeps the original API/CLI behavior (depth1/depth2 files supplied by the
-/// caller). The other backends estimate depth at runtime from RGB images using ONNX Runtime,
-/// which is an optional compile-time dependency selected with
-/// -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON.
+/// caller). The other backends estimate depth at runtime from RGB images using ONNX Runtime
+/// (-DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON) or, in external FetchContent mode, the fetched
+/// libraries' native TensorRT 11 backends (-DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON,
+/// -DFOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON).
 enum class DepthBackend {
     Precomputed,
     DepthAnythingV2,
@@ -32,17 +33,21 @@ const char *depth_backend_name(DepthBackend backend) noexcept;
 bool depth_backend_requires_stereo(DepthBackend backend) noexcept;
 bool depth_backend_requires_model(DepthBackend backend) noexcept;
 
-/// True when this binary was compiled with ONNX Runtime depth backend support.
+/// True when this binary was compiled with ONNX Runtime depth backend support. False in the
+/// external native TensorRT depth build, even if ONNX Runtime is linked for other targets.
 bool depth_frontend_compiled_with_onnx_runtime() noexcept;
 
-/// Returns ONNX Runtime execution providers available in this build (empty if not compiled).
+/// Returns ONNX Runtime execution providers available in this build (empty if not compiled or
+/// when the external native TensorRT depth backends are selected).
 std::vector<std::string> depth_frontend_available_providers();
 
 struct DepthFrontendConfig {
     DepthBackend backend{DepthBackend::Precomputed};
-    /// ONNX model path. Required for DA V2, DA V3, and FoundationStereo.
+    /// Model path (`.onnx`, or `.engine`/`.trt`/`.plan` in the native TensorRT build). Required
+    /// for DA V2, DA V3, and FoundationStereo.
     std::string model_path;
-    /// ONNX Runtime provider: cpu, cuda, or tensorrt (also accepted: CPU/CUDA/TRT).
+    /// ONNX Runtime provider: cpu, cuda, or tensorrt (also accepted: CPU/CUDA/TRT). In the
+    /// external native TensorRT build it must be tensorrt (aliases trt/engine accepted).
     std::string device{"cpu"};
     /// Dynamic-input models: DA V2 defaults to 518 square, DA V3 uses 504 with patch-14
     /// alignment. Fixed-shape models use their exported input dimensions.

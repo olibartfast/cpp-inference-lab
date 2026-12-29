@@ -91,7 +91,7 @@ void validate_config_common(const DepthFrontendConfig &config) {
     }
 }
 
-#ifdef FOUNDATIONFLOW_WITH_ONNX_RUNTIME
+#if defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME) || defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
 
 void ensure_bgr_image(const cv::Mat &image, const char *label) {
     if (image.empty()) {
@@ -123,7 +123,7 @@ cv::Mat resize_depth_map(const cv::Mat &map, int width, int height, int interpol
     return resized;
 }
 
-#if !defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+#if defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME) && !defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
 Ort::Env &ort_env() {
     // Keep the environment alive for the process lifetime to avoid static destruction-order
     // issues with sessions created by different frontends.
@@ -309,7 +309,7 @@ bool depth_backend_requires_stereo(DepthBackend backend) noexcept { return backe
 bool depth_backend_requires_model(DepthBackend backend) noexcept { return backend != DepthBackend::Precomputed; }
 
 bool depth_frontend_compiled_with_onnx_runtime() noexcept {
-#ifdef FOUNDATIONFLOW_WITH_ONNX_RUNTIME
+#if defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME) && !defined(FOUNDATIONFLOW_DEPTH_TENSORRT)
     return true;
 #else
     return false;
@@ -317,7 +317,7 @@ bool depth_frontend_compiled_with_onnx_runtime() noexcept {
 }
 
 std::vector<std::string> depth_frontend_available_providers() {
-#ifdef FOUNDATIONFLOW_WITH_ONNX_RUNTIME
+#if defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME) && !defined(FOUNDATIONFLOW_DEPTH_TENSORRT)
     return Ort::GetAvailableProviders();
 #else
     return {};
@@ -477,31 +477,42 @@ const DepthFrontendConfig &DepthFrontend::config() const noexcept {
 
 std::unique_ptr<DepthFrontend> DepthFrontend::create(const DepthFrontendConfig &config) {
     validate_config_common(config);
-#if !defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
-    throw std::runtime_error("runtime depth backend '" + std::string(depth_backend_name(config.backend)) +
-                             "' requires ONNX Runtime; rebuild with -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON "
-                             "-DONNXRUNTIME_ROOT=/path/to/onnxruntime");
-#elif defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+#if defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+#ifdef FOUNDATIONFLOW_DEPTH_TENSORRT
+    const std::string tensorrt_device = normalize_name(config.device.empty() ? "tensorrt" : config.device);
+    if (tensorrt_device != "tensorrt" && tensorrt_device != "trt" && tensorrt_device != "engine" &&
+        tensorrt_device != "tensorrt-engine" && tensorrt_device != "tensorrtexecutionprovider" &&
+        tensorrt_device != "tensorrt-execution-provider") {
+        throw std::invalid_argument("this build uses the native TensorRT depth backends; --depth-device must "
+                                    "be tensorrt (got '" +
+                                    config.device + "')");
+    }
+    // The sibling libraries validate their accepted provider strings; pass the canonical value
+    // so all FoundationFlow aliases (engine, tensorrt-engine, ...) work consistently.
+    const std::string forwarded_device = "tensorrt";
+#else
+    const std::string forwarded_device = config.device;
+#endif
     auto impl = std::make_unique<Impl>(config);
     try {
         switch (config.backend) {
         case DepthBackend::DepthAnythingV2: {
             depthanythingv2::Config external;
-            external.device = config.device;
+            external.device = forwarded_device;
             external.process_res = config.process_res > 0 ? config.process_res : 518;
             impl->da2 = depthanythingv2::DepthAnythingV2::create(config.model_path, external);
             break;
         }
         case DepthBackend::DepthAnythingV3: {
             ::Config external;
-            external.device = config.device;
+            external.device = forwarded_device;
             external.process_res = config.process_res > 0 ? config.process_res : 504;
             impl->da3 = std::make_unique<DepthAnything3Inference>(std::filesystem::path(config.model_path), external);
             break;
         }
         case DepthBackend::FoundationStereo: {
             foundationstereo::Config external;
-            external.device = config.device;
+            external.device = forwarded_device;
             external.baseline_m = config.baseline_m;
             external.min_disparity = config.min_disparity;
             impl->fs = foundationstereo::FoundationStereo::create(config.model_path, external);
@@ -516,6 +527,10 @@ std::unique_ptr<DepthFrontend> DepthFrontend::create(const DepthFrontendConfig &
         throw std::runtime_error("failed to load ONNX depth model '" + config.model_path + "': " + error.what());
     }
     return std::unique_ptr<DepthFrontend>(new DepthFrontend(std::move(impl)));
+#elif !defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
+    throw std::runtime_error("runtime depth backend '" + std::string(depth_backend_name(config.backend)) +
+                             "' requires ONNX Runtime; rebuild with -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON "
+                             "-DONNXRUNTIME_ROOT=/path/to/onnxruntime");
 #else
     // Create the ONNX Runtime environment before constructing SessionOptions or appending an
     // execution provider: provider initialization logs through the environment's default logger.
@@ -618,11 +633,7 @@ cv::Mat DepthFrontend::estimate_monocular(const cv::Mat &bgr_image, const Intrin
     if (!impl_) {
         throw std::logic_error("DepthFrontend is moved-from");
     }
-#if !defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
-    (void)bgr_image;
-    (void)intrinsics;
-    throw std::runtime_error("DepthFrontend was not compiled with ONNX Runtime");
-#elif defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+#if defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
     if (impl_->config.backend == DepthBackend::FoundationStereo) {
         throw std::invalid_argument("FoundationStereo is a stereo backend; use estimate_stereo");
     }
@@ -654,6 +665,10 @@ cv::Mat DepthFrontend::estimate_monocular(const cv::Mat &bgr_image, const Intrin
         return map;
     }
     throw std::logic_error("DepthFrontend has no model for the configured backend");
+#elif !defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
+    (void)bgr_image;
+    (void)intrinsics;
+    throw std::runtime_error("DepthFrontend was not compiled with ONNX Runtime");
 #else
     if (impl_->config.backend == DepthBackend::FoundationStereo) {
         throw std::invalid_argument("FoundationStereo is a stereo backend; use estimate_stereo");
@@ -718,12 +733,7 @@ cv::Mat DepthFrontend::estimate_stereo(const cv::Mat &left_bgr, const cv::Mat &r
     if (!impl_) {
         throw std::logic_error("DepthFrontend is moved-from");
     }
-#if !defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
-    (void)left_bgr;
-    (void)right_bgr;
-    (void)intrinsics;
-    throw std::runtime_error("DepthFrontend was not compiled with ONNX Runtime");
-#elif defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+#if defined(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
     if (impl_->config.backend != DepthBackend::FoundationStereo) {
         throw std::invalid_argument("estimate_stereo is only valid for the FoundationStereo backend");
     }
@@ -737,6 +747,11 @@ cv::Mat DepthFrontend::estimate_stereo(const cv::Mat &left_bgr, const cv::Mat &r
         throw std::logic_error("DepthFrontend FoundationStereo model is not initialized");
     }
     return impl_->fs->estimate_depth(left_bgr, right_bgr, intrinsics.fx);
+#elif !defined(FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
+    (void)left_bgr;
+    (void)right_bgr;
+    (void)intrinsics;
+    throw std::runtime_error("DepthFrontend was not compiled with ONNX Runtime");
 #else
     if (impl_->config.backend != DepthBackend::FoundationStereo) {
         throw std::invalid_argument("estimate_stereo is only valid for the FoundationStereo backend");

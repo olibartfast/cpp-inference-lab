@@ -1,0 +1,16 @@
+=== extra metadata ===
+Tue Dec 29 01:28:19 PM UTC 2026
+NVIDIA RTX A6000, 595.91.07, 49140 MiB
+#define NV_TENSORRT_MAJOR TRT_MAJOR_ENTERPRISE //!< TensorRT major version.
+#define NV_TENSORRT_MINOR TRT_MINOR_ENTERPRISE //!< TensorRT minor version.
+#define NV_TENSORRT_PATCH TRT_PATCH_ENTERPRISE //!< TensorRT patch version.
+#define NV_TENSORRT_BUILD TRT_BUILD_ENTERPRISE //!< TensorRT build number.
+1b82eb4a1dc9a5a065cd6ba59ce08eb32cd313dd988e145617c8ffecc5b71e0d  /home/shadeform/foundationflow_v1.safetensors
+9619321964b3129ce7880af5d9d25fe2785bbd83dbaf0027dd31c017d0777848  /home/shadeform/da3metric-large-504-trt.onnx
+e994951688ccb2ba6b5a87155bdab2cc7905b01e2d51f46acb29aba56f95c3bd  /home/shadeform/depth_anything_v2_metric_indoor_small.onnx
+6a4f576cfae3c2fafee1f371c2f46d42d621a412a961c76f95fc3f6cc06ab983  /home/shadeform/out/foundation_stereo_fp32.onnx
+-rw-r--r-- 1 shadeform shadeform 1474019460 Dec 29 13:21 /home/shadeform/da3metric-large-504-trt.engine
+-rw-r--r-- 1 shadeform shadeform  161403044 Dec 29 12:55 /home/shadeform/depth_anything_v2_metric_indoor_small.engine
+-rw-r--r-- 1 shadeform shadeform 2266221916 Dec 29 12:53 /home/shadeform/out/foundation_stereo_fp32.engine
+=== process check ===
+no inference processes running

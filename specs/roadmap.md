@@ -51,7 +51,9 @@ Status values: `idea` · `planned` · `in progress` · `done` · `blocked` · `d
 - **ONNX Runtime/TensorRT core hybrid and TensorRT optimization:** ONNX Runtime hybrid
   prototype was benchmarked and was 4.13× slower/heavier than LibTorch C++; TensorRT provider libraries were not installed, so TensorRT optimization remains
   deferred. Revisit only with a new dated plan and bounded temporary cloud GPU engine-build
-  runbook.
+  runbook. Native TensorRT 11 engines for the optional depth pre-stage are implemented in the
+  fetched depth libraries under `specs/2026-12-29-tensorrt-depth-backends/`; the core
+  scene-flow runtime remains LibTorch C++.
 - **Statistical benchmark accuracy (EDD):** add only if work moves beyond port parity to
   evaluating or changing accuracy across KITTI, Spring, ADT-Flow, Dynamic Replica, Panoptic
   Studio, or DROID-Flow.

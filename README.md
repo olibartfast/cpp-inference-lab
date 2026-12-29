@@ -3,7 +3,8 @@
 C++20 inference port of [FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow)
 ([paper](https://arxiv.org/abs/2612.02196)) for dense 3D scene flow from two RGB-D frames.
 The engine runs the released `foundationflow_v1.pth` model graph with LibTorch on CPU or CUDA,
-supports optional ONNX depth-estimation models at runtime, and has no Python dependency at inference.
+supports optional runtime depth estimation (ONNX Runtime or native TensorRT 11 engine backends),
+and has no Python dependency at inference.
 
 > **License and use restriction:** This project is not affiliated with or endorsed by NVIDIA.
 > The original C++ port code is MIT-licensed ([LICENSE](LICENSE)); upstream FoundationFlow
@@ -48,8 +49,9 @@ Caveats for the results table:
   the benchmarked host; CUDA is the practical inference path. `ff_demo` performs one
   unconditional warmup inference before `--repeats` timed runs, so a default `--repeats 1`
   invocation runs `predict()` twice.
-- Runtime ONNX depth estimators (`da2`, `da3`, `foundationstereo`) are an optional pre-stage;
-  supplying your own metric depth (`precomputed`) remains the default path used for reference comparisons.
+- Runtime depth estimators (`da2`, `da3`, `foundationstereo`; ONNX Runtime or native TensorRT
+  11 engine backends) are an optional pre-stage; supplying your own metric depth (`precomputed`)
+  remains the default path used for reference comparisons.
 
 ## Pipeline
 
@@ -64,9 +66,9 @@ flowchart LR
 ```
 
 Inputs are two OpenCV BGR `uint8` images, two depth maps in metres (`CV_32FC1`/`CV_64FC1`),
-shared pinhole intrinsics, and `depth_scale`. For RGB-only input, an optional ONNX Runtime
-pre-stage can estimate depth with Depth Anything V2, Depth Anything V3 metric, or
-FoundationStereo before the unchanged RGB-D core; see
+shared pinhole intrinsics, and `depth_scale`. For RGB-only input, an optional runtime depth
+pre-stage (ONNX Runtime or native TensorRT 11 engine backends) can estimate depth with Depth
+Anything V2, Depth Anything V3 metric, or FoundationStereo before the unchanged RGB-D core; see
 [docs/depth-frontends.md](docs/depth-frontends.md) and the tensor-level
 [pipeline contract](docs/pipeline-contract.md).
 
@@ -83,6 +85,7 @@ FoundationStereo before the unchanged RGB-D core; see
 | [safetensors-io](https://github.com/olibartfast/safetensors-io) | C++20 safetensors reader/writer (`stio::core`, `stio::torch`); fetched at `v0.2.0` by default (local sibling or installed package also accepted) |
 | Python 3 + PyTorch/LibTorch + `safetensors` | Offline build/checkpoint-conversion prerequisite only; CPU or CUDA wheel matching the target device |
 | ONNX Runtime | Optional, only for runtime depth frontends; needs `include/onnxruntime_cxx_api.h` and `lib/libonnxruntime.so` (or CMake's searched versioned names) |
+| TensorRT 11 | Optional, only for the native TensorRT depth backends in external mode; pre-staged TensorRT 11.2.1.2 + CUDA 13.3 root via `FOUNDATIONFLOW_TENSORRT_ROOTDIR` (no download) |
 
 On Ubuntu/Debian, install the system build dependencies with:
 
@@ -151,8 +154,11 @@ The inline depth frontend is the default (no FetchContent clone). Add
 `-DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON` to consume fixed-commit external
 DA2/DA3/FoundationStereo C++ libraries through FetchContent; local overrides are available via
 `FETCHCONTENT_SOURCE_DIR_{DEPTHANYTHINGV2_INFERENCE,DA3_INFERENCE,FOUNDATIONSTEREO_INFERENCE}`.
-See [docs/depth-frontends.md](docs/depth-frontends.md) for provider selection and model
-contracts.
+To run those external libraries on their native TensorRT 11 engine backends instead of ONNX
+Runtime, add `-DFOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON -DFOUNDATIONFLOW_TENSORRT_ROOTDIR=/path/to/TensorRT-11.2.1.2`
+and pass `--depth-device tensorrt` (TensorRT is not downloaded by CMake). See
+[docs/depth-frontends.md](docs/depth-frontends.md) for provider selection, engine caching, and
+model contracts.
 
 For the Torch-free preprocessing/postprocessing scaffold and sanitizer checks:
 
@@ -269,7 +275,7 @@ target_link_libraries(my_app PRIVATE foundationflow::inference)
 |---|---|
 | [Showcase video (YouTube)](https://www.youtube.com/watch?v=bB128nS1a-U) | 30.0 s per task across six real video sequences; [docs/showcase.md](docs/showcase.md) has provenance and rendering details |
 | [docs/benchmarks.md](docs/benchmarks.md) | Agreement with NVIDIA's outputs, latency, memory, speedups, CPU baseline, upstream reference context |
-| [docs/depth-frontends.md](docs/depth-frontends.md) | Optional runtime depth estimation (`da2`, `da3`, `foundationstereo`) and ONNX model contracts |
+| [docs/depth-frontends.md](docs/depth-frontends.md) | Optional runtime depth estimation (`da2`, `da3`, `foundationstereo`), ONNX Runtime and native TensorRT 11 engine modes, and model contracts |
 | [docs/pipeline-contract.md](docs/pipeline-contract.md) | Inputs, outputs, preprocessing/postprocessing, stage map, runtime boundary |
 | [docs/foundationflow-vs-classic-cv.md](docs/foundationflow-vs-classic-cv.md) | FoundationFlow vs classic CV, and engineering benchmarks vs paper Appendix C evaluation |
 | [tests/parity/random_weights_parity.py](tests/parity/random_weights_parity.py) | Parity check against NVIDIA's code without needing the restricted checkpoint (CI) |

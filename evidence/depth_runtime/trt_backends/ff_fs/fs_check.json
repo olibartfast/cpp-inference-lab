@@ -1,0 +1,36 @@
+{
+  "backend": "foundationstereo",
+  "model": "foundation_stereo_fp32.onnx",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "cuda_requested": false,
+  "input_size": [
+    672,
+    448
+  ],
+  "image_size": [
+    960,
+    540
+  ],
+  "baseline_m": 0.063,
+  "min_disparity_px": 0.5,
+  "fx_model_px": 528.267663574,
+  "disparity_range_px": [
+    29.01376724243164,
+    95.96221923828125
+  ],
+  "reference_range_m": [
+    0.3468315601348877,
+    1.1468384265899658
+  ],
+  "cpp_range_m": [
+    0.3468104600906372,
+    1.1469484567642212
+  ],
+  "depth_nonzero_mismatch_pixels": 0,
+  "max_abs_diff_m": 0.010063767433166504,
+  "mean_abs_diff_m": 3.0499697459163144e-05,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real FoundationStereo C++ runtime depth matches Python ONNX Runtime reference

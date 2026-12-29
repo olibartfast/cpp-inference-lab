@@ -68,13 +68,14 @@ FoundationStereo depth and benchmark construction details are from NVIDIA Founda
 | Hugging Face `transformers`, `safetensors`, `huggingface_hub` | Apache 2.0 | Offline depth prep, checkpoint download and conversion |
 | `projectaria_tools` | Apache 2.0 | Offline decoding of the Project Aria ADT test VRS |
 | FFmpeg | LGPL/GPL (system build) | Showcase video encoding |
-| Depth Anything V2 (Metric Small) | Apache 2.0 | Offline metric depth prep for showcase samples and optional runtime ONNX depth frontend |
-| Depth Anything V3 (`DA3Metric-Large`) | Apache 2.0 | Optional runtime metric-depth ONNX frontend (external export/weights not bundled) |
-| FoundationStereo (`23-51-11`) | NVIDIA License (non-commercial) | Optional runtime stereo-depth ONNX frontend for rectified stereo inputs (external export/weights not bundled) |
+| Depth Anything V2 (Metric Small) | Apache 2.0 | Offline metric depth prep for showcase samples and optional runtime ONNX / native TensorRT 11 depth frontend |
+| Depth Anything V3 (`DA3Metric-Large`) | Apache 2.0 | Optional runtime metric-depth ONNX / native TensorRT 11 frontend (external export/weights not bundled) |
+| FoundationStereo (`23-51-11`) | NVIDIA License (non-commercial) | Optional runtime stereo-depth ONNX / native TensorRT 11 frontend for rectified stereo inputs (external export/weights not bundled) |
 | ONNX Runtime | MIT | Optional C++ runtime inference for switchable depth backends |
-| [olibartfast/depth-anything-v2-cpp-inference](https://github.com/olibartfast/depth-anything-v2-cpp-inference) @ `f2c8ba4` | MIT | Optional FetchContent library for the DA V2 metric ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
-| [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference) @ `d9f8b3f` | MIT | Optional FetchContent library for the DA3 metric ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
-| [olibartfast/foundation-stereo-cpp-inference](https://github.com/olibartfast/foundation-stereo-cpp-inference) @ `be07f3a` | MIT | Optional FetchContent library for the FoundationStereo ONNX backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`) |
+| NVIDIA TensorRT | TensorRT Software License Agreement (NVIDIA; not bundled) | Optional native TensorRT 11 engine backends for the fetched depth libraries (`FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON` in external mode); pre-staged by the user |
+| [olibartfast/depth-anything-v2-cpp-inference](https://github.com/olibartfast/depth-anything-v2-cpp-inference) @ `db01b58` | MIT | Optional FetchContent library for the DA V2 metric ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
+| [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference) @ `d9f8b3f` | MIT | Optional FetchContent library for the DA3 metric ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
+| [olibartfast/foundation-stereo-cpp-inference](https://github.com/olibartfast/foundation-stereo-cpp-inference) @ `fe39e25` | MIT | Optional FetchContent library for the FoundationStereo ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
 
 The runtime depth frontend follows the documented model I/O contracts of
 [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference)

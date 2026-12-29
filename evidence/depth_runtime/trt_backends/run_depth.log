@@ -1,0 +1,124 @@
+=== DA2 TRT: build engine + frame 1 ===
+-rw-r--r-- 1 shadeform shadeform 154M Dec 29 12:55 /home/shadeform/depth_anything_v2_metric_indoor_small.engine
+=== DA2 TRT: frame 2 (cached engine) ===
+=== DA2 TRT: frame 1 repeat (cached engine) ===
+=== DA2 parity vs Python ONNX Runtime (CPU) ===
+[0;93m2026-12-29 12:55:57.924997652 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "da2",
+  "model": "depth_anything_v2_metric_indoor_small.onnx",
+  "input_name": "pixel_values",
+  "input_size": [
+    518,
+    518
+  ],
+  "image_size": [
+    1280,
+    720
+  ],
+  "cuda": false,
+  "reference_range_m": [
+    0.18959258496761322,
+    3.5864195823669434
+  ],
+  "cpp_range_m": [
+    0.189874067902565,
+    3.588848114013672
+  ],
+  "max_abs_diff_m": 0.008427619934082031,
+  "mean_abs_diff_m": 0.00035163178108632565,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real Depth Anything V2 Metric C++ runtime depth matches Python ONNX Runtime reference
+[0;93m2026-12-29 12:55:58.836962535 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "da2",
+  "model": "depth_anything_v2_metric_indoor_small.onnx",
+  "input_name": "pixel_values",
+  "input_size": [
+    518,
+    518
+  ],
+  "image_size": [
+    1280,
+    720
+  ],
+  "cuda": false,
+  "reference_range_m": [
+    0.2553390860557556,
+    2.888817310333252
+  ],
+  "cpp_range_m": [
+    0.2554777264595032,
+    2.891784906387329
+  ],
+  "max_abs_diff_m": 0.006939888000488281,
+  "mean_abs_diff_m": 0.00031704112188890576,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real Depth Anything V2 Metric C++ runtime depth matches Python ONNX Runtime reference
+=== FoundationStereo TRT: build engine + inference ===
+-rw-r--r-- 1 shadeform shadeform 2.2G Dec 29 12:53 /home/shadeform/out/foundation_stereo_fp32.engine
+=== FoundationStereo TRT: repeat (cached engine) ===
+=== FoundationStereo parity vs Python ONNX Runtime (CPU) ===
+[0;93m2026-12-29 12:56:10.450878263 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "foundationstereo",
+  "model": "foundation_stereo_fp32.onnx",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "cuda_requested": false,
+  "input_size": [
+    672,
+    448
+  ],
+  "image_size": [
+    960,
+    540
+  ],
+  "baseline_m": 0.063,
+  "min_disparity_px": 0.5,
+  "fx_model_px": 528.267663574,
+  "disparity_range_px": [
+    29.01376724243164,
+    95.96221923828125
+  ],
+  "reference_range_m": [
+    0.3468315601348877,
+    1.1468384265899658
+  ],
+  "cpp_range_m": [
+    0.3468104600906372,
+    1.1469484567642212
+  ],
+  "depth_nonzero_mismatch_pixels": 0,
+  "max_abs_diff_m": 0.010063767433166504,
+  "mean_abs_diff_m": 3.0499697459163144e-05,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real FoundationStereo C++ runtime depth matches Python ONNX Runtime reference
+=== repeat determinism check ===
+{
+  "da2": {
+    "shape": [
+      720,
+      1280
+    ],
+    "finite": true,
+    "repeat_max_abs_diff": 0.0,
+    "min": 0.189874067902565,
+    "max": 3.588848114013672
+  },
+  "foundationstereo": {
+    "shape": [
+      540,
+      960
+    ],
+    "finite": true,
+    "repeat_max_abs_diff": 0.0,
+    "min": 0.3468104600906372,
+    "max": 1.1469484567642212
+  }
+}
+DEPTH_RUN_DONE

@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /home/shadeform/ff/build-ext-trt
+Test project /home/shadeform/ff/build-ext-trt
+    Start 1: UnitTests
+1/1 Test #1: UnitTests ........................   Passed    1.51 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.52 sec

@@ -104,40 +104,97 @@ endif()
 
 # --- Opt-in external depth repositories (FetchContent, pinned) ---
 option(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS
-       "Use pinned external DA2/DA3/FoundationStereo C++ libraries via FetchContent (requires ONNX Runtime)" OFF)
+       "Use pinned external DA2/DA3/FoundationStereo C++ libraries via FetchContent" OFF)
+option(FOUNDATIONFLOW_DEPTH_USE_TENSORRT
+       "Build the fetched external depth libraries with their native TensorRT 11 backend" OFF)
+set(FOUNDATIONFLOW_TENSORRT_ROOTDIR "" CACHE PATH
+    "Pre-staged TensorRT 11 installation root (include/ and lib/) for FOUNDATIONFLOW_DEPTH_USE_TENSORRT")
+if(FOUNDATIONFLOW_DEPTH_USE_TENSORRT AND NOT FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
+    message(FATAL_ERROR
+        "FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON requires FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON "
+        "(the native TensorRT depth backends live in the fetched depth libraries).")
+endif()
 if(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
-    if(NOT FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
-        message(FATAL_ERROR
-            "FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON requires FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON.")
-    endif()
-    if(NOT FOUNDATIONFLOW_ONNXRUNTIME_ROOT)
-        message(FATAL_ERROR
-            "FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON requires FOUNDATIONFLOW_ONNXRUNTIME_ROOT "
-            "(or ONNXRUNTIME_ROOT in the environment) so the external depth targets share the same "
-            "ONNX Runtime installation.")
+    if(FOUNDATIONFLOW_DEPTH_USE_TENSORRT)
+        # Native TensorRT depth backends replace ONNX Runtime in the fetched libraries; the
+        # parent build does not need ONNX Runtime (it may still be enabled for other uses).
+        if(NOT FOUNDATIONFLOW_TENSORRT_ROOTDIR AND DEFINED ENV{FOUNDATIONFLOW_TENSORRT_ROOTDIR})
+            set(FOUNDATIONFLOW_TENSORRT_ROOTDIR "$ENV{FOUNDATIONFLOW_TENSORRT_ROOTDIR}")
+        endif()
+        if(NOT FOUNDATIONFLOW_TENSORRT_ROOTDIR AND DEFINED ENV{TENSORRT_ROOTDIR})
+            set(FOUNDATIONFLOW_TENSORRT_ROOTDIR "$ENV{TENSORRT_ROOTDIR}")
+        endif()
+        if(NOT FOUNDATIONFLOW_TENSORRT_ROOTDIR)
+            message(FATAL_ERROR
+                "FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON requires FOUNDATIONFLOW_TENSORRT_ROOTDIR "
+                "(or TENSORRT_ROOTDIR in the environment) pointing at a pre-staged TensorRT 11 "
+                "installation (include/NvInfer.h, lib/libnvinfer.so, lib/libnvonnxparser.so).")
+        endif()
+        foreach(_ff_trt_required include/NvInfer.h lib/libnvinfer.so lib/libnvonnxparser.so)
+            if(NOT EXISTS "${FOUNDATIONFLOW_TENSORRT_ROOTDIR}/${_ff_trt_required}")
+                message(FATAL_ERROR
+                    "FOUNDATIONFLOW_TENSORRT_ROOTDIR=${FOUNDATIONFLOW_TENSORRT_ROOTDIR} is missing "
+                    "${_ff_trt_required}; a pre-staged TensorRT 11 installation is required.")
+            endif()
+        endforeach()
+        message(STATUS "Depth backend: native TensorRT 11 (root: ${FOUNDATIONFLOW_TENSORRT_ROOTDIR})")
+    else()
+        if(NOT FOUNDATIONFLOW_WITH_ONNX_RUNTIME)
+            message(FATAL_ERROR
+                "FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON requires "
+                "FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON unless FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON.")
+        endif()
+        if(NOT FOUNDATIONFLOW_ONNXRUNTIME_ROOT)
+            message(FATAL_ERROR
+                "FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON requires FOUNDATIONFLOW_ONNXRUNTIME_ROOT "
+                "(or ONNXRUNTIME_ROOT in the environment) so the external depth targets share the same "
+                "ONNX Runtime installation.")
+        endif()
+        message(STATUS "Depth backend: ONNX Runtime (root: ${FOUNDATIONFLOW_ONNXRUNTIME_ROOT})")
     endif()
 
     include(FetchContent)
 
-    # Pass the caller's ONNX Runtime root and keep the external repositories library-only.
-    set(DEPTHANYTHINGV2_WITH_ONNX_RUNTIME ON CACHE BOOL "" FORCE)
-    set(DEPTHANYTHINGV2_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+    # Keep the external repositories library-only and configure their compile-time backend.
     set(DEPTHANYTHINGV2_BUILD_APPS OFF CACHE BOOL "" FORCE)
     set(DEPTHANYTHINGV2_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-
-    set(DA3_DOWNLOAD_ONNXRUNTIME OFF CACHE BOOL "" FORCE)
-    set(DA3_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
     set(DA3_BUILD_APPS OFF CACHE BOOL "" FORCE)
     set(DA3_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-
-    set(FOUNDATIONSTEREO_WITH_ONNX_RUNTIME ON CACHE BOOL "" FORCE)
-    set(FOUNDATIONSTEREO_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
     set(FOUNDATIONSTEREO_BUILD_APPS OFF CACHE BOOL "" FORCE)
     set(FOUNDATIONSTEREO_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 
+    if(FOUNDATIONFLOW_DEPTH_USE_TENSORRT)
+        set(DEPTHANYTHINGV2_WITH_ONNX_RUNTIME OFF CACHE BOOL "" FORCE)
+        set(DEPTHANYTHINGV2_USE_TENSORRT ON CACHE BOOL "" FORCE)
+        set(DEPTHANYTHINGV2_TENSORRT_ROOTDIR "${FOUNDATIONFLOW_TENSORRT_ROOTDIR}" CACHE PATH "" FORCE)
+
+        # DA3's CMake uses unprefixed USE_ONNX_RUNTIME / USE_TENSORRT / TENSORRT_ROOTDIR.
+        set(USE_ONNX_RUNTIME OFF CACHE BOOL "" FORCE)
+        set(USE_TENSORRT ON CACHE BOOL "" FORCE)
+        set(TENSORRT_ROOTDIR "${FOUNDATIONFLOW_TENSORRT_ROOTDIR}" CACHE PATH "" FORCE)
+        set(DA3_DOWNLOAD_ONNXRUNTIME OFF CACHE BOOL "" FORCE)
+
+        set(FOUNDATIONSTEREO_WITH_ONNX_RUNTIME OFF CACHE BOOL "" FORCE)
+        set(FOUNDATIONSTEREO_USE_TENSORRT ON CACHE BOOL "" FORCE)
+        set(FOUNDATIONSTEREO_TENSORRT_ROOTDIR "${FOUNDATIONFLOW_TENSORRT_ROOTDIR}" CACHE PATH "" FORCE)
+    else()
+        set(DEPTHANYTHINGV2_WITH_ONNX_RUNTIME ON CACHE BOOL "" FORCE)
+        set(DEPTHANYTHINGV2_USE_TENSORRT OFF CACHE BOOL "" FORCE)
+        set(DEPTHANYTHINGV2_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+
+        set(USE_ONNX_RUNTIME ON CACHE BOOL "" FORCE)
+        set(USE_TENSORRT OFF CACHE BOOL "" FORCE)
+        set(DA3_DOWNLOAD_ONNXRUNTIME OFF CACHE BOOL "" FORCE)
+        set(DA3_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+
+        set(FOUNDATIONSTEREO_WITH_ONNX_RUNTIME ON CACHE BOOL "" FORCE)
+        set(FOUNDATIONSTEREO_USE_TENSORRT OFF CACHE BOOL "" FORCE)
+        set(FOUNDATIONSTEREO_ONNXRUNTIME_ROOT "${FOUNDATIONFLOW_ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
+    endif()
+
     FetchContent_Declare(depthanythingv2_inference
         GIT_REPOSITORY https://github.com/olibartfast/depth-anything-v2-cpp-inference.git
-        GIT_TAG f2c8ba4922a36d8d0ad99ef674f4348f9702cc79
+        GIT_TAG db01b58e06b05e9c30c937b0055331eed7eda5ee
     )
     FetchContent_Declare(da3_inference
         GIT_REPOSITORY https://github.com/olibartfast/depth-anything-3-cpp-inference.git
@@ -145,10 +202,14 @@ if(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
     )
     FetchContent_Declare(foundationstereo_inference
         GIT_REPOSITORY https://github.com/olibartfast/foundation-stereo-cpp-inference.git
-        GIT_TAG be07f3ac6af678a330906833ff8857c9dcb62783
+        GIT_TAG fe39e25d34285d707126f4e6dc130d5b8a4eac06
     )
     FetchContent_MakeAvailable(depthanythingv2_inference da3_inference foundationstereo_inference)
-    message(STATUS "External depth repositories: DA2 + DA3 + FoundationStereo (pinned FetchContent)")
+    if(FOUNDATIONFLOW_DEPTH_USE_TENSORRT)
+        message(STATUS "External depth repositories: DA2 + DA3 + FoundationStereo (pinned FetchContent, TensorRT 11)")
+    else()
+        message(STATUS "External depth repositories: DA2 + DA3 + FoundationStereo (pinned FetchContent)")
+    endif()
 endif()
 
 # --- GoogleTest (system package preferred, pinned FetchContent fallback) ---

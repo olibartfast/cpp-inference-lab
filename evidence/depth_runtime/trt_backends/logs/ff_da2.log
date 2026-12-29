@@ -1,0 +1,6 @@
+depth backend: da2 model /home/shadeform/depth_anything_v2_metric_indoor_small.onnx (provider tensorrt)
+depth estimates ready in 135 ms
+loading weights: /home/shadeform/foundationflow_v1.safetensors (device cpu)
+running inference on 320x180 (BGR)
+inference_ms 11026
+saved outputs to /home/shadeform/out/ff_da2

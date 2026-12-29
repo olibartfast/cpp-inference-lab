@@ -1,0 +1,6 @@
+depth backend: foundationstereo model /home/shadeform/out/foundation_stereo_fp32.onnx (provider tensorrt)
+depth estimates ready in 979 ms
+loading weights: /home/shadeform/foundationflow_v1.safetensors (device cpu)
+running inference on 960x540 (BGR)
+inference_ms 113474
+saved outputs to /home/shadeform/out/ff_fs

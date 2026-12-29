@@ -14,7 +14,10 @@ inputs are unchanged.
 
 `DepthAnythingV2` remains supported both as the original offline Hugging Face prep
 (`scripts/showcase_depth_batch.py`) and as a runtime ONNX backend. All three neural backends are
-selected by CLI flags or `DepthFrontendConfig`; they share one ONNX Runtime session path and one
+selected by CLI flags or `DepthFrontendConfig`; in the default inline/external ONNX build they
+share one ONNX Runtime session path, and in the optional native TensorRT external build
+(`FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) they delegate to the fetched libraries' native
+TensorRT 11 engine backends. Both builds expose the same
 `DepthFrontend::estimate_monocular` / `estimate_stereo` API.
 
 ```mermaid
@@ -83,9 +86,9 @@ disabled. `DepthFrontend` keeps the same public API and behavior while delegatin
 
 | Backend | Fixed commit | Library target |
 |---|---|---|
-| `da2` | `olibartfast/depth-anything-v2-cpp-inference` @ `f2c8ba4` | `depthanythingv2::depth_anything_v2` |
+| `da2` | `olibartfast/depth-anything-v2-cpp-inference` @ `db01b58` | `depthanythingv2::depth_anything_v2` |
 | `da3` | `olibartfast/depth-anything-3-cpp-inference` @ `d9f8b3f` | `da3::inference` |
-| `foundationstereo` | `olibartfast/foundation-stereo-cpp-inference` @ `be07f3a` | `foundationstereo::foundation_stereo` |
+| `foundationstereo` | `olibartfast/foundation-stereo-cpp-inference` @ `fe39e25` | `foundationstereo::foundation_stereo` |
 
 For offline/local testing, override any source with
 `FETCHCONTENT_SOURCE_DIR_DA3_INFERENCE`,
@@ -93,6 +96,48 @@ For offline/local testing, override any source with
 `FETCHCONTENT_SOURCE_DIR_FOUNDATIONSTEREO_INFERENCE` pointing at a local clone of the fixed
 commit. External mode has the same model contracts, CLI flags, and provider selection as the
 inline frontend.
+
+### Native TensorRT external mode (optional)
+
+To execute the fetched depth libraries on their native TensorRT 11 engine backends instead of
+ONNX Runtime, combine external mode with `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON` and a pre-staged
+TensorRT root:
+
+```bash
+cmake -S . -B build-depth-trt -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=OFF \
+  -DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON \
+  -DFOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON \
+  -DFOUNDATIONFLOW_TENSORRT_ROOTDIR=/path/to/TensorRT-11.2.1.2
+cmake --build build-depth-trt
+ctest --test-dir build-depth-trt --output-on-failure
+```
+
+- `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON` requires
+  `FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`; the parent build does not require ONNX Runtime.
+- `FOUNDATIONFLOW_TENSORRT_ROOTDIR` (or `TENSORRT_ROOTDIR` in the environment) must point to a
+  pre-staged TensorRT 11 installation containing `include/NvInfer.h`, `lib/libnvinfer.so`, and
+  `lib/libnvonnxparser.so`. FoundationFlow never downloads TensorRT during configure.
+- The three fetched libraries are configured with their native TensorRT options
+  (`DEPTHANYTHINGV2_USE_TENSORRT=ON`, DA3's `USE_TENSORRT=ON`, and
+  `FOUNDATIONSTEREO_USE_TENSORRT=ON`) with ONNX Runtime disabled, and `ff_inference_lib`
+  propagates their TensorRT/CUDA include, link, and rpath settings.
+- `DepthFrontend::create()` validates `device` in this build: it must be `tensorrt` (aliases
+  `trt`, `engine`, `tensorrt-engine`, and `tensorrtexecutionprovider` are accepted) or it throws
+  `std::invalid_argument`. Because `DepthFrontendConfig::device` defaults to `cpu`, pass
+  `--depth-device tensorrt` on the CLI. `depth_frontend_compiled_with_onnx_runtime()` returns
+  `false` and `depth_frontend_available_providers()` is empty in this build (even if
+  `FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON` is also enabled for `ff_hybrid_demo`).
+- In native TensorRT mode `--depth-model` accepts an `.onnx` model (an engine is built on first
+  use and cached next to the model as `<model-stem>.engine`; later paths deserialize the cache) or a
+  pre-built `.engine`/`.trt`/`.plan` file. TensorRT 11 networks are strongly typed and execute
+  in the ONNX graph's precision; the validated models use pure FP32 graphs (see below), fixed
+  spatial ONNX input dimensions, and profile the dynamic batch axis to batch 1. Engine building
+  is a one-time cost of seconds (DA V2) to several minutes (FoundationStereo) on an A6000; the
+  builder workspace limits are 4 GiB (DA V2), 16 GiB (FoundationStereo), and 1 GiB (DA3's
+  existing backend).
+- The pinned commits in the table above include the native TensorRT backend options in both
+  sibling depth libraries.
 
 ## Model contracts
 
@@ -107,6 +152,8 @@ Pass local model paths with `--depth-model`.
   metres).
 - Preprocessing: BGR→RGB, direct resize to the model input (fixed export dimensions, otherwise
   518×518), `[0,1]` + ImageNet normalization; output resized back with cubic interpolation.
+  The native TensorRT external build requires fixed spatial input dimensions (the standard
+  518×518 export satisfies this).
 - Model license: DA V2 Small metric checkpoints are Apache-2.0; weights are not bundled.
 
 ### Depth Anything V3 (`da3`)
@@ -120,7 +167,9 @@ Pass local model paths with `--depth-model`.
 - Preprocessing: BGR→RGB, `[0,1]` + ImageNet normalization. Fixed-shape exports use their
   exported input dimensions; dynamic spatial inputs use longest side `--depth-process-res`
   (default 504), resized with aspect ratio preserved and dimensions rounded to the nearest
-  multiple of 14 (ties round up, matching the DA3 C++ implementation).
+  multiple of 14 (ties round up, matching the DA3 C++ implementation). The native TensorRT
+  external build requires a fixed-shape export (the existing DA3 backend sets no optimization
+  profile).
 - Metric scaling: `depth_m = raw * focal_px_at_model_input / 300`, where
   `focal_px_at_model_input = 0.5 * (fx * input_w / frame_w + fy * input_h / frame_h)`. Output is
   resized back to the frame with linear interpolation.
@@ -149,10 +198,37 @@ Pass local model paths with `--depth-model`.
   camera metadata ~0.12 m). It is not applicable to Aria, Panoptic, or arbitrary monocular
   videos. Upstream's `--hiera 1` hierarchical mode and `--scale` demo preprocessing are not
   implemented by this fixed-shape runtime; choose the export/image resolution accordingly.
-  Upstream's standalone `.plan` TensorRT engine path is not built here; `--depth-device
-  tensorrt` selects ONNX Runtime's TensorRT execution provider on the ONNX graph.
+  In the default ONNX build, `--depth-device tensorrt` selects ONNX Runtime's TensorRT execution
+  provider on the ONNX graph. In the native TensorRT external build, FoundationStereo runs on its
+  own TensorRT 11 engine: `.onnx` builds and caches `<model-stem>.engine`, or a pre-built
+  `.engine`/`.trt`/`.plan` is loaded directly; the engine is FP32 strongly typed with a 16 GiB
+  builder workspace and profiles a dynamic batch axis to 1. Because TensorRT 11 has no kernel
+  for the FP16 Conv3D recorded by the upstream mixed-precision (`autocast`) ONNX export on the
+  A6000, the FoundationStereo ONNX for native TensorRT mode must be exported pure FP32 with
+  `foundation-stereo-cpp-inference/scripts/export_onnx.py --fp32` (the default ONNX Runtime
+  export remains the upstream mixed-precision graph).
 - Model license: upstream FoundationStereo code/weights are under NVIDIA's license; weights are
   not bundled. A commercial TAO variant exists upstream, but is not included here.
+
+### Native TensorRT engines (external TRT mode)
+
+In the `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON` build all three models follow the same engine
+lifecycle implemented by the fetched libraries:
+
+- At runtime `--depth-model` may be a `.onnx` file or an `.engine`/`.trt`/`.plan` file. For an
+  `.onnx` path the library parses the graph, builds a strongly typed FP32 TensorRT 11 engine,
+  serializes it next to the model as `<model-stem>.engine`, and reuses that cache on subsequent
+  runs (delete the `.engine` file to force a rebuild).
+- Model contracts are unchanged: DA V2 `pixel_values` `[1,3,518,518]` → `predicted_depth`
+  (metres); DA3 `image` `[1,3,504,504]` → raw depth (metric scaling unchanged); FoundationStereo
+  `left`/`right` `[1,3,448,672]` → `disp` px. Pre/postprocessing is identical to the ONNX
+  Runtime path. All three graphs must be pure FP32 for the strongly typed builder: the standard
+  DA V2 and DA3 exports are FP32; FoundationStereo must be exported with
+  `foundation-stereo-cpp-inference/scripts/export_onnx.py --fp32` instead of the upstream
+  mixed-precision (`autocast`) graph.
+- `--depth-device` must be `tensorrt`; the TensorRT libraries must be resolvable at runtime
+  (the build propagates the TensorRT library directory to rpath; CUDA runtime libraries may need
+  `LD_LIBRARY_PATH`).
 
 ## CLI examples
 
@@ -256,3 +332,31 @@ Real-model validation (local CPU 2026-12-28 plus temporary cloud A6000 GPU 2026-
   0.0043 px, p99 0.018 px, max 2.28 px outlier. The temporary cloud A6000 host was deleted after
   copying evidence; scripts and logs are in `evidence/depth_runtime/real_models_local.log`
   and `evidence/depth_runtime/real_models_gpu/`.
+
+Native TensorRT 11 engine validation (ephemeral Brev RTX A6000, driver 595.91.07, CUDA 13.3,
+TensorRT 11.2.1.2; evidence `evidence/depth_runtime/trt_backends/`):
+
+- The fetched DA V2 and FoundationStereo libraries built and passed unit tests with their native
+  TensorRT backends and `-Werror`; FoundationFlow's external native-TensorRT build
+  (`FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) passed 36/36 unit tests and ran `ff_demo` with
+  `--depth-device tensorrt` for `da2`, `da3`, and `foundationstereo` with real weights; all
+  scene-flow outputs were finite.
+- DA V2 Metric Indoor Small (518×518): fresh engine build + frame 1 28.9 s (161 MB cached
+  engine), cached-engine inference 0.75–0.79 s; depth parity vs Python ONNX Runtime CPU max
+  0.008428 m / mean 0.0003516 m on frame 1 and max 0.00694 m / mean 0.000317 m on frame 2;
+  repeat difference 0.0.
+- FoundationStereo FP32 (448×672): fresh engine build 8m35s and 12.9 GiB max RSS (2.27 GB
+  engine), cached inference 4.9–5.7 s; parity vs Python ONNX Runtime CPU max 0.0101 m / mean
+  3.05e-5 m with 0 non-zero mismatch pixels; repeat difference 0.0. The upstream
+  mixed-precision (`autocast`) ONNX contains an FP16 Conv3D that TensorRT 11 strongly typed
+  could not instantiate on the A6000; native TensorRT mode requires the pure-FP32 export
+  (`foundation-stereo-cpp-inference/scripts/export_onnx.py --fp32`).
+- DA3Metric-Large (fixed 504×504, existing DA3 TensorRT backend): fresh engine build + 2-frame
+  run in 1m05s (1.47 GB engine), depth estimate 116 ms, parity max 0.0063 m / mean 1.1e-4 m.
+  The old local DA3 ONNX contained a stale conditional `Squeeze` (`If`) node rejected by the
+  TensorRT parser; a shape-specialized equivalent (dead branch replaced by `Identity`, output
+  shape normalized to `[1,504,504]`) was used. No DA3 C++ change was required.
+- The native TensorRT build rejects `--depth-device cpu` with a clear error; `--depth-device
+  tensorrt` is required. The ephemeral Brev instance was deleted after copying evidence and
+  `brev ls` is empty. The external FetchContent pins now reference the native-TensorRT sibling
+  commits (`db01b58` / `fe39e25`).
