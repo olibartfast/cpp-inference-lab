@@ -103,9 +103,11 @@ int main(int argc, char **argv) {
     try {
         Args args;
         if (!parse_args(argc, argv, args)) {
-            std::cerr << "Usage: foundation_stereo_app --model MODEL.onnx --left LEFT --right RIGHT "
+            std::cerr << "Usage: foundation_stereo_app --model MODEL.onnx|MODEL.engine --left LEFT --right RIGHT "
                          "--intrinsics K.txt --baseline-m M [--min-disparity P] [--device cpu|cuda|tensorrt] "
-                         "[--out-depth depth.npy]\n";
+                         "[--out-depth depth.npy]\n"
+                         "--device selects the ONNX Runtime provider; the native TensorRT build ignores it "
+                         "and caches <model-stem>.engine next to an ONNX model.\n";
             return argc < 2 ? 1 : 0;
         }
         const cv::Mat left = cv::imread(args.left, cv::IMREAD_COLOR);

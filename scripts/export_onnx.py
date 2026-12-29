@@ -6,7 +6,10 @@ checkpoint. Weights are not downloaded by this script. The official checkpoint S
 verified before loading with ``weights_only=False``.
 
 The defaults mirror the upstream README ONNX export command (448x672, valid_iters=20, opset 16,
-XFORMERS_DISABLED=1, single fixed-shape forward pass with test_mode=True and hiera=0).
+XFORMERS_DISABLED=1, single fixed-shape forward pass with test_mode=True and hiera=0). Upstream
+wraps the traced forward pass in ``torch.amp.autocast`` so the default graph is mixed FP16/FP32;
+pass ``--fp32`` to export a pure FP32 graph (needed by the native TensorRT 11 backend, whose
+strongly typed builder has no kernel for the autocast graph's FP16 Conv3D on Ampere).
 """
 from __future__ import annotations
 
@@ -58,6 +61,12 @@ def main() -> int:
     )
     parser.add_argument("--opset", type=int, default=16)
     parser.add_argument("--device", default="cuda", choices=["cuda"])
+    parser.add_argument(
+        "--fp32",
+        action="store_true",
+        help="Disable upstream autocast during tracing and export a pure FP32 graph "
+        "(required for the native TensorRT 11 backend)",
+    )
     parser.add_argument("--skip-sha-check", action="store_true")
     args = parser.parse_args()
 
@@ -108,11 +117,17 @@ def main() -> int:
     cfg["vit_size"] = cfg.get("vit_size", "vitl")
     cfg["valid_iters"] = args.valid_iters
     cfg["hiera"] = 0
+    if args.fp32:
+        # Both the outer export wrapper and FoundationStereo.forward's internal autocast
+        # contexts would otherwise record FP16 casts and Conv3D nodes.
+        cfg["mixed_precision"] = False
+
+    use_autocast = not args.fp32
 
     class FoundationStereoOnnx(FoundationStereo):
         @torch.no_grad()
         def forward(self, left, right):
-            with torch.amp.autocast("cuda", enabled=True):
+            with torch.amp.autocast("cuda", enabled=use_autocast):
                 return FoundationStereo.forward(self, left, right, iters=self.args.valid_iters, test_mode=True)
 
     model = FoundationStereoOnnx(cfg)

@@ -80,7 +80,12 @@ TEST(Create, RejectsInvalidConfigBeforeLoading) {
 TEST(Runtime, ReportsCompiledBackend) {
 #ifdef FOUNDATIONSTEREO_WITH_ONNX_RUNTIME
     EXPECT_TRUE(foundationstereo::compiled_with_onnx_runtime());
+    EXPECT_FALSE(foundationstereo::compiled_with_tensorrt());
+#elif defined(FOUNDATIONSTEREO_WITH_TENSORRT)
+    EXPECT_FALSE(foundationstereo::compiled_with_onnx_runtime());
+    EXPECT_TRUE(foundationstereo::compiled_with_tensorrt());
 #else
     EXPECT_FALSE(foundationstereo::compiled_with_onnx_runtime());
+    EXPECT_FALSE(foundationstereo::compiled_with_tensorrt());
 #endif
 }

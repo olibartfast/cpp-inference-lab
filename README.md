@@ -1,6 +1,6 @@
 # FoundationStereo C++ Inference
 
-C++20 [ONNX Runtime][onnxruntime] inference wrapper for
+C++20 inference wrapper (ONNX Runtime or native TensorRT 11) for
 [NVlabs/FoundationStereo][upstream-repo] ([`23-51-11`][upstream-weights] ViT-L stereo
 checkpoint), exposing a small reusable CMake library plus a CLI.
 
@@ -28,9 +28,10 @@ The C++ runtime executes one fixed-shape forward pass equivalent to upstream
 `test_mode=True`, `hiera=0`, with `valid_iters` baked into the exported ONNX graph. Upstream's
 hierarchical inference ([`run_demo.py`][upstream-run-demo] `--hiera 1`) and `--scale`
 preprocessing are not implemented by this wrapper; choose the export/image resolution accordingly.
-Upstream's standalone `.plan` TensorRT engine builder is not included here; `--device tensorrt`
-selects ONNX Runtime's TensorRT execution provider on the ONNX graph. Validated against the
-official [`23-51-11`][upstream-weights] checkpoint exported at 448×672.
+The ONNX Runtime build's `--device tensorrt` selects ONNX Runtime's TensorRT execution provider on
+the ONNX graph; the optional native TensorRT 11 build (below) builds and caches its own engine
+instead. Validated against the official [`23-51-11`][upstream-weights] checkpoint exported at
+448×672.
 
 ## Build
 
@@ -42,6 +43,10 @@ Prerequisites:
 - [ONNX Runtime C++ SDK][onnxruntime-releases] (`include/onnxruntime_cxx_api.h` and
   `lib/libonnxruntime.so`) when `FOUNDATIONSTEREO_WITH_ONNX_RUNTIME=ON` (default); use the GPU
   package for `cuda`/`tensorrt`
+- [TensorRT][tensorrt] 11.2.1.2 with the CUDA 13.3 toolkit when
+  `FOUNDATIONSTEREO_USE_TENSORRT=ON` (Linux x86_64 with an NVIDIA GPU; pre-staged via
+  `FOUNDATIONSTEREO_TENSORRT_ROOTDIR` or the `TENSORRT_ROOTDIR` environment variable, otherwise
+  downloaded at configure time)
 - [GoogleTest][googletest] (optional; fetched via CMake `FetchContent` if not installed locally
   when `FOUNDATIONSTEREO_BUILD_TESTS=ON`)
 
@@ -56,8 +61,41 @@ ctest --test-dir build --output-on-failure
 `FOUNDATIONSTEREO_ONNXRUNTIME_ROOT` can also be supplied via the `FOUNDATIONSTEREO_ONNXRUNTIME_ROOT`
 or `ONNXRUNTIME_ROOT` environment variables (standard `/usr` and `/usr/local` prefixes are searched
 automatically). To compile only the preprocessing/postprocessing helpers without ONNX Runtime, pass
-`-DFOUNDATIONSTEREO_WITH_ONNX_RUNTIME=OFF`; runtime model loading then throws a clear error and
-`compiled_with_onnx_runtime()` returns `false`.
+`-DFOUNDATIONSTEREO_WITH_ONNX_RUNTIME=OFF` (and `-DFOUNDATIONSTEREO_USE_TENSORRT=OFF`); runtime
+model loading then throws a clear error and `compiled_with_onnx_runtime()` returns `false`.
+
+### Native TensorRT backend (optional)
+
+Set `-DFOUNDATIONSTEREO_WITH_ONNX_RUNTIME=OFF -DFOUNDATIONSTEREO_USE_TENSORRT=ON` to build the
+same library and CLI on TensorRT 11 instead of ONNX Runtime (enable exactly one backend):
+
+```bash
+cmake -S . -B build-trt -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DFOUNDATIONSTEREO_WITH_ONNX_RUNTIME=OFF \
+  -DFOUNDATIONSTEREO_USE_TENSORRT=ON \
+  -DFOUNDATIONSTEREO_TENSORRT_ROOTDIR=/path/to/TensorRT-11.2.1.2
+cmake --build build-trt
+ctest --test-dir build-trt --output-on-failure
+```
+
+- The TensorRT backend is FP32 strongly typed (engine precision follows the ONNX graph).
+  TensorRT 11 on Ampere has no kernel for the FP16 Conv3D in the upstream autocast export, so
+  export the ONNX with `--fp32` (below) for this backend; `.engine`/`.trt`/`.plan` files must
+  also use float32 I/O. The feature/correlation volume subgraphs need a larger workspace, so the
+  builder allows up to 16 GiB. Requires the ONNX input spatial dimensions to be fixed (the
+  default 448×672 export); a dynamic batch axis (the default exporter output) is profiled to
+  batch 1.
+- Passing a `.onnx` model builds an engine the first time and caches it next to the model as
+  `<model-stem>.engine` (the `.onnx` extension replaced by `.engine`); subsequent loads
+  deserialize the cache. `.engine`, `.trt`, and `.plan` paths
+  load a pre-built engine directly.
+- `Config.device` / `--device` are ignored by the TensorRT build, which always executes on the
+  GPU (`device 0`); use the ONNX Runtime build for CPU/CUDA-provider selection. The CUDA runtime
+  and TensorRT libraries must be resolvable at runtime (the build sets the TensorRT rpath; CUDA
+  libraries may need `LD_LIBRARY_PATH`).
+- `FOUNDATIONSTEREO_TENSORRT_ROOTDIR` must contain `include/NvInfer.h`, `lib/libnvinfer.so`, and
+  `lib/libnvonnxparser.so`; when omitted, CMake downloads the pinned TensorRT 11.2.1.2 CUDA 13.3
+  archive into the build directory.
 
 ## Model export (PyTorch + CUDA)
 
@@ -93,6 +131,21 @@ legacy TorchScript exporter when available (`dynamo=False`), and exports a fixed
 ONNX graph (with dynamic batch axis) taking `left`/`right` float32 RGB inputs in `[0, 255]` and
 producing `disp` in pixels.
 
+By default the export matches upstream and wraps the traced forward pass in
+`torch.amp.autocast` with the checkpoint config's `mixed_precision: true`, so the ONNX graph is
+mixed FP16/FP32 (fine for ONNX Runtime). For the native TensorRT 11 backend, pass `--fp32`:
+
+```bash
+python scripts/export_onnx.py \
+  --foundationstereo /path/to/FoundationStereo \
+  --output foundation_stereo_fp32.onnx \
+  --height 448 --width 672 --valid-iters 16 --fp32
+```
+
+`--fp32` disables both the outer autocast and `cfg.mixed_precision`, producing a pure FP32
+graph. TensorRT 11's strongly typed builder then builds an FP32 engine (the mixed graph contains
+an FP16 Conv3D that TensorRT 11 could not instantiate on the tested A6000).
+
 ## CLI
 
 Source: [`apps/foundation_stereo_app.cpp`](apps/foundation_stereo_app.cpp).
@@ -105,6 +158,8 @@ Source: [`apps/foundation_stereo_app.cpp`](apps/foundation_stereo_app.cpp).
   --device cuda --out-depth depth.npy
 ```
 
+- `--model`: path to the exported `.onnx` stereo model, or to a `.engine`/`.trt`/`.plan` engine
+  in the native TensorRT build.
 - `--intrinsics`: text file containing 9 whitespace-separated floats for the row-major 3×3 pinhole
   intrinsics matrix `K`; only the first entry (`fx`, in pixels at the input image resolution) is
   used.
@@ -113,7 +168,8 @@ Source: [`apps/foundation_stereo_app.cpp`](apps/foundation_stereo_app.cpp).
   masked to `0.0` (default: `0.5`).
 - `--device`: ONNX Runtime execution provider: `cpu` (default), `cuda`, or `tensorrt` (FP32,
   `device_id = 0`). Requesting an unavailable provider throws an error listing available providers
-  rather than falling back to CPU.
+  rather than falling back to CPU. Ignored by the native TensorRT build, which always runs on the
+  GPU.
 - `--out-depth`: output path (default: `depth.npy`). Writes a float32 `.npy` depth map in metres
   with shape `(H, W)` matching the left image; masked or invalid pixels are `0.0`.
 
@@ -142,7 +198,8 @@ cv::Mat disp_px = stereo->estimate_disparity(left_bgr, right_bgr);
   resizes the depth map back to `left_bgr.size()`, and sets disparities `<= min_disparity` as well
   as non-finite or non-positive values to `0.0`.
 - Public helpers: `make_image_tensor()`, `depth_from_disparity()` (expects `focal_px` already at
-  the disparity map's resolution), and `compiled_with_onnx_runtime()`.
+  the disparity map's resolution), and `compiled_with_onnx_runtime()` /
+  `compiled_with_tensorrt()`.
 
 ## CMake FetchContent
 
@@ -159,6 +216,9 @@ FetchContent_Declare(foundationstereo_inference
 )
 # Optional if ONNXRUNTIME_ROOT is set in the environment or installed under /usr or /usr/local:
 set(FOUNDATIONSTEREO_ONNXRUNTIME_ROOT "/path/to/onnxruntime" CACHE PATH "")
+# Or build the native TensorRT backend instead (mutually exclusive with ONNX Runtime):
+# set(FOUNDATIONSTEREO_USE_TENSORRT ON CACHE BOOL "")
+# set(FOUNDATIONSTEREO_TENSORRT_ROOTDIR "/path/to/TensorRT-11.2.1.2" CACHE PATH "")
 FetchContent_MakeAvailable(foundationstereo_inference)
 target_link_libraries(your_target PRIVATE foundationstereo::foundation_stereo)
 ```
@@ -178,6 +238,7 @@ this repository.
 [onnxruntime-releases]: https://github.com/microsoft/onnxruntime/releases
 [opencv]: https://opencv.org/
 [pytorch]: https://pytorch.org/
+[tensorrt]: https://developer.nvidia.com/tensorrt
 [upstream-license]: https://github.com/NVlabs/FoundationStereo/blob/master/LICENSE
 [upstream-make-onnx]: https://github.com/NVlabs/FoundationStereo/blob/master/scripts/make_onnx.py
 [upstream-onnx-trt]: https://github.com/NVlabs/FoundationStereo#onnxtensorrttrt-inference

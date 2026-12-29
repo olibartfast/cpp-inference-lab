@@ -21,3 +21,23 @@ if(FOUNDATIONSTEREO_WITH_ONNX_RUNTIME)
             INSTALL_RPATH "${FOUNDATIONSTEREO_ONNXRUNTIME_LIBRARY_DIR}")
     endif()
 endif()
+
+if(FOUNDATIONSTEREO_USE_TENSORRT)
+    target_compile_definitions(foundation_stereo_lib PUBLIC FOUNDATIONSTEREO_WITH_TENSORRT=1)
+    target_include_directories(foundation_stereo_lib SYSTEM PRIVATE ${FOUNDATIONSTEREO_TENSORRT_INCLUDE_DIR})
+    target_link_libraries(foundation_stereo_lib PUBLIC
+        ${FOUNDATIONSTEREO_TENSORRT_LIBRARY}
+        ${FOUNDATIONSTEREO_TENSORRT_ONNX_PARSER}
+        ${FOUNDATIONSTEREO_CUDA_RUNTIME_LIBRARY}
+    )
+    get_filename_component(FOUNDATIONSTEREO_TENSORRT_LIBRARY_DIR
+                           "${FOUNDATIONSTEREO_TENSORRT_LIBRARY}" DIRECTORY)
+    if(FOUNDATIONSTEREO_TENSORRT_LIBRARY_DIR)
+        set_property(TARGET foundation_stereo_lib APPEND PROPERTY
+            INTERFACE_LINK_DIRECTORIES "${FOUNDATIONSTEREO_TENSORRT_LIBRARY_DIR}")
+        set_property(TARGET foundation_stereo_lib PROPERTY
+            BUILD_RPATH "${FOUNDATIONSTEREO_TENSORRT_LIBRARY_DIR}")
+        set_property(TARGET foundation_stereo_lib PROPERTY
+            INSTALL_RPATH "${FOUNDATIONSTEREO_TENSORRT_LIBRARY_DIR}")
+    endif()
+endif()
