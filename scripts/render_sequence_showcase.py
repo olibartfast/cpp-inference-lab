@@ -413,10 +413,10 @@ def smoothstep(x):
     return x * x * (3.0 - 2.0 * x)
 
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "$WORK/seq_out"
-    base_dir = sys.argv[2] if len(sys.argv) > 2 else "$WORK/stage"
-    video_path = sys.argv[3] if len(sys.argv) > 3 else "$WORK/seq_out/foundationflow_cpp_sequence_showcase.mp4"
-    log_path = sys.argv[4] if len(sys.argv) > 4 else "$WORK/seq_infer.log"
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else "seq_out"
+    base_dir = sys.argv[2] if len(sys.argv) > 2 else "stage"
+    video_path = sys.argv[3] if len(sys.argv) > 3 else "seq_out/foundationflow_cpp_sequence_showcase.mp4"
+    log_path = sys.argv[4] if len(sys.argv) > 4 else "seq_infer.log"
     bench_path = sys.argv[5] if len(sys.argv) > 5 else ""
     timings = parse_timings(log_path)
     bench = json.loads(Path(bench_path).read_text()) if bench_path and os.path.exists(bench_path) else {}

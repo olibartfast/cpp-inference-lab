@@ -20,7 +20,8 @@ Fixed items change only with a recorded decision.
 - **GPU testing:** NVIDIA Brev is ephemeral. One bounded run at a time; copy evidence locally;
   close the instance immediately after the run, including on failure.
 - **Core runtime (Wave 0 decision, 2026-12-29):** LibTorch C++ baseline (FP32; CPU/CUDA device
-  selectable at runtime). No ONNX Runtime/TensorRT hybrid for the core recurrent graph.
+  selectable at runtime). An ONNX Runtime hybrid was prototyped and compared for the spike,
+  but is not selected: it was 4.13× slower and used more host/GPU memory than LibTorch C++.
 - **Runtime depth frontend:** optional ONNX Runtime pre-stage (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`),
   separate from the core runtime; `precomputed` depth remains the default.
 
@@ -42,14 +43,19 @@ Fixed items change only with a recorded decision.
 ## Wave 0 decisions (frozen 2026-12-29)
 
 - **Runtime boundary:** **LibTorch C++ baseline** selected for the core (`src/models/**`,
-  `FoundationFlow::predict`), using FFW1 v2 weights on CPU or CUDA. The ONNX Runtime/TensorRT
-  hybrid was not selected for Wave 0: the bounded export feasibility probe
-  (`evidence/wave0/onnx_export_feasibility.log`) shows full-model ONNX export fails at
-  `aten::linalg_solve_ex` (rigid-prior Gauss-Newton; opsets 17/20), and the recurrent loop,
-  correlation lookup, robust rigid fit, and seeded float64 camera-motion fusion would require
-  native C++/CUDA reimplementation (Wave 1 T1/T2 scope) alongside exported neural subgraphs,
-  while TensorRT is unavailable on the CPU spike host. The tech-stack escape clause
-  ("LibTorch first if the hybrid split is not viable within the spike") applies.
+  `FoundationFlow::predict`), using FFW1 v2 weights on CPU or CUDA. An ONNX Runtime hybrid
+  was implemented and benchmarked for the R-6 spike comparison: full-model ONNX export fails
+  at `aten::linalg_solve_ex` (rigid-prior Gauss-Newton; opsets 17/20,
+  `evidence/wave0/onnx_export_feasibility.log`), so the prototype exports the neural subgraphs
+  (backbone/context/matching encoder, update block, mask head via
+  `scripts/export_hybrid_onnx.py`) and keeps correlation, depth sampling, robust rigid fit,
+  convex upsampling, and camera-motion fusion in C++/CUDA (`apps/ff_hybrid_demo.cpp`). On the
+  same 640×352 demo-pair golden output on an RTX A6000, the hybrid took **3829 ms** (3-run
+  median) vs LibTorch C++ **927 ms**, with host max RSS **3018.7 vs 1720.0 MiB** and peak GPU
+  memory **6842 vs 4194 MiB**; both produced finite outputs matching the golden fixture
+  (`flow2d` MAE 2.27e-4 vs 1.73e-4 px; `evidence/wave0/hybrid_comparison/`). The ONNX Runtime
+  hybrid was 4.13× slower and heavier, so LibTorch C++ remains selected. TensorRT provider
+  libraries were not installed for that comparison; TensorRT optimization is deferred.
 - **Backend default:** LibTorch C++ engine for core inference (`FOUNDATIONFLOW_WITH_TORCH=ON`
   for `ff_demo`/`ff_batch`/engine; the default CMake build remains the no-Torch
   preprocessing/postprocessing scaffold). ONNX Runtime is optional for the depth pre-stage
@@ -58,13 +64,15 @@ Fixed items change only with a recorded decision.
 - **Precision policy:** FP32 is the validated reference tier (against the pinned upstream FP32
   reference). BF16 remains deferred until a BF16 upstream reference and separate tolerances
   are established.
-- **Graph partition and exported I/O contracts:** no core ONNX/TensorRT graph export is
-  frozen or produced. The C++ stage boundaries in `docs/pipeline-contract.md` (prepared NCHW
-  images, scaled depths `(1,Hp,Wp)`, intrinsics `(1,4)`, DINOv3 layers 4/11/17/23,
-  matching/context pyramids, projective flow `(1,Hp,Wp,3)`, and FFW1 v2 weights/config) are
-  the frozen internal contracts. If the hybrid is revisited, export neural subgraphs outside
-  the solver/loop boundaries; the full-graph export blocker and required native solver work
-  are recorded in `specs/2026-12-28-runtime-spike/validation.md` V-8.
+- **Graph partition and exported I/O contracts:** no core ONNX/TensorRT graph export is a
+  frozen production contract. The C++ stage boundaries in `docs/pipeline-contract.md`
+  (prepared NCHW images, scaled depths `(1,Hp,Wp)`, intrinsics `(1,4)`, DINOv3 layers
+  4/11/17/23, matching/context pyramids, projective flow `(1,Hp,Wp,3)`, and FFW1 v2
+  weights/config) are the frozen internal contracts. The spike's hybrid partition (encoder
+  12 outputs, dynamic-shape update block inputs/outputs, dynamic mask head) is recorded in
+  `evidence/wave0/hybrid_comparison/hybrid_onnx_manifest.json` for reproducibility; full-model
+  export blocker and comparison details are in `specs/2026-12-28-runtime-spike/validation.md`
+  V-8.
 
 ## Explicit non-choices
 

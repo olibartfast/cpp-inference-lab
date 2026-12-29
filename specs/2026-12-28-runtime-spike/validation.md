@@ -50,8 +50,8 @@ python3 scripts/check_agent_harness.py
 - [x] **V-4 Python syntax:** reference oracle and harness validation scripts pass `py_compile`.
 - [x] **V-5 Harness validation:** `scripts/check_agent_harness.py` passes static checks (the
   earlier no-initial-commit warning is obsolete; the repository now has a verified `main` HEAD).
-- [x] **V-6 Upstream reference oracle execution (2026-12-28):** executed locally with the
-  `$HOME/da3-venv` CPU PyTorch environment and the gated `foundationflow_v1.pth` checkpoint;
+- [x] **V-6 Upstream reference oracle execution (2026-12-28):** executed locally with a
+  CPU PyTorch virtual environment and the gated `foundationflow_v1.pth` checkpoint;
   fixture `tests/fixtures/demo_640_fp32/` (30 arrays + `manifest.json`, 352×640 FP32).
 - [x] **V-7 C++ engine demo-pair parity and multi-domain showcase (Brev, 2026-12-28):**
   `deploy/convert_checkpoint.py` converted the checkpoint to FFW1 (466 tensors, 1209.7 MiB);
@@ -64,22 +64,26 @@ python3 scripts/check_agent_harness.py
   domains and the showcase video `foundationflow_cpp_showcase.mp4` (52 s, 1280×720, 30 fps;
   generated media kept outside Git). Raw `.npy` outputs and panels are kept outside Git; logs
   and manifest are in `evidence/showcase/`; the ephemeral Brev instance was closed after
-  artifacts were copied locally. The core ONNX Runtime/TensorRT hybrid was subsequently not
-  selected after the bounded export feasibility probe; see V-8.
+  artifacts were copied locally. The core ONNX Runtime/TensorRT hybrid was subsequently
+  benchmarked against this baseline in a bounded Brev run and was slower and heavier; see V-8.
 - [x] **V-8 Wave 0 gate and runtime decision (2026-12-29):** PASS. Selected the **LibTorch C++
-  baseline** as the core runtime after the bounded ONNX export feasibility probe failed on
-  the full model (`aten::linalg_solve_ex`, unsupported at opsets 17/18/20) and the tech-stack
-  escape clause applied; frozen decisions, parity/latency/memory evidence, final local checks,
-  limitations, and the explicit R-6 hybrid deviation are recorded in the "Wave 0 gate closure
-  and runtime decision" section below. T0 is `verified` in `specs/waves/current.md`; no Wave 1
+  baseline** as the core runtime after (a) the bounded ONNX export feasibility probe showed
+  full-model export fails at `aten::linalg_solve_ex` (opsets 17/18/20) and (b) the bounded
+  ONNX Runtime hybrid comparison on the demo pair measured hybrid latency **3829 ms** vs
+  LibTorch C++ **927 ms**, host RSS **3018.7 vs 1720.0 MiB**, and peak GPU memory **6842 vs
+  4194 MiB**, with both finite and matching the golden fixture. Frozen decisions,
+  parity/latency/memory evidence (including the R-6 hybrid comparison), final local checks,
+  and limitations are recorded below. T0 is `verified` in `specs/waves/current.md`; no Wave 1
   writer is launched by this closure.
 
 ## Wave 0 gate closure and runtime decision (2026-12-29)
 
 **Decision:** select the **LibTorch C++ baseline** as the core/default runtime
 (`FoundationFlow::predict` + `src/models/**`, FP32, CPU/CUDA device selectable at runtime).
-The ONNX Runtime/TensorRT hybrid for the core recurrent graph was rejected for Wave 0. The
-decision is frozen in `docs/pipeline-contract.md` §5 and `specs/tech-stack.md`.
+An ONNX Runtime hybrid was implemented for the Wave 0 spike and benchmarked on the demo pair
+(exported neural subgraphs + C++/CUDA decoder loops/solvers); it was 4.13× slower and used
+more host/GPU memory, so the LibTorch C++ baseline remains selected. The decision is frozen in
+`docs/pipeline-contract.md` §5 and `specs/tech-stack.md`.
 
 ### ONNX Runtime/TensorRT hybrid feasibility probe
 
@@ -87,8 +91,8 @@ decision is frozen in `docs/pipeline-contract.md` §5 and `specs/tech-stack.md`.
 - Concise tracked log: `evidence/wave0/onnx_export_feasibility.log`; command:
 
   ```bash
-  $HOME/da3-venv/bin/python scripts/onnx_export_feasibility_probe.py \
-    --out-dir /tmp/opencode/wave0_probe_onnx > evidence/wave0/onnx_export_feasibility.log
+  python scripts/onnx_export_feasibility_probe.py \
+    --out-dir /tmp/wave0_probe_onnx > evidence/wave0/onnx_export_feasibility.log
   ```
 
 - Environment: Python 3.11.15, `torch 2.8.0+cpu` (`cuda_available=False`), `onnx 1.24.0`,
@@ -104,16 +108,49 @@ decision is frozen in `docs/pipeline-contract.md` §5 and `specs/tech-stack.md`.
     op; the fusion module also emits tracer warnings for data-dependent control flow/seeded
     sampling and uses float64 reductions;
   - isolated DINOv3 backbone + matching-pyramid subgraph export at opset 20 succeeds in 9.87 s
-    (`ff_backbone_20.onnx`, 1,220,142,776 bytes at 64×64 probe size). This confirms neural-subgraph export is possible, but a
-    hybrid still requires native C++/CUDA implementations of the recurrent decoder loop,
-    correlation lookup, robust rigid fit, and seeded float64 camera-motion fusion, plus
-    exported subgraph parity/engine validation and a GPU TensorRT environment — the deferred
-    Wave 1 T1/T2 scope. `specs/tech-stack.md` explicitly allows "LibTorch first if the hybrid
-    split is not viable within the spike".
-- **Explicit R-6 deviation:** no ONNX Runtime/TensorRT hybrid C++/CUDA prototype was built or
-  benchmarked on the demo pair; no hybrid parity/latency/memory numbers are claimed. The
-  bounded export feasibility probe justifies selecting LibTorch for Wave 0 and the chosen
-  runtime comparison below supplies the actual FP32 runtime evidence.
+    (`ff_backbone_20.onnx`, 1,220,142,776 bytes at 64×64 probe size). This confirms neural
+    subgraphs can be exported while the full recurrent graph cannot; the bounded hybrid
+    comparison below implements that split.
+
+### ONNX Runtime hybrid comparison (bounded Brev run, R-6)
+
+A genuine ONNX Runtime hybrid prototype was added for the spike:
+`scripts/export_hybrid_onnx.py` exports the neural subgraphs (`ff_encoder.onnx` =
+DINOv3 backbone + context/matching pyramids, `ff_update_block.onnx` = dynamic-shape update
+block, `ff_mask_head.onnx` = mask head), and `apps/ff_hybrid_demo.cpp` runs those subgraphs
+with ONNX Runtime while correlation, depth sampling, robust rigid fit, convex upsampling, and
+camera-motion fusion stay in C++/CUDA using the existing `ff_inference_lib` (`ff_hybrid_demo`
+builds when both `FOUNDATIONFLOW_WITH_TORCH=ON` and `FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`).
+The hybrid was compared with the LibTorch C++ baseline on the same 640×352 demo-pair golden
+output in one bounded ephemeral Brev A6000 run (`<ephemeral-instance>`, id `<ephemeral-instance-id>`; RTX A6000 48 GB,
+driver 595.91.07, CUDA 12.8, PyTorch/LibTorch `2.8.0+cu128`, ONNX Runtime 1.28.0 CUDA 12
+package with `CUDAExecutionProvider`; TensorRT provider libraries were not installed, so the
+ONNX Runtime CUDA provider represents the ONNX Runtime/TensorRT candidate). Inputs:
+`image1.png`/`image2.png`, `depth1.npy`/`depth2.npy` (metres), `intrinsics.txt`, depth scale
+2.0, fusion enabled; golden fixture `tests/fixtures/demo_640_fp32`.
+
+| Engine | Median latency, 3 runs (ms) | Host max RSS (MiB) | Peak GPU used (MiB) | `flow2d` MAE vs CPU golden (px) | Finite |
+|---|---:|---:|---:|---:|---|
+| LibTorch C++ CUDA FP32 baseline | **927** (919 / 927 / 934) | **1720.0** | **4194** | 1.7326e-4 | yes |
+| ONNX Runtime hybrid CUDA | 3829 (3788 / 3829 / 3837) | 3018.7 | 6842 | 2.2733e-4 | yes |
+
+- Both engines match the golden fixture at GPU FP32 tolerance; baseline-vs-hybrid `flow2d`
+  MAE is 1.9147e-4 px; all four outputs finite (`evidence/wave0/hybrid_comparison/parity.json`).
+- The hybrid is **4.13× slower** with +1298.7 MiB host RSS and +2648 MiB peak GPU memory.
+  The prototype transfers ORT inputs/outputs through host memory, which adds overhead; even
+  so it is heavier and slower than the LibTorch C++ baseline. Decision unchanged: **LibTorch
+  C++ baseline** selected; the ONNX Runtime/TensorRT hybrid spike prototype is retained for
+  reproducibility (`apps/ff_hybrid_demo.cpp`, `scripts/export_hybrid_onnx.py`) but is not the
+  default runtime or a production backend contract.
+- Local CPU smoke of the same hybrid prototype on the demo pair (before the Brev run) also
+  matched the fixture: `flow2d` MAE 2.3976e-6 px, all outputs finite, 52.8 s median vs ~50 s
+  LibTorch CPU, 6.05 GiB max RSS.
+- Evidence copied before teardown: `evidence/wave0/hybrid_comparison/` (runbook, metadata,
+  parity JSON, baseline/hybrid stdout/time logs, GPU memory samples, ONNX manifest, build and
+  unit-test logs). The `<ephemeral-instance>` Brev instance was deleted immediately after copy-back;
+  `brev ls` verified no instances remain. No weights or ONNX binaries are stored in Git.
+
+### Chosen-runtime FP32 demo-pair parity and runtime comparison
 
 ### Chosen-runtime FP32 demo-pair parity and runtime comparison
 
@@ -183,9 +220,9 @@ brev ls
 | V-3 | `clang-format --dry-run --Werror` on C++ files | PASS | Exit 0 |
 | V-4 | `python3 -m py_compile reference/generate_reference.py scripts/check_agent_harness.py` | PASS | Syntax only; imports not executed |
 | V-5 | `python3 scripts/check_agent_harness.py` | PASS | 448 passed, 0 failed, 0 warnings (verified HEAD; re-run at closure) |
-| V-6 | `reference/generate_reference.py` with upstream + checkpoint | PASS | Fixture `tests/fixtures/demo_640_fp32/` (30 arrays + manifest), CPU PyTorch in `$HOME/da3-venv` |
+| V-6 | `reference/generate_reference.py` with upstream + checkpoint | PASS | Fixture `tests/fixtures/demo_640_fp32/` (30 arrays + manifest), CPU PyTorch virtual environment |
 | V-7 | LibTorch C++ demo parity + six-domain showcase on ephemeral Brev (A6000) | PASS | Initially 11/11 unit tests; regenerated fixture parity flow2d MAE 1.97e-6 px; 6/6 domains finite; evidence in `evidence/showcase/`; instance closed |
-| V-8 | Wave 0 gate closure: ONNX export feasibility probe + chosen-runtime parity/latency/memory + final local checks | PASS | LibTorch C++ baseline selected; full-model ONNX export fails at `aten::linalg_solve_ex` (opset 17/18/20); CPU fixture MAE 1.97e-6 px; A6000 six-pair GPU parity 1.71e-4 px, 1.17× vs PyTorch FP32; no core ONNX/TensorRT hybrid benchmark executed (documented deviation); T0 `verified`; `brev ls` empty |
+| V-8 | Wave 0 gate closure: ONNX export feasibility probe + ONNX Runtime hybrid vs LibTorch C++ comparison + chosen-runtime parity/latency/memory + final local checks | PASS | LibTorch C++ baseline selected; full-model ONNX export fails at `aten::linalg_solve_ex` (opset 17/18/20); CPU fixture MAE 1.97e-6 px; A6000 six-pair GPU parity 1.71e-4 px, 1.17× vs PyTorch FP32; R-6 hybrid comparison on demo pair: LibTorch C++ 927 ms / 1720 MiB RSS / 4194 MiB GPU vs ONNX Runtime hybrid 3829 ms / 3019 MiB RSS / 6842 MiB GPU, both finite and matching golden (flow2d MAE 1.73e-4 vs 2.27e-4 px), evidence in `evidence/wave0/hybrid_comparison/`; T0 `verified`; `brev ls` empty |
 
 ## Multi-domain showcase evidence (2026-12-28)
 
@@ -279,10 +316,9 @@ video frames through the C++ engine:
 1. Upstream Python environment (`torch`, `cv2`) and `foundationflow_v1.pth` access — resolved;
    fixture generated with pinned upstream `62f8dfb` and checkpoint `6e07176e…6389`.
 2. `reference/generate_reference.py` FP32 demo-pair run — resolved (`tests/fixtures/demo_640_fp32`).
-3. Runtime comparison — resolved for the chosen LibTorch C++ baseline (CPU demo parity and
-   ephemeral A6000 parity/latency/memory evidence). The core ONNX Runtime/TensorRT hybrid was
-   rejected after the bounded export feasibility probe and was not benchmarked; this is an
-   explicit deviation from the literal R-6 hybrid comparison (see V-8).
+3. Runtime comparison — resolved: the bounded ONNX Runtime hybrid prototype was compared
+   with the LibTorch C++ baseline on the same demo-pair golden output (ephemeral A6000, R-6),
+   and was 4.13× slower and heavier, so the LibTorch C++ baseline remains selected (V-8).
 4. Runtime boundary frozen in `docs/pipeline-contract.md` and `specs/tech-stack.md`; T0 is
    `verified`. Remaining work (Wave 1+ re-scoping, BF16 reference tier, optional TensorRT/hybrid
    revisit, independent verifier worktree pass) requires a new dated packet.
@@ -297,10 +333,11 @@ video frames through the C++ engine:
   FoundationFlow project specs, the runtime-spike packet, and the live wave plan.
 - The repository now has a verified `main` HEAD (worktree writers require a new dated packet
   and explicit launch after the Wave 0 closure; no writer was launched by this gate).
-- R-6 deviation: the Wave 0 runtime comparison uses LibTorch C++ vs the pinned upstream
-  PyTorch reference; the ONNX Runtime/TensorRT hybrid candidate was rejected via the bounded
-  export feasibility probe instead of being implemented and benchmarked (rationale in V-8 and
-  `specs/tech-stack.md`).
+- R-6 hybrid comparison: implemented and benchmarked on the demo pair using exported ONNX
+  neural subgraphs plus the existing C++/CUDA decoder loops/solvers; results are in V-8 and
+  `evidence/wave0/hybrid_comparison/`. TensorRT provider libraries were not installed in the
+  ephemeral environment, so the comparison used the ONNX Runtime CUDA provider; full-model
+  ONNX export remains blocked at `aten::linalg_solve_ex`.
 
 ## 30-second real-sequence showcase and review hardening (2026-12-28, third Brev run)
 
@@ -369,7 +406,7 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   `showcase-2026-12-28` GitHub Release was removed on 2026-12-29; the showcase video is on
   [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U)). The core ONNX Runtime/TensorRT
   hybrid was not selected; the Wave 0 gate is closed by V-8 with LibTorch C++ baseline evidence.
-- **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  $WORK/long_out/sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg`
+- **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  preview_sequence_contact_sheet.jpg`
 
 ## Runtime-switchable depth frontend (local validation, 2026-12-28)
 

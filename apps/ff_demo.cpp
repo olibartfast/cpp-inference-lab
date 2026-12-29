@@ -74,7 +74,11 @@ bool parse_args(int argc, char **argv, Args &args) {
         } else if (flag == "--help" || flag == "-h") {
             std::cout << "Usage: ff_demo --weights FILE --image1 IMG --image2 IMG "
                          "[--depth1 DEPTH --depth2 DEPTH] --intrinsics K.txt --out-dir DIR "
-                         "[--device cpu|cuda] [--repeats N] [--depth-scale 2.0] [--no-fusion|--fusion]\n"
+                         "[--device cpu|cuda] [--repeats N] [--depth-scale 2.0] "
+                         "[--depth-png-scale 1000] [--no-fusion|--fusion]\n"
+                      << "intrinsics K.txt: 3x3 row-major matrix (9 whitespace-separated floats).\n"
+                      << "--depth-scale: model depth units per metre (2.0 indoor, ~0.19 driving).\n"
+                      << "--depth-png-scale: millimetres per metre for 16-bit PNG depth (default 1000).\n"
                       << "Depth source: " << ff_depth_cli::help_text()
                       << "\ndepth1/depth2 are required only for --depth-backend precomputed.\n";
             return false;

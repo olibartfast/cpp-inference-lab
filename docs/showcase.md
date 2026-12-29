@@ -8,8 +8,8 @@ public outputs: `flow2d`, `inverse_depth_change`, `flow3d`, and `depth2`.
 ## 30-second real-sequence showcase (current)
 
 Generated showcase media (MP4 videos, JPG panels/contact sheets) and raw-output archives are
-kept outside Git; only source, manifests, logs, and JSON/text evidence are tracked. No GitHub
-release assets are published for the showcase; watch the video on YouTube:
+kept outside Git; only source, manifests, logs, and JSON/text evidence are tracked. Watch the
+video on YouTube:
 
 - **Video:** [FoundationFlow C++ 30 s real-sequence showcase (YouTube)](https://www.youtube.com/watch?v=bB128nS1a-U)
   (**3:21.6 / 201.6 s**, 6,048 frames, 1280×720, 30 fps, H.264; 201.6 s total with intro/outro).
@@ -27,16 +27,15 @@ release assets are published for the showcase; watch the video on YouTube:
   The renderer only plays back the cached dense C++ outputs with input-frame overlays,
   `flow2d` particles/arrows, per-output colormaps, value ranges, timestamps, and progress.
 - **Contact sheet / panels:** generated locally as `preview_sequence_contact_sheet.jpg`
-  (six time-stamped panels per task) and `panels/`; kept outside Git and not published as
-  release assets.
+  (six time-stamped panels per task) and `panels/`; kept outside Git.
 - **Manifest / logs:** `evidence/sequence_showcase/sequence_showcase_manifest.json`,
   `validation_log.txt`, `unit_tests.log`, `long_infer.log`, `long_output_sanity.json`.
 - **Parity / benchmarks:** `evidence/sequence_showcase/parity_long_sequences.json` and the
   benchmark JSONs under `evidence/sequence_showcase/`; summary in `docs/benchmarks.md`.
 - **Raw evidence archive:** `long_sequence_evidence_pack.tar.gz` (compact raw-output/benchmark
   archive; SHA-256 `19e01b34f2a93d80206115a9fdf9118dc20d28452d6672261699dd317ede39ee`,
-  also recorded in `validation_log.txt`) is kept out of Git and is not distributed through a
-  GitHub release. See `docs/benchmarks.md` and `THIRD_PARTY_NOTICES.md`.
+  also recorded in `validation_log.txt`) is kept out of Git. See `docs/benchmarks.md` and
+  `THIRD_PARTY_NOTICES.md`.
 
 | # | Domain | Real source sequence (30.0 s task clip) | Source fps | Sampling | Frames | C++ pairs | Frame source preprocessing |
 |---|---|---|---|---:|---:|---:|---|
@@ -53,7 +52,7 @@ sequences concatenated at native 30 fps (900 source frames = 30.0 s); the exact 
 intrinsics are decoded from `frame_annotations_valid.jgz` and scaled to 640×360. The earlier
 preview video was a promotional montage, so the final evidence uses continuous valid sequences.
 
-The offline depth input for every frame was produced on Brev by Depth Anything V2 Metric Small
+The offline depth input for every frame was produced on an ephemeral RTX A6000 host by Depth Anything V2 Metric Small
 (`depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf` for KITTI/Spring; indoor variant
 for Aria, Dynamic Replica, Panoptic, and DROID) using `scripts/showcase_depth_batch.py`. Depth
 Anything V2 is offline demo prep only; the C++ engine consumes the resulting metric depth maps.
@@ -79,7 +78,7 @@ exist; DA3Metric-Large covers all six domains as a monocular metric model.
 | DROID-Flow | 301 frames @ 10 Hz (60.0 fps source) | 300 | 30.0 s (3 video frames/pair) | 32.27 s | 871 ms / 265.2 s |
 | **Total** | **1,656 frames** | **1,650** | **6 × 30.0 s = 180.0 s** | **193.62 s** | **1413.8 s compute** |
 
-### Reproduction outline (ephemeral NVIDIA Brev RTX A6000)
+### Reproduction outline (ephemeral NVIDIA RTX A6000)
 
 The host (RTX A6000 48 GB, 12 vCPU, 62 GiB RAM, CUDA 12.8, PyTorch/LibTorch 2.8.0+cu128) was
 closed immediately after copying the compact evidence back locally. Input data was downloaded
@@ -159,13 +158,12 @@ pipeline comparison).
 The earlier static-pair showcase remains documented for reference:
 
 - **Video:** `foundationflow_cpp_showcase.mp4` (52 s, 1280×720, 30 fps, H.264; kept outside
-  Git, not published as a release asset)
+  Git)
 - **Contact sheet:** `preview_contact_sheet.jpg` (kept outside Git)
 - **Manifest / logs:** `evidence/showcase/showcase_manifest.json`,
   `evidence/showcase/validation_log.txt`, `evidence/showcase/parity_report.txt`
 - **Raw evidence archive:** `showcase_evidence_pack.tar.gz` (legacy raw outputs, panels,
-  manifest, logs, and unit-test/parity reports; kept outside Git and not distributed through
-  a GitHub release)
+  manifest, logs, and unit-test/parity reports; kept outside Git)
 
 Its six input samples were KITTI 2015 training pair `000000_10/11`, Spring train scene `0012`
 frames `0030/0031`, Project Aria ADT test `video.vrs` frames 0/1, Dynamic Replica preview

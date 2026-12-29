@@ -11,7 +11,7 @@ parent-owned wave gate. Evidence goes under `evidence/` or the active packet's `
 - **isolation:** inline
 - **writable_paths:** `CMakeLists.txt`, `CMakePresets.json`, `cmake/**`, `.github/**`, `.gitignore`, `AGENTS.md`, `.opencode/**`, `apps/**`, `docs/**`, `include/foundationflow/**`, `src/**`, `tests/unit/**`, `tests/parity/**`, `tests/fixtures/**`, `reference/**`, `specs/**`, `evidence/**`, `scripts/**`
 - **read_only_refs:** `docs/methodology.md`, `specs/2026-12-28-runtime-spike/`, upstream FoundationFlow at pinned commit, upstream demo pair
-- **validation:** `python3 scripts/check_agent_harness.py`; local scaffold/sanitizer/Torch-engine checks in `specs/2026-12-28-runtime-spike/validation.md` (V-1..V-8 PASS); real upstream demo-pair reference fixture and FP32 C++ LibTorch parity/runtime comparison recorded; runtime decision frozen (LibTorch C++ baseline; core ONNX/TensorRT hybrid rejected after export feasibility probe); all Brev instances closed
+- **validation:** `python3 scripts/check_agent_harness.py`; local scaffold/sanitizer/Torch-engine checks in `specs/2026-12-28-runtime-spike/validation.md` (V-1..V-8 PASS); real upstream demo-pair reference fixture and FP32 C++ LibTorch parity/runtime comparison recorded; bounded ONNX Runtime hybrid comparison recorded on the demo pair (hybrid slower/heavier; `evidence/wave0/hybrid_comparison/`); runtime decision frozen (LibTorch C++ baseline); all Brev instances closed
 - **status:** verified
 
 ### T1: Offline graph export and export parity
@@ -62,9 +62,10 @@ parent-owned wave gate. Evidence goes under `evidence/` or the active packet's `
 ## Wave 0 closure (2026-12-29)
 
 T0 is **verified** and Wave 0 is closed. Evidence and decision rationale are in
-`specs/2026-12-28-runtime-spike/validation.md` V-8, `docs/pipeline-contract.md` §5, and
-`specs/tech-stack.md`. The runtime decision selected the LibTorch C++ baseline, so T1/T2
-(ONNX/TensorRT export + native kernel backend split) are deferred/superseded and remain
+`specs/2026-12-28-runtime-spike/validation.md` V-8, `evidence/wave0/hybrid_comparison/`,
+`docs/pipeline-contract.md` §5, and `specs/tech-stack.md`. The runtime decision selected the
+LibTorch C++ baseline after an ONNX Runtime hybrid prototype was benchmarked and found slower
+and heavier; T1/T2 production export/native-kernel work remains deferred and its rows are
 `pending` only as placeholders until a new dated packet re-scopes the next wave; the core
 engine and CLIs already exist inline. Closing Wave 0 does not launch Wave 1 writers.
 

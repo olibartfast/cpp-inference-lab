@@ -5,10 +5,18 @@ C++20 inference port of [FoundationFlow](https://github.com/nvidia-isaac/Foundat
 The engine runs the released `foundationflow_v1.pth` graph with LibTorch on CPU or CUDA,
 supports optional runtime ONNX depth frontends, and has no Python dependency at inference.
 
+> **License and use restriction:** This project is not affiliated with or endorsed by NVIDIA.
+> The original C++ port code is MIT-licensed ([LICENSE](LICENSE)); upstream FoundationFlow
+> code, weights, and derivative works are governed by NVIDIA's non-commercial research license
+> ([LICENSES/FoundationFlow-NVIDIA-LICENSE.txt](LICENSES/FoundationFlow-NVIDIA-LICENSE.txt)),
+> which may extend to derivative works. Use of FoundationFlow code or weights is for
+> **non-commercial research only**; review the licenses and third-party notices before use.
+
 [![FoundationFlow in C++: 30 Seconds of Real Scene Flow on 6 Tasks (RTX A6000)](https://img.youtube.com/vi/bB128nS1a-U/hqdefault.jpg)](https://www.youtube.com/watch?v=bB128nS1a-U)
 
-**Showcase:** 30.0 s of real consecutive video per task across six domains (1,656 source
-frames, 1,650 C++ CUDA pair inferences), all outputs finite — [watch the 3:21.6 video on
+**Showcase:** six 30.0 s task sequences drawn from real source clips (subsampled/concatenated
+where noted in [docs/showcase.md](docs/showcase.md); 1,656 source frames, 1,650 C++ CUDA pair
+inferences), all outputs finite — [watch the 3:21.6 video on
 YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 
 ## Results
@@ -21,16 +29,21 @@ YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 | CPU baseline (KITTI/DROID showcase pairs) | C++ 21.2 / 45.2 s vs PyTorch CPU 19.1 / 42.0 s (0.90–0.93×); CUDA is the practical path |
 | Showcase | 1,650 consecutive C++ CUDA FP32 pair inferences, 6 domains × 30.0 s, all finite; 3:21.6 video on [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U) |
 
-Caveats:
+Caveats for the results table:
 
 - The C++ engine is **FP32-only** today. Upstream defaults to BF16 and supports `torch.compile`
   plus an optional compiled CUDA correlation extension; the C++ port uses the grid-sample
-  correlation fallback and has no BF16/TensorRT core tier yet.
-- Benchmarks use resized showcase frames (640×152, 640×360, 512×512), not native full
-  resolutions. Precision/latency/memory details and upstream context are in
-  [docs/benchmarks.md](docs/benchmarks.md).
-- `ff_demo` performs one unconditional warmup inference before `--repeats` timed runs; on CPU
-  that means a default `--repeats 1` invocation runs `predict()` twice (~42–90 s total).
+  correlation fallback, and no BF16/TensorRT core tier exists yet.
+- The 1.17× comparison is against upstream PyTorch **FP32 using the slower grid-sample
+  correlation fallback**, not the optional CUDA correlation kernel. In these benchmarks
+  PyTorch BF16 was slower than FP32 on five of six domains, so that BF16 baseline was not used.
+- Each domain's latency is a single warmed pair (`pair_0000`) at resized showcase resolution
+  (640×152, 640×360, or 512×512), not a full-resolution multi-pair average. See
+  [docs/benchmarks.md](docs/benchmarks.md) for methodology, memory details, and upstream context.
+- CPU is slightly slower than PyTorch CPU (0.90–0.93×) and takes roughly 21–45 s per pair on
+  the benchmarked host; CUDA is the practical inference path. `ff_demo` performs one
+  unconditional warmup inference before `--repeats` timed runs, so a default `--repeats 1`
+  invocation runs `predict()` twice.
 - Runtime ONNX depth frontends (`da2`, `da3`, `foundationstereo`) are an optional pre-stage;
   `precomputed` metric depth remains the default and the pinned-parity path.
 
@@ -66,6 +79,12 @@ FoundationStereo before the unchanged RGB-D core; see
 | Python 3 + PyTorch/LibTorch | Offline build/checkpoint-conversion prerequisite only; CPU or CUDA wheel matching the target device |
 | ONNX Runtime | Optional, only for runtime depth frontends; needs `include/onnxruntime_cxx_api.h` and `lib/libonnxruntime.so` (or CMake's searched versioned names) |
 
+On Ubuntu/Debian, install the system build dependencies with:
+
+```bash
+sudo apt-get install -y cmake ninja-build libopencv-dev libgtest-dev python3-venv python3-pip
+```
+
 ### Build the inference engine
 
 A CPU-only PyTorch/LibTorch wheel produces a CPU engine; for `--device cuda`, install a
@@ -75,7 +94,7 @@ PyTorch/LibTorch `2.8.0+cu128`, CUDA 12.8). PyTorch 2.7/2.8 wheels use the C++11
 build-time Python dependency if the system Python is externally managed.
 
 ```bash
-# CPU build
+# CPU build (tested with torch==2.8.0)
 python3 -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
 TORCH_CMAKE=$(python3 -c 'import torch, pathlib; print(pathlib.Path(torch.__file__).parent / "share" / "cmake")')
 cmake -S . -B build-torch -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -86,8 +105,8 @@ ctest --test-dir build-torch --output-on-failure
 ```
 
 ```bash
-# CUDA build: install a CUDA-enabled torch wheel first (e.g. index .../whl/cu128),
-# then use a separate build directory.
+# CUDA build (tested with torch==2.8.0+cu128; use a separate build directory)
+python3 -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
 TORCH_CMAKE=$(python3 -c 'import torch, pathlib; print(pathlib.Path(torch.__file__).parent / "share" / "cmake")')
 cmake -S . -B build-torch-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DFOUNDATIONFLOW_WITH_TORCH=ON -DFOUNDATIONFLOW_BUILD_TESTS=ON \
@@ -96,8 +115,8 @@ cmake --build build-torch-cuda
 ctest --test-dir build-torch-cuda --output-on-failure
 ```
 
-Add `-DFOUNDATIONFLOW_WERROR=ON` to treat warnings as errors (CI and recorded Brev builds use
-it; omit it if a newer compiler/header combination triggers unrelated strict warnings). If you
+Add `-DFOUNDATIONFLOW_WERROR=ON` to treat warnings as errors (CI and the recorded A6000 builds
+use it; omit it if a newer compiler/header combination triggers unrelated strict warnings). If you
 have a standalone LibTorch distribution instead of a Python wheel, point `CMAKE_PREFIX_PATH` at
 its `share/cmake` directory.
 
@@ -130,43 +149,54 @@ cmake --preset default && cmake --build build && ctest --test-dir build --output
 cmake --preset debug-sanitizers && cmake --build build-san && ctest --test-dir build-san --output-on-failure
 ```
 
-### Get and convert the checkpoint
+### Get weights and sample data
 
 The weights are not bundled. Request access to the gated
-[`nvidia/FoundationFlow`](https://huggingface.co/nvidia/FoundationFlow) checkpoint
-`foundationflow_v1.pth`, then convert it once, offline, to the C++ `FFW1` v2 container (see
-[deploy/README.md](deploy/README.md) for the format):
+[`nvidia/FoundationFlow`](https://huggingface.co/nvidia/FoundationFlow) model page, download
+`foundationflow_v1.pth`, convert it once offline to the C++ `FFW1` v2 container, and use
+upstream's demo assets for a ready-to-run pair (`assets/demo/depth*.png` are 16-bit
+millimetres):
 
 ```bash
+python3 -m pip install -U huggingface_hub
+hf auth login
+hf download nvidia/FoundationFlow foundationflow_v1.pth --local-dir checkpoints
+git clone https://github.com/nvidia-isaac/FoundationFlow
+git -C FoundationFlow checkout 62f8dfbddf5872aba05513385640edcb49d37aca
 python3 deploy/convert_checkpoint.py \
-  --checkpoint /path/to/foundationflow_v1.pth \
-  --out /path/to/foundationflow_v1.ffweights --overwrite
+  --checkpoint checkpoints/foundationflow_v1.pth \
+  --out checkpoints/foundationflow_v1.ffweights --overwrite
 ```
 
-A sample RGB-D pair and intrinsics are available in upstream's
-[`assets/demo/`](https://github.com/nvidia-isaac/FoundationFlow/tree/62f8dfbddf5872aba05513385640edcb49d37aca/assets/demo).
+See [deploy/README.md](deploy/README.md) for the `FFW1` format.
 
 ### Run the demo CLI
 
 ```bash
-build-torch/ff_demo \
-  --weights /path/to/foundationflow_v1.ffweights \
-  --image1 /path/to/image1.png --image2 /path/to/image2.png \
-  --depth1 /path/to/depth1.npy --depth2 /path/to/depth2.npy \
-  --intrinsics /path/to/intrinsics.txt \
-  --depth-scale 2.0 --device cpu --out-dir /tmp/ff_out
+D=FoundationFlow/assets/demo
+build-torch-cuda/ff_demo \
+  --weights checkpoints/foundationflow_v1.ffweights \
+  --image1 $D/image1.png --image2 $D/image2.png \
+  --depth1 $D/depth1.png --depth2 $D/depth2.png \
+  --intrinsics $D/intrinsics.txt \
+  --depth-scale 2.0 --device cuda --out-dir out
 ```
 
-`ff_demo` writes `flow2d.npy`, `inverse_depth_change.npy`, `flow3d.npy`, and `depth2.npy`.
+(Use `build-torch/ff_demo --device cpu` with the CPU build; CPU inference takes roughly 21–45 s
+per pair on the benchmarked host.) `ff_demo` writes `flow2d.npy`, `inverse_depth_change.npy`,
+`flow3d.npy`, and `depth2.npy`.
 
-- `--depth-scale` is **2.0** for indoor/tabletop/room-scale scenes and about **0.19** for
-  driving scenes; a wrong scale silently degrades predictions.
+- `--depth-scale` is **2.0** for indoor/tabletop/room-scale scenes, about **0.19** for driving
+  scenes (KITTI), and 2.31 for the Spring showcase; a wrong value silently degrades predictions.
 - `--intrinsics` is a 3×3 camera matrix: nine whitespace-separated floats (row-major), not
   `fx fy cx cy`.
 - Precomputed depth is a float32/float64 `.npy` array in metres or a **16-bit** PNG (8-bit PNGs
-  are rejected) scaled by `--depth-png-scale` (default `1000`, millimetres → metres).
-- Use `--device cuda` only with a CUDA-enabled build. CPU FP32 inference takes roughly 21–45 s
-  per pair on the benchmarked host; `ff_demo` also runs one warmup pass before timed repeats.
+  are rejected) scaled by `--depth-png-scale` (default `1000`, millimetres → metres). Override
+  it for other PNG conventions (for example `--depth-png-scale 256` for 256-units-per-metre
+  PNGs); the wrong scale loads depths at the wrong distance without error.
+- Use `--device cuda` only with a CUDA-enabled build. `ff_demo` runs one unconditional warmup
+  pass before `--repeats` timed runs, so a default `--repeats 1` invocation runs `predict()`
+  twice.
 - Other flags include `--repeats N`, `--no-fusion`/`--fusion`, `--depth-backend`, `--depth-model`,
   `--depth-device`, `--save-depth-out`, and FoundationStereo stereo flags; see `ff_demo --help`
   and [docs/depth-frontends.md](docs/depth-frontends.md).
@@ -202,6 +232,23 @@ int main() {
 (`H×W×3`, metres in frame-1 camera), and `depth2` (`H×W`, metres). For file I/O helpers used by
 the demos, see [apps/demo_io.hpp](apps/demo_io.hpp).
 
+### Link from CMake
+
+There are no install/export rules yet; add this repository as a subdirectory (or with
+`FetchContent`) and link the public alias:
+
+```cmake
+cmake_minimum_required(VERSION 3.21)
+project(my_app LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+
+set(FOUNDATIONFLOW_WITH_TORCH ON CACHE BOOL "" FORCE)
+add_subdirectory(FoundationFlow-cpp-inference)
+
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE foundationflow::inference)
+```
+
 ## Documentation
 
 | Document | Contents |
@@ -214,7 +261,7 @@ the demos, see [apps/demo_io.hpp](apps/demo_io.hpp).
 | [tests/parity/random_weights_parity.py](tests/parity/random_weights_parity.py) | Gated-weight-free upstream parity check used in CI |
 | [reference/README.md](reference/README.md) | Offline upstream reference oracle and fixture generation |
 | [deploy/README.md](deploy/README.md) | Offline checkpoint conversion (`FFW1` v2 format) |
-| [specs/](specs/), [docs/agent-harness.md](docs/agent-harness.md) | Project constitution, dated feature packets, wave plan, and agent-development records |
+| [specs/](specs/), [docs/methodology.md](docs/methodology.md) | Project constitution, feature packets, and development records |
 
 ## Tests and offline reference oracle
 
@@ -230,16 +277,25 @@ is tracked in Git; the 30 `.npy` reference arrays are gitignored and regenerated
 the pinned upstream checkout and gated checkpoint. Python is used only for offline conversion,
 reference generation, and development checks, never at C++ inference time.
 
+## Citation
+
+If you use FoundationFlow in research, cite the upstream paper:
+[FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation](https://arxiv.org/abs/2612.02196)
+(arXiv:2612.02196).
+
 ## Licensing
 
 This repository is **not affiliated with or endorsed by NVIDIA**. The original C++ port code
-is MIT-licensed ([LICENSE](LICENSE)). FoundationFlow itself, its checkpoint weights, and
-derivatives such as reference fixtures and model outputs are governed by NVIDIA's
-FoundationFlow non-commercial research license
-([LICENSES/FoundationFlow-NVIDIA-LICENSE.txt](LICENSES/FoundationFlow-NVIDIA-LICENSE.txt));
+is released under the MIT License ([LICENSE](LICENSE)); that license does not override the
+upstream FoundationFlow terms, which may extend to derivative works (see the NVIDIA license
+text). FoundationFlow itself, its checkpoint weights, and derivatives such as reference
+fixtures and model outputs are governed by NVIDIA's FoundationFlow **non-commercial research
+license** ([LICENSES/FoundationFlow-NVIDIA-LICENSE.txt](LICENSES/FoundationFlow-NVIDIA-LICENSE.txt));
 the embedded DINOv3 weights are under the DINOv3 license
-([LICENSES/DINOv3-LICENSE.md](LICENSES/DINOv3-LICENSE.md)). Ported modules and third-party
-components retain their notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Model
-weights, datasets, and generated showcase media are not bundled; review all licenses before
-use or redistribution. Use of FoundationFlow code or weights is for non-commercial research
-only.
+([LICENSES/DINOv3-LICENSE.md](LICENSES/DINOv3-LICENSE.md)). Ported modules
+(`src/models/dinov3.cpp`, `src/models/decoder.cpp`) and third-party components retain their
+upstream DINOv3 / BSD 3-Clause / MS-RAFT-3D and other notices in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Model weights, datasets, and generated
+showcase media are not bundled; use of FoundationFlow code or weights is for non-commercial
+research only. Review all licenses and, if needed, obtain legal advice before use or
+redistribution.

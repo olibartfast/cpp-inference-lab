@@ -1,0 +1,64 @@
+{
+  "format": "foundationflow.hybrid_onnx.v1",
+  "upstream": {
+    "commit": "unknown"
+  },
+  "checkpoint": {
+    "path": "$WORK/checkpoints/foundationflow/foundationflow_v1.pth",
+    "sha256": "6e07176e01a659e5598d3b6a465dab65d247c2810aee8187c4d238a3d73f6389"
+  },
+  "input": {
+    "height": 352,
+    "width": 640,
+    "opset": 17
+  },
+  "files": {
+    "encoder": {
+      "path": "$WORK/hybrid_assets/ff_encoder.onnx",
+      "size": 1242759524,
+      "sha256": "7ae206eb50149ea2078eb95546be413e4d9047149f5553d6a9d79c389a583b8d",
+      "outputs": [
+        "context_scale0",
+        "context_scale1",
+        "context_scale2",
+        "context_scale3",
+        "matching_scale0_f1",
+        "matching_scale0_f2",
+        "matching_scale1_f1",
+        "matching_scale1_f2",
+        "matching_scale2_f1",
+        "matching_scale2_f2",
+        "matching_scale3_f1",
+        "matching_scale3_f2"
+      ]
+    },
+    "update_block": {
+      "path": "$WORK/hybrid_assets/ff_update_block.onnx",
+      "size": 23411858,
+      "sha256": "77bcbb649a0dd061873d9237b6ebd4056dfd0b3aded4892c5d1d269cb274e938",
+      "inputs": [
+        "net",
+        "inp",
+        "correlation",
+        "flow",
+        "depth_residual",
+        "rigid_prior"
+      ],
+      "outputs": [
+        "next_net",
+        "delta"
+      ]
+    },
+    "mask_head": {
+      "path": "$WORK/hybrid_assets/ff_mask_head.onnx",
+      "size": 2398021,
+      "sha256": "2279ca85849d674c520211fbc6b22249403ab7c8e6b2bd54e36cbf19c873e9a2",
+      "inputs": [
+        "net"
+      ],
+      "outputs": [
+        "mask"
+      ]
+    }
+  }
+}

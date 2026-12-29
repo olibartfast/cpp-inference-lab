@@ -2,13 +2,13 @@
 
 This page records what was measured on the C++ engine, what upstream reference numbers mean,
 and the exact commands/artifacts. The long-sequence parity, GPU, and fair CPU timing runs below
-were executed on an ephemeral NVIDIA Brev host (`<ephemeral-instance>`, `massedcompute_A6000_plus`:
-RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07, CUDA 12.8, PyTorch/LibTorch
-2.8.0, g++ 11.4, Release build with `-Werror`). The instance was deleted after copying evidence;
-raw logs and JSON are in `evidence/sequence_showcase/`. Earlier 17-pair sequence evidence was
-purged from Git history and is kept outside Git as `sequence_evidence_pack_legacy_17pairs.tar.gz`.
-Generated showcase media and raw archives are kept outside Git and are not published as GitHub
-release assets; watch the showcase video on
+were executed on an ephemeral NVIDIA RTX A6000 host (`<ephemeral-instance>`,
+`massedcompute_A6000_plus`: RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07,
+CUDA 12.8, PyTorch/LibTorch 2.8.0, g++ 11.4, Release build with `-Werror`). The host was
+deleted after copying evidence; raw logs and JSON are in `evidence/sequence_showcase/`. Earlier
+17-pair sequence evidence was purged from Git history and is kept outside Git as
+`sequence_evidence_pack_legacy_17pairs.tar.gz`. Generated showcase media and raw archives are
+kept outside Git; watch the showcase video on
 [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 
 For how these engineering parity/latency benchmarks differ from the paper's Appendix C
@@ -41,8 +41,7 @@ missing representations, empty comparisons, non-finite outputs, or threshold bre
 writes `passed`, `thresholds`, and `failures` into `parity_long_sequences.json`
 (`passed=True`, failures=[]). Evidence:
 `parity_long_sequences.json`, `parity_long_sequences.log`; upstream references were collected
-for the local validation archive `long_sequence_evidence_pack.tar.gz` (not committed to Git
-and not distributed through a GitHub release).
+for the local validation archive `long_sequence_evidence_pack.tar.gz` (kept outside Git).
 
 | Domain | Pairs | `flow2d` MAE px | EPE2D px | `inverse_depth_change` MAE (1/m) | `flow3d` MAE m | `depth2` MAE m |
 |---|---:|---:|---:|---:|---:|---:|
@@ -130,12 +129,10 @@ Tracked evidence under `evidence/sequence_showcase/`: `sequence_showcase_manifes
 `validation_log.txt`, `unit_tests.log`, `long_infer.log`, `long_output_sanity.json`,
 `parity_long_sequences.json`, and benchmark JSONs/logs.
 
-Generated media and raw archives are kept outside Git and are not published as GitHub release
-assets. Watch the
+Generated media and raw archives are kept outside Git. Watch the
 [showcase video on YouTube](https://www.youtube.com/watch?v=bB128nS1a-U); the local
 `long_sequence_evidence_pack.tar.gz` archive (raw outputs for representative pairs, upstream
-parity references, logs/JSONs) is not distributed through a release. Its SHA-256 is in
-`validation_log.txt`.
+parity references, logs/JSONs) is kept outside Git. Its SHA-256 is in `validation_log.txt`.
 
 Example C++ GPU benchmark command:
 

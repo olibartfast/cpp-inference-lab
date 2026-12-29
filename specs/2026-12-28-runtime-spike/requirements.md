@@ -55,7 +55,7 @@ inference runtime/export boundary before any parallel writer work begins.
 - Reference oracle script compiles under `python3 -m py_compile`; its real run is recorded as
   passed only when executed with upstream PyTorch and the checkpoint.
 - `docs/pipeline-contract.md` clearly separates frozen upstream behavior from the frozen
-  runtime/graph-boundary decision (LibTorch C++ baseline; ONNX Runtime/TensorRT core hybrid
-  rejected in Wave 0, see V-8).
-- `validation.md` records actual commands/results and explicitly lists remaining limitations
-  and the documented R-6 hybrid-comparison deviation.
+  runtime/graph-boundary decision (LibTorch C++ baseline; ONNX Runtime hybrid compared in
+  V-8 and not selected, see V-8).
+- `validation.md` records actual commands/results, including the bounded ONNX Runtime hybrid
+  comparison (R-6), and explicitly lists remaining limitations.

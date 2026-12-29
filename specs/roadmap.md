@@ -14,10 +14,13 @@ Status values: `idea` · `planned` · `in progress` · `done` · `blocked` · `d
   `docs/pipeline-contract.md` §5 and `specs/tech-stack.md`; C++ LibTorch parity and
   latency/memory comparison evidence recorded; all ephemeral Brev instances deleted
   (`brev ls` empty).
-- **Decision:** LibTorch C++ baseline selected as core runtime; ONNX Runtime/TensorRT core
-  hybrid rejected for Wave 0 after the bounded export feasibility probe
-  (`evidence/wave0/onnx_export_feasibility.log`, V-8 in validation.md). Optional ONNX Runtime
-  depth pre-stage remains separate and unchanged.
+- **Decision:** LibTorch C++ baseline selected as core runtime after a bounded ONNX Runtime
+  hybrid prototype (exported encoder/update/mask subgraphs + C++/CUDA loops) was compared on
+  the demo pair: hybrid 3829 ms vs baseline 927 ms, host RSS 3019 vs 1720 MiB, GPU peak 6842
+  vs 4194 MiB, both matching the golden fixture; full-model ONNX export remains blocked by
+  `aten::linalg_solve_ex`. Evidence: `evidence/wave0/onnx_export_feasibility.log`,
+  `evidence/wave0/hybrid_comparison/`, V-8 in validation.md. Optional ONNX Runtime depth
+  pre-stage remains separate and unchanged.
 - **Evidence:** `specs/2026-12-28-runtime-spike/validation.md`, `evidence/showcase/`,
   `evidence/sequence_showcase/`, `docs/benchmarks.md`.
 
@@ -46,10 +49,11 @@ Status values: `idea` · `planned` · `in progress` · `done` · `blocked` · `d
 
 - **BF16 runtime tier:** add after FP32 parity, against a BF16 PyTorch reference with separate
   tolerances.
-- **ONNX Runtime/TensorRT core hybrid and TensorRT optimization:** deferred by the Wave 0
-  LibTorch decision (export blocker `aten::linalg_solve_ex`, native solver/loop work, and
-  unavailable TensorRT on the spike host); revisit only with a new dated packet and bounded
-  ephemeral GPU engine-build runbook.
+- **ONNX Runtime/TensorRT core hybrid and TensorRT optimization:** ONNX Runtime hybrid
+  prototype was benchmarked and was 4.13× slower/heavier than LibTorch C++ (see validation
+  V-8); TensorRT provider libraries were not installed, so TensorRT optimization remains
+  deferred. Revisit only with a new dated packet and bounded ephemeral GPU engine-build
+  runbook.
 - **Statistical benchmark accuracy (EDD):** add only if work moves beyond port parity to
   evaluating or changing accuracy across KITTI, Spring, ADT-Flow, Dynamic Replica, Panoptic
   Studio, or DROID-Flow.

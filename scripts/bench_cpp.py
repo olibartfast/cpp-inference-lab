@@ -12,7 +12,7 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--no-fusion", action="store_true")
-    ap.add_argument("--out-dir", default="$WORK/bench_out")
+    ap.add_argument("--out-dir", default="bench_out")
     args = ap.parse_args()
     jobs = json.loads(Path(args.jobs).read_text())
     results = {}

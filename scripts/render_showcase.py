@@ -497,10 +497,10 @@ def blend(a, b, alpha):
     return (a.astype(np.float32) * (1.0 - alpha) + b.astype(np.float32) * alpha).astype(np.uint8)
 
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "$WORK/showcase_out"
-    base_dir = sys.argv[2] if len(sys.argv) > 2 else "$WORK/stage"
-    video_path = sys.argv[3] if len(sys.argv) > 3 else "$WORK/showcase_out/foundationflow_cpp_showcase.mp4"
-    log_path = sys.argv[4] if len(sys.argv) > 4 else "$WORK/showcase_infer.log"
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else "showcase_out"
+    base_dir = sys.argv[2] if len(sys.argv) > 2 else "stage"
+    video_path = sys.argv[3] if len(sys.argv) > 3 else "showcase_out/foundationflow_cpp_showcase.mp4"
+    log_path = sys.argv[4] if len(sys.argv) > 4 else "showcase_infer.log"
     timings = parse_timings(log_path)
     print("timings", timings, flush=True)
 

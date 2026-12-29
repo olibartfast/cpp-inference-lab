@@ -299,9 +299,9 @@ def load_frame(input_dir, idx):
 
 
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "$WORK/long_out"
-    base_dir = sys.argv[2] if len(sys.argv) > 2 else "$WORK/long_seq"
-    video_path = sys.argv[3] if len(sys.argv) > 3 else "$WORK/long_out/foundationflow_cpp_long_sequence_showcase.mp4"
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else "long_out"
+    base_dir = sys.argv[2] if len(sys.argv) > 2 else "long_seq"
+    video_path = sys.argv[3] if len(sys.argv) > 3 else "long_out/foundationflow_cpp_long_sequence_showcase.mp4"
     log_path = sys.argv[4] if len(sys.argv) > 4 else ""
     bench_path = sys.argv[5] if len(sys.argv) > 5 else ""
     timings = parse_timings(log_path)

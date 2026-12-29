@@ -33,15 +33,17 @@ Every primary or subagent session must follow:
 - established the offline upstream reference oracle — executed against pinned upstream and
   the gated checkpoint (`tests/fixtures/demo_640_fp32`);
 - frozen the graph/runtime boundary and tensor contracts in `docs/pipeline-contract.md` —
-  LibTorch C++ baseline selected as core runtime; ONNX Runtime/TensorRT core hybrid rejected
-  for Wave 0 after the bounded export feasibility probe; optional ONNX Runtime depth pre-stage
-  remains separate;
+  LibTorch C++ baseline selected as core runtime after an ONNX Runtime hybrid prototype
+  (exported encoder/update/mask subgraphs + C++/CUDA loops) was benchmarked at 3829 ms vs
+  927 ms and higher host/GPU memory; optional ONNX Runtime depth pre-stage remains separate;
 - passed the FP32 demo-pair reference run and runtime comparison — CPU FP32 `flow2d` MAE
   `1.97e-6 px`; ephemeral A6000 CUDA FP32 six-pair parity `1.71e-4 px` MAE, geometric-mean
-  `1.17×` vs upstream PyTorch with latency/memory recorded; ephemeral Brev instances deleted
+  `1.17×` vs upstream PyTorch with latency/memory recorded; bounded hybrid comparison
+  evidence in `evidence/wave0/hybrid_comparison/`; all ephemeral Brev instances deleted
   (`brev ls` empty).
 
-Active packet: `specs/2026-12-28-runtime-spike/` (V-1..V-8 PASS). Wave 1+ tasks in
+Active packet: `specs/2026-12-28-runtime-spike/` (V-1..V-8 PASS, including the R-6 ONNX
+Runtime hybrid comparison). Wave 1+ tasks in
 `specs/waves/current.md` remain pending and require a new dated packet to re-scope under the
 LibTorch decision before any worktree-isolated writers are launched.
 

@@ -48,9 +48,11 @@ pinned upstream PyTorch reference.
 ## Resolved Wave 0 questions
 
 - Runtime/export boundary and backend selection: resolved 2026-12-29 — LibTorch C++ baseline
-  selected as the core runtime; ONNX Runtime/TensorRT core hybrid rejected for Wave 0 after a
-  bounded export feasibility probe (see `specs/2026-12-28-runtime-spike/validation.md` V-8).
-  Optional ONNX Runtime depth pre-stage remains separate.
+  selected as the core runtime; an ONNX Runtime hybrid prototype (exported subgraphs +
+  C++/CUDA loops) was benchmarked on the demo pair and was 4.13× slower and used more
+  host/GPU memory, so it is not selected. Full-model ONNX export is blocked at
+  `aten::linalg_solve_ex` (see `specs/2026-12-28-runtime-spike/validation.md` V-8). Optional
+  ONNX Runtime depth pre-stage remains separate.
 - Gated `foundationflow_v1.pth` checkpoint access and ephemeral GPU validation: resolved —
   checkpoint was accessed locally, reference fixture `tests/fixtures/demo_640_fp32` generated,
   and bounded NVIDIA Brev A6000 runs recorded latency/parity/memory evidence and were deleted

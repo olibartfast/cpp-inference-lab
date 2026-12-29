@@ -2,10 +2,11 @@
 
 Spec: `specs/2026-12-28-runtime-spike/requirements.md`
 
-Status: **complete — closed 2026-12-29.** All steps below are done; step 6 used the bounded
-ONNX export feasibility probe to reject the core hybrid and selected the LibTorch C++ baseline,
-with the chosen-runtime FP32 demo/GPU comparison recorded in `validation.md` V-8 (the literal
-hybrid benchmark was not executed; documented deviation).
+Status: **complete — closed 2026-12-29.** All steps below are done; step 6 executed the
+bounded ONNX Runtime hybrid comparison (exported neural subgraphs + C++/CUDA loops/solvers)
+and the chosen-runtime FP32 demo/GPU comparison, recorded in `validation.md` V-8 and
+`evidence/wave0/hybrid_comparison/`; the LibTorch C++ baseline was retained because the
+hybrid was slower and heavier.
 
 ## Steps
 
@@ -42,11 +43,13 @@ hybrid benchmark was not executed; documented deviation).
 ## Risks / blockers (all resolved at Wave 0 closure)
 
 - `torch` and `cv2` are not installed in the current local Python environment — resolved via
-  `$HOME/da3-venv` for offline reference generation.
+  a local CPU PyTorch virtual environment for offline reference generation.
 - `foundationflow_v1.pth` is gated on Hugging Face and not present locally — resolved; local
   gated checkpoint and pinned upstream checkout were used for fixture/evidence generation.
 - No local NVIDIA GPU/`nvidia-smi` is available; the runtime comparison requires a bounded
   NVIDIA Brev run after checkpoint access is arranged — completed on ephemeral A6000 Brev
   instances; evidence copied locally and all instances deleted (`brev ls` empty).
-- No hybrid benchmarking was performed; the core ONNX Runtime/TensorRT hybrid was rejected
-  after the bounded export probe (V-8) and LibTorch C++ baseline evidence was recorded.
+- The bounded ONNX Runtime hybrid was benchmarked on the demo pair (3829 ms vs 927 ms
+  baseline, host RSS 3019 vs 1720 MiB, GPU peak 6842 vs 4194 MiB; V-8), so it was not selected
+  for the default runtime; TensorRT provider libraries were not installed and remain
+  deferred.

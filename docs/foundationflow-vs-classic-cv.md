@@ -152,7 +152,7 @@ Two different things are called “benchmark” in this repository:
 | GT / scored pixels | Official GT with benchmark-specific valid masks (e.g., DR dynamic/visibility, ADT rigid, DROID moving robot, KITTI/Spring sparse GT) | No GT in showcase; parity over all finite pixels; only legacy 3-pair Panoptic sample uses TAPVid tracks (505 points) |
 | Metrics | SF outliers (KITTI/Spring), EPE2D/EPE3D/<1 px with per-pixel except DR pair→sequence and Panoptic video aggregation | Parity MAE/EPE vs PyTorch (not GT), latency, memory, finite checks |
 | Baselines | External learned methods with same depth; classical/optical-flow lifting comparisons reported | Only upstream PyTorch FoundationFlow reference and CPU/GPU timings; no classical CV baseline implemented or run here |
-| Reproduction cost | Large/gated datasets and tools (FoundationStereo, Spring 95 GB, ADT-Flow gated 64.5 GB, DR 26 GB, MegaSaM/TAPIP3D, DROID MuJoCo/SAM2) | Ephemeral Brev run downloads only 30 s sequences and DA V2 depth; compact evidence + release archive |
+| Reproduction cost | Large/gated datasets and tools (FoundationStereo, Spring 95 GB, ADT-Flow gated 64.5 GB, DR 26 GB, MegaSaM/TAPIP3D, DROID MuJoCo/SAM2) | Ephemeral A6000 run downloads only 30 s sequences and DA V2 depth; compact tracked logs/JSON evidence |
 
 **Bottom line:** the paper's Appendix C is the authoritative accuracy evaluation and the source
 of the zero-shot numbers; this repository's benchmark is an implementation/parity and

@@ -1,6 +1,6 @@
 # Pipeline and Model Contract
 
-Status: **Frozen upstream behavior + frozen Wave 0 runtime decision (LibTorch C++ baseline,
+Status: **Frozen upstream behavior + runtime boundary decision (LibTorch C++ baseline,
 2026-12-29).**
 
 Upstream source is `nvidia-isaac/FoundationFlow` pinned at commit
@@ -212,7 +212,7 @@ only: KITTI 1242×375 `0.489 s` FP32 / `0.271 s` BF16 / `0.175 s` BF16+compile; 
 `3.225 s` FP32 / `1.220 s` BF16 / `0.903 s` BF16+compile. Do not treat these as C++ results;
 record C++ timings separately on the target GPU.
 
-## 5. Runtime and graph boundary — **frozen Wave 0 decision (2026-12-29)**
+## 5. Runtime and graph boundary — **LibTorch C++ baseline selected (2026-12-29)**
 
 **Selected core runtime: LibTorch C++ baseline.** The C++ engine in `src/models/**` executes the
 pinned upstream graph with LibTorch/ATen on CPU or CUDA (`FoundationFlow::from_pretrained(path,
@@ -220,20 +220,28 @@ pinned upstream graph with LibTorch/ATen on CPU or CUDA (`FoundationFlow::from_p
 Python at inference time. The optional runtime depth pre-stage (`DepthFrontend`, ONNX Runtime)
 is separate from this core and leaves the RGB-D contract unchanged.
 
-**ONNX Runtime/TensorRT core hybrid: not selected for Wave 0.** The bounded export feasibility
-probe (`evidence/wave0/onnx_export_feasibility.log`) shows that full-model ONNX export fails at
-`aten::linalg_solve_ex` (unsupported in tested opsets 17/20), from the rigid-prior Gauss-Newton
-solver; the hybrid would also need native C++/CUDA implementations of the recurrent decoder
-loop, correlation lookup, robust rigid fit, and seeded float64 camera-motion fusion, alongside
-exported neural subgraphs. That is Wave 1 T1/T2 scope, TensorRT is unavailable on the CPU
-spike host, and `specs/tech-stack.md` explicitly permits LibTorch-first when the hybrid split
-is not viable within the spike. No ONNX Runtime/TensorRT hybrid benchmark was executed; the
-bounded export feasibility probe and the chosen-runtime comparison below are the Wave 0
-runtime evidence. No core ONNX/TensorRT graph partition or exported tensor I/O names are
-therefore frozen or produced; the C++ stage/tensor boundaries above and FFW1 v2 container are
-the internal contracts.
+**ONNX Runtime/TensorRT hybrid comparison and decision.** Full-model ONNX export is blocked by
+`aten::linalg_solve_ex` in the rigid-prior Gauss-Newton solver (unsupported in tested opsets
+17/20; `evidence/wave0/onnx_export_feasibility.log`), so the hybrid candidate exports neural
+subgraphs and keeps the decoder loops/solvers in C++/CUDA. A bounded prototype of that split
+(`scripts/export_hybrid_onnx.py`, `apps/ff_hybrid_demo.cpp`) was compared with the LibTorch
+C++ baseline on the same 640×352 demo-pair golden output on an ephemeral RTX A6000:
 
-**Runtime comparison evidence (chosen runtime vs pinned upstream reference):**
+| Engine (CUDA FP32) | Median latency, 3 runs | Host max RSS | Peak GPU memory | `flow2d` MAE vs CPU golden |
+|---|---:|---:|---:|---:|
+| LibTorch C++ baseline | **927 ms** | **1720 MiB** | **4194 MiB** | 1.73e-4 px |
+| ONNX Runtime hybrid (exported encoder/update/mask subgraphs + C++/CUDA loops) | 3829 ms | 3019 MiB | 6842 MiB | 2.27e-4 px |
+
+Both engines produce finite outputs matching the golden fixture (baseline-vs-hybrid `flow2d`
+MAE 1.91e-4 px). The ONNX Runtime hybrid is 4.13× slower and heavier (the prototype also
+round-trips ORT inputs/outputs through host memory); the LibTorch C++ baseline remains the
+selected production runtime. TensorRT provider libraries were not installed in the
+comparison, so TensorRT optimization remains deferred. No ONNX graph partition or exported
+tensor I/O names are frozen as a production contract; the C++ stage/tensor boundaries above
+and FFW1 v2 container are the internal contracts. Evidence:
+`evidence/wave0/hybrid_comparison/` (runbook, parity JSON, logs, memory samples, manifest).
+
+**Runtime comparison evidence (selected runtime vs pinned upstream reference):**
 - CPU FP32 demo pair (`tests/fixtures/demo_640_fp32`, 640×352): C++ `flow2d` MAE `1.97e-6 px`
   against the pinned upstream reference (`evidence/showcase/parity_report.txt`).
 - Ephemeral A6000 CUDA FP32, six domain pairs (same inputs and intrinsics): C++ vs upstream
@@ -241,8 +249,7 @@ the internal contracts.
   (`evidence/sequence_showcase/parity_long_sequences.json`); warmed latency C++ 720–979 ms vs
   PyTorch FP32 849–1143 ms (geometric-mean **1.17×** speedup), C++ host RSS 1716–1718 MiB,
   PyTorch peak allocation 1955–2555 MiB (`docs/benchmarks.md`,
-  `evidence/sequence_showcase/bench_*.json`). The Brev instance was deleted after evidence
-  copy-back; no instance remains active.
+  `evidence/sequence_showcase/bench_*.json`).
 - Precision policy: FP32 is the reference tier. BF16 and TensorRT optimization are deferred
   until separately referenced and measured.
 

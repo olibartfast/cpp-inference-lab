@@ -135,7 +135,7 @@ Pass local model paths with `--depth-model`.
   `valid_iters` is baked into the graph: upstream `make_onnx.py`'s argparse default is 16 while
   the README example uses 20; the external wrapper exporter in
   `foundation-stereo-cpp-inference/scripts/export_onnx.py` defaults to 20 and accepts
-  `--valid-iters`. The recorded Brev validation exported with `--valid_iters 16`. Inputs are
+  `--valid-iters`. The recorded A6000 validation exported with `--valid_iters 16`. Inputs are
   `left` and `right` RGB float32 tensors `[1,3,H,W]` in `[0,255]` with fixed spatial
   dimensions; output `disp` is disparity in pixels at model resolution.
 - Preprocessing: matches upstream `scripts/run_demo_tensorrt.py` — direct resize of both
@@ -228,7 +228,7 @@ Local validation uses:
   Python to max 1.54e-5 m and the inline C++ depth to max 5.96e-6 m / mean 6.4e-8 m. Evidence:
   `evidence/depth_runtime/external_fetchcontent.log`. FoundationStereo was exercised with the
   synthetic stereo model in the external mode; no real FoundationStereo ONNX was retained
-  locally after the ephemeral Brev instance was closed, so no new real FoundationStereo CPU
+  locally after the ephemeral A6000 instance was closed, so no new real FoundationStereo CPU
   comparison was run for this external-mode record.
 - `tests/parity/depth_da2_real_check.py` — optional real Depth Anything V2 metric ONNX check
   comparing C++ runtime depth against Python ONNX Runtime (local CPU run on a real 320x180
@@ -253,6 +253,6 @@ Real-model validation (local CPU 2026-12-28 plus ephemeral A6000 GPU 2026-12-28/
   `ff_demo` and `ff_batch` outputs and depth maps in range 0.347–1.146 m. Versus CPU ONNX
   Runtime reference: mean abs depth diff 3.0e-4 m, with a localized max outlier of 0.335 m
   at one/few pixels (cross-provider CUDA vs CPU caveat); ONNX-vs-PyTorch disparity mean diff
-  0.0043 px, p99 0.018 px, max 2.28 px outlier. The ephemeral Brev instance was deleted after
+  0.0043 px, p99 0.018 px, max 2.28 px outlier. The ephemeral A6000 instance was deleted after
   copying evidence; scripts and logs are in `evidence/depth_runtime/real_models_local.log`
   and `evidence/depth_runtime/real_models_brev/`.
