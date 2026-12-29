@@ -1,0 +1,46 @@
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenCV: /usr (found version "4.5.4") found components: core imgproc imgcodecs
+-- OpenCV: 4.5.4 (/usr/include/opencv4)
+-- Found CUDA: $WORK/cuda (found version "12.8")
+-- Found CUDAToolkit: $WORK/cuda/include (found version "12.8.0")
+-- PyTorch: CUDA detected: 12.8
+-- PyTorch: CUDA nvcc is: $WORK/cuda/bin/nvcc
+-- PyTorch: CUDA toolkit directory: $WORK/cuda
+-- PyTorch: Header version is: 12.8
+-- Found Python: /usr/bin/python3.10 (found version "3.10.12") found components: Interpreter
+CMake Warning at $WORK/ffenv/lib/python3.10/site-packages/torch/share/cmake/Caffe2/public/cuda.cmake:140 (message):
+  Failed to compute shorthash for libnvrtc.so
+Call Stack (most recent call first):
+  $WORK/ffenv/lib/python3.10/site-packages/torch/share/cmake/Caffe2/Caffe2Config.cmake:86 (include)
+  $WORK/ffenv/lib/python3.10/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:68 (find_package)
+  cmake/Dependencies.cmake:26 (find_package)
+  CMakeLists.txt:16 (include)
+
+
+-- USE_CUDNN is set to 0. Compiling without cuDNN support
+-- USE_CUSPARSELT is set to 0. Compiling without cuSPARSELt support
+-- USE_CUDSS is set to 0. Compiling without cuDSS support
+-- USE_CUFILE is set to 0. Compiling without cuFile support
+-- Automatic GPU detection failed. Building for common architectures.
+-- Autodetected CUDA architecture(s): 5.0;8.0;8.6;8.9;9.0;9.0a;10.0;10.0a;10.1a;12.0;12.0a
+-- Added CUDA NVCC flags for: -gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_89,code=sm_89;-gencode;arch=compute_90,code=sm_90;-gencode;arch=compute_90a,code=sm_90a;-gencode;arch=compute_100,code=sm_100;-gencode;arch=compute_100a,code=sm_100a;-gencode;arch=compute_101a,code=sm_101a;-gencode;arch=compute_120,code=sm_120;-gencode;arch=compute_120a,code=sm_120a
+CMake Warning at $WORK/ffenv/lib/python3.10/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:22 (message):
+  static library kineto_LIBRARY-NOTFOUND not found.
+Call Stack (most recent call first):
+  $WORK/ffenv/lib/python3.10/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:125 (append_torchlib_if_found)
+  cmake/Dependencies.cmake:26 (find_package)
+  CMakeLists.txt:16 (include)
+
+
+-- Found Torch: $WORK/ffenv/lib/python3.10/site-packages/torch/lib/libtorch.so
+-- Torch:  ($WORK/ffenv/lib/python3.10/site-packages/torch/share/cmake/Torch)
+-- nlohmann_json: 3.10.5 (system package)
+-- GoogleTest: system package
+-- Configuring done
+-- Generating done
+-- Build files have been written to: $WORK/ff/build-engine

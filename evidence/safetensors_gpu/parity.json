@@ -1,0 +1,92 @@
+{
+  "fixture": "$WORK/assets/fixture",
+  "weights_format": "safetensors",
+  "outputs": {
+    "flow2d": {
+      "shape": [
+        352,
+        640,
+        2
+      ],
+      "finite": true,
+      "mae": 0.00017325960052281,
+      "median": 7.964298129081726e-05,
+      "max": 0.1285419464111328
+    },
+    "inverse_depth_change": {
+      "shape": [
+        352,
+        640
+      ],
+      "finite": true,
+      "mae": 5.524430523397035e-06,
+      "median": 7.152557373046875e-07,
+      "max": 0.0047735050320625305
+    },
+    "flow3d": {
+      "shape": [
+        352,
+        640,
+        3
+      ],
+      "finite": true,
+      "mae": 5.12926998286537e-07,
+      "median": 1.7881393432617188e-07,
+      "max": 0.006002187728881836
+    },
+    "depth2": {
+      "shape": [
+        352,
+        640
+      ],
+      "finite": true,
+      "mae": 6.995648370568895e-07,
+      "median": 2.384185791015625e-07,
+      "max": 0.006002187728881836
+    }
+  },
+  "batch_vs_demo": {
+    "flow2d": {
+      "mae": 0.0,
+      "max": 0.0,
+      "exact": true
+    },
+    "inverse_depth_change": {
+      "mae": 0.0,
+      "max": 0.0,
+      "exact": true
+    },
+    "flow3d": {
+      "mae": 0.0,
+      "max": 0.0,
+      "exact": true
+    },
+    "depth2": {
+      "mae": 0.0,
+      "max": 0.0,
+      "exact": true
+    }
+  },
+  "timing": {
+    "demo": {
+      "median_ms": 872,
+      "runs_ms": [
+        871,
+        872,
+        917
+      ]
+    }
+  },
+  "memory": {
+    "demo": {
+      "max_rss_mib": 1719.1,
+      "exit_status": 0,
+      "peak_gpu_mib": 4194
+    },
+    "batch": {
+      "max_rss_mib": 1708.8,
+      "exit_status": 0,
+      "peak_gpu_mib": 4158
+    }
+  }
+}
