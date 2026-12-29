@@ -1,7 +1,7 @@
 # FoundationStereo C++ Inference
 
-C++20 ONNX Runtime inference wrapper for
-[NVlabs/FoundationStereo](https://github.com/NVlabs/FoundationStereo) (`23-51-11` ViT-L stereo
+C++20 [ONNX Runtime][onnxruntime] inference wrapper for
+[NVlabs/FoundationStereo][upstream-repo] ([`23-51-11`][upstream-weights] ViT-L stereo
 checkpoint), exposing a small reusable CMake library plus a CLI.
 
 The library accepts rectified left/right `CV_8UC3` BGR images of equal size and a
@@ -14,34 +14,36 @@ and returns a `CV_32FC1` depth map in metres at the left frame resolution.
 positive baseline. The left image is the reference view; do **not** swap left and right. Upstream
 recommends lossless images (e.g. PNG) with horizontal epipolar lines. Model weights and exported
 ONNX files are not bundled; upstream FoundationStereo code and the `23-51-11` checkpoint are under
-NVIDIA's non-commercial license.
+[NVIDIA's non-commercial license][upstream-license].
 
 ## Inference contract (matches upstream ONNX/TRT README)
 
-The preprocessing matches upstream `scripts/run_demo_tensorrt.py`: both images are resized
-directly (without padding) to the exported fixed `(width, height)` with linear interpolation,
-converted BGR→RGB, and passed as float32 NCHW tensors in `[0, 255]` with no ImageNet
-normalization. The single output `disp` is disparity in pixels at the model resolution.
+The preprocessing matches [upstream's ONNX/TRT README][upstream-onnx-trt]
+([`scripts/run_demo_tensorrt.py`][upstream-run-demo-trt]): both images are resized directly
+(without padding) to the exported fixed `(width, height)` with linear interpolation, converted
+BGR→RGB, and passed as float32 NCHW tensors in `[0, 255]` with no ImageNet normalization. The
+single output `disp` is disparity in pixels at the model resolution.
 
 The C++ runtime executes one fixed-shape forward pass equivalent to upstream
 `test_mode=True`, `hiera=0`, with `valid_iters` baked into the exported ONNX graph. Upstream's
-hierarchical inference (`run_demo.py --hiera 1`) and `--scale` preprocessing are not implemented
-by this wrapper; choose the export/image resolution accordingly. Upstream's standalone `.plan`
-TensorRT engine builder is not included here; `--device tensorrt` selects ONNX Runtime's TensorRT
-execution provider on the ONNX graph. Validated against the official `23-51-11` checkpoint
-exported at 448×672.
+hierarchical inference ([`run_demo.py`][upstream-run-demo] `--hiera 1`) and `--scale`
+preprocessing are not implemented by this wrapper; choose the export/image resolution accordingly.
+Upstream's standalone `.plan` TensorRT engine builder is not included here; `--device tensorrt`
+selects ONNX Runtime's TensorRT execution provider on the ONNX graph. Validated against the
+official [`23-51-11`][upstream-weights] checkpoint exported at 448×672.
 
 ## Build
 
 Prerequisites:
 
 - Linux with a C++20 compiler (GCC or Clang)
-- CMake >= 3.21 (and Ninja if using `-G Ninja`)
-- OpenCV (`core`, `imgproc`, `imgcodecs`)
-- ONNX Runtime C++ SDK (`include/onnxruntime_cxx_api.h` and `lib/libonnxruntime.so`) when
-  `FOUNDATIONSTEREO_WITH_ONNX_RUNTIME=ON` (default); use the GPU package for `cuda`/`tensorrt`
-- GoogleTest (optional; fetched via CMake `FetchContent` if not installed locally when
-  `FOUNDATIONSTEREO_BUILD_TESTS=ON`)
+- [CMake][cmake] >= 3.21 (and [Ninja][ninja] if using `-G Ninja`)
+- [OpenCV][opencv] (`core`, `imgproc`, `imgcodecs`)
+- [ONNX Runtime C++ SDK][onnxruntime-releases] (`include/onnxruntime_cxx_api.h` and
+  `lib/libonnxruntime.so`) when `FOUNDATIONSTEREO_WITH_ONNX_RUNTIME=ON` (default); use the GPU
+  package for `cuda`/`tensorrt`
+- [GoogleTest][googletest] (optional; fetched via CMake `FetchContent` if not installed locally
+  when `FOUNDATIONSTEREO_BUILD_TESTS=ON`)
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -59,13 +61,14 @@ automatically). To compile only the preprocessing/postprocessing helpers without
 
 ## Model export (PyTorch + CUDA)
 
-1. Clone `NVlabs/FoundationStereo` and download its `23-51-11` checkpoint
-   (`cfg.yaml` + `model_best_bp2.pth`, SHA-256
+1. Clone [NVlabs/FoundationStereo][upstream-repo] and download its [`23-51-11`][upstream-weights]
+   checkpoint (`cfg.yaml` + `model_best_bp2.pth`, SHA-256
    `60e79bde9c6a00acea551625ff814fe06e5a6806e2c0c9829baee248de87c5f1`) into
-   `<checkout>/pretrained_models/23-51-11/` following its README.
-2. In an environment with PyTorch + CUDA and the FoundationStereo dependencies (matching
-   upstream's ONNX/TRT inference section; a cold `torch.hub` cache requires network access on the
-   first run):
+   `<checkout>/pretrained_models/23-51-11/` following its
+   [Model Weights instructions][upstream-weights].
+2. In an environment with [PyTorch][pytorch] + CUDA and the FoundationStereo dependencies (matching
+   [upstream's ONNX/TRT inference section][upstream-onnx-trt]; a cold `torch.hub` cache requires
+   network access on the first run):
 
 ```bash
 python scripts/export_onnx.py \
@@ -74,13 +77,14 @@ python scripts/export_onnx.py \
   --height 448 --width 672 --valid-iters 20
 ```
 
-The defaults mirror the upstream README ONNX command
+The defaults in [`scripts/export_onnx.py`](scripts/export_onnx.py) mirror the
+[upstream README ONNX command][upstream-onnx-trt]
 (`XFORMERS_DISABLED=1 python scripts/make_onnx.py ... --height 448 --width 672 --valid_iters 20`,
 opset 16): `--valid-iters` defaults to 20, `XFORMERS_DISABLED=1` is set by the script, and the
-`valid_iters` value is baked into the graph. (Upstream `make_onnx.py`'s argparse default is 16;
-pass `--valid-iters 16` if you want that value.) `--ckpt-dir`/`--ckpt_dir` accepts either the
-checkpoint directory (`cfg.yaml` + `model_best_bp2.pth`) or the checkpoint file path;
-`--output`/`--save-path`/`--save_path` are aliases. Pass `--skip-sha-check` if exporting a
+`valid_iters` value is baked into the graph. (Upstream [`make_onnx.py`][upstream-make-onnx]'s
+argparse default is 16; pass `--valid-iters 16` if you want that value.) `--ckpt-dir`/`--ckpt_dir`
+accepts either the checkpoint directory (`cfg.yaml` + `model_best_bp2.pth`) or the checkpoint file
+path; `--output`/`--save-path`/`--save_path` are aliases. Pass `--skip-sha-check` if exporting a
 checkpoint other than `23-51-11`.
 
 The script applies PyTorch 2.x compatibility patches in memory (`trust_repo=True` for
@@ -90,6 +94,8 @@ ONNX graph (with dynamic batch axis) taking `left`/`right` float32 RGB inputs in
 producing `disp` in pixels.
 
 ## CLI
+
+Source: [`apps/foundation_stereo_app.cpp`](apps/foundation_stereo_app.cpp).
 
 ```bash
 ./build/apps/foundation_stereo_app \
@@ -112,6 +118,8 @@ producing `disp` in pixels.
   with shape `(H, W)` matching the left image; masked or invalid pixels are `0.0`.
 
 ## C++ API
+
+Header: [`include/foundationstereo/foundation_stereo.hpp`](include/foundationstereo/foundation_stereo.hpp).
 
 ```cpp
 #include <foundationstereo/foundation_stereo.hpp>
@@ -138,9 +146,10 @@ cv::Mat disp_px = stereo->estimate_disparity(left_bgr, right_bgr);
 
 ## CMake FetchContent
 
-`src/CMakeLists.txt` exports the alias target `foundationstereo::foundation_stereo`.
-`FOUNDATIONSTEREO_BUILD_APPS` and `FOUNDATIONSTEREO_BUILD_TESTS` default to `OFF` when consumed as
-a subproject. Pin `GIT_TAG` to a commit SHA or tag for reproducible builds:
+[`src/CMakeLists.txt`](src/CMakeLists.txt) exports the alias target
+`foundationstereo::foundation_stereo`. `FOUNDATIONSTEREO_BUILD_APPS` and
+`FOUNDATIONSTEREO_BUILD_TESTS` default to `OFF` when consumed as a subproject. Pin `GIT_TAG` to a
+commit SHA or tag for reproducible builds:
 
 ```cmake
 include(FetchContent)
@@ -157,6 +166,22 @@ target_link_libraries(your_target PRIVATE foundationstereo::foundation_stereo)
 ## License
 
 The original code and documentation in this repository are released under the MIT License in
-[`LICENSE`](LICENSE). This does not change the terms of upstream NVlabs/FoundationStereo code or
-its `23-51-11` checkpoint, which are under NVIDIA's non-commercial license; no weights or generated
-media are stored in this repository.
+[`LICENSE`](LICENSE). This does not change the terms of upstream
+[NVlabs/FoundationStereo][upstream-repo] code or its `23-51-11` checkpoint, which are under
+[NVIDIA's non-commercial license][upstream-license]; no weights or generated media are stored in
+this repository.
+
+[cmake]: https://cmake.org/
+[googletest]: https://github.com/google/googletest
+[ninja]: https://ninja-build.org/
+[onnxruntime]: https://onnxruntime.ai/
+[onnxruntime-releases]: https://github.com/microsoft/onnxruntime/releases
+[opencv]: https://opencv.org/
+[pytorch]: https://pytorch.org/
+[upstream-license]: https://github.com/NVlabs/FoundationStereo/blob/master/LICENSE
+[upstream-make-onnx]: https://github.com/NVlabs/FoundationStereo/blob/master/scripts/make_onnx.py
+[upstream-onnx-trt]: https://github.com/NVlabs/FoundationStereo#onnxtensorrttrt-inference
+[upstream-repo]: https://github.com/NVlabs/FoundationStereo
+[upstream-run-demo]: https://github.com/NVlabs/FoundationStereo/blob/master/scripts/run_demo.py
+[upstream-run-demo-trt]: https://github.com/NVlabs/FoundationStereo/blob/master/scripts/run_demo_tensorrt.py
+[upstream-weights]: https://github.com/NVlabs/FoundationStereo#model-weights
