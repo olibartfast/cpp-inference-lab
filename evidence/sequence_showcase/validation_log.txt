@@ -1,5 +1,5 @@
 === FoundationFlow 30 s real-sequence showcase validation log ===
-2026-12-28 · ephemeral NVIDIA Brev instance <ephemeral-instance> (id <ephemeral-instance-id>), deleted after copy-back
+2026-12-28 · ephemeral NVIDIA Brev instance, deleted after copy-back
 
 --- host / GPU / tools ---
 <ephemeral-host>
@@ -217,7 +217,7 @@ duration=201.600000
 size=29528642
 --- sha256 (remote-rendered artifacts) ---
 7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4
-2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  $WORK/long_out/sequence_showcase_manifest.json
+a9c774c4e4dc5100af8658e5a914719cb39830d2fe920367beb0e312753d817a  $WORK/long_out/sequence_showcase_manifest.json
 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg
 local sha256 video: 7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  evidence/sequence_showcase/foundationflow_cpp_long_sequence_showcase.mp4
 release archive sha256: 19e01b34f2a93d80206115a9fdf9118dc20d28452d6672261699dd317ede39ee  long_sequence_evidence_pack.tar.gz

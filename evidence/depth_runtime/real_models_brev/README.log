@@ -1,6 +1,6 @@
 === Real-depth-model validation on ephemeral NVIDIA Brev RTX A6000 (2026-12-28) ===
 
-Instance: `<ephemeral-instance>` (massedcompute_A6000_plus, RTX A6000 48 GB, driver 595.91.07,
+Instance: ephemeral Brev `massedcompute_A6000_plus` (RTX A6000 48 GB, driver 595.91.07,
 12 vCPU). It was deleted immediately after copying this evidence directory; `brev ls`
 confirmed no remaining instances.
 

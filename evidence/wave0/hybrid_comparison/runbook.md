@@ -7,7 +7,7 @@ NVIDIA Brev run.
 
 ## Environment
 
-- Ephemeral Brev instance: `<ephemeral-instance>`, id `<ephemeral-instance-id>`, type `massedcompute_A6000_plus`,
+- Ephemeral Brev instance: type `massedcompute_A6000_plus`,
   NVIDIA RTX A6000 48 GB, driver 595.91.07, CUDA 12.8, 12 vCPU, 62 GiB host RAM.
 - C++ build: Release, `-Werror`, LibTorch/PyTorch `2.8.0+cu128`, ONNX Runtime `1.28.0`
   CUDA 12 package with `CUDAExecutionProvider` (TensorRT provider libraries were not installed;
@@ -78,6 +78,6 @@ RSS came from `/usr/bin/time -v`. Raw logs/timing/memory/parity JSON are in this
 
 ## Teardown
 
-All evidence was copied locally before deletion. The `<ephemeral-instance>` instance was deleted
+All evidence was copied locally before deletion. The ephemeral Brev instance was deleted
 immediately after copy-back on 2026-12-29; `brev ls` was verified to show no active instances.
 No model weights or ONNX binaries are stored in Git.

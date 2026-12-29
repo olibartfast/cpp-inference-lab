@@ -111,7 +111,7 @@ size=2227905
 
 --- sha256 ---
 e86789d1deeb43877051bb46c8822c06677cdad0cbde7bfca9b0b0f5b73fdbf3  $WORK/showcase_out/foundationflow_cpp_showcase.mp4
-ae14b16cc83c23c0a3d724ecc3281b384bba75868c9486443476a4e2692a5d36  $WORK/showcase_out/showcase_manifest.json
+f9f7b21de0d7c98de5507022e20c2797c71a161c74629d2a70609f43c3598646  $WORK/showcase_out/showcase_manifest.json
 941dd7d4ba18c5d29f532c440732743e003db333dc91a8b49f5955517bfc1b47  $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
 
 --- output stats (all domains) ---

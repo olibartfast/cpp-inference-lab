@@ -2,8 +2,8 @@
 
 This page records what was measured on the C++ engine, what upstream reference numbers mean,
 and the exact commands/artifacts. The long-sequence parity, GPU, and fair CPU timing runs below
-were executed on an ephemeral NVIDIA RTX A6000 host (`<ephemeral-instance>`,
-`massedcompute_A6000_plus`: RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07,
+were executed on an ephemeral NVIDIA RTX A6000 host (`massedcompute_A6000_plus`:
+RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07,
 CUDA 12.8, PyTorch/LibTorch 2.8.0, g++ 11.4, Release build with `-Werror`). The host was
 deleted after copying evidence; raw logs and JSON are in `evidence/sequence_showcase/`. Earlier
 17-pair sequence evidence was purged from Git history and is kept outside Git as

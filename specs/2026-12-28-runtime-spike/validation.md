@@ -122,7 +122,7 @@ with ONNX Runtime while correlation, depth sampling, robust rigid fit, convex up
 camera-motion fusion stay in C++/CUDA using the existing `ff_inference_lib` (`ff_hybrid_demo`
 builds when both `FOUNDATIONFLOW_WITH_TORCH=ON` and `FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`).
 The hybrid was compared with the LibTorch C++ baseline on the same 640×352 demo-pair golden
-output in one bounded ephemeral Brev A6000 run (`<ephemeral-instance>`, id `<ephemeral-instance-id>`; RTX A6000 48 GB,
+output in one bounded ephemeral Brev A6000 run (RTX A6000 48 GB,
 driver 595.91.07, CUDA 12.8, PyTorch/LibTorch `2.8.0+cu128`, ONNX Runtime 1.28.0 CUDA 12
 package with `CUDAExecutionProvider`; TensorRT provider libraries were not installed, so the
 ONNX Runtime CUDA provider represents the ONNX Runtime/TensorRT candidate). Inputs:
@@ -147,7 +147,7 @@ ONNX Runtime CUDA provider represents the ONNX Runtime/TensorRT candidate). Inpu
   LibTorch CPU, 6.05 GiB max RSS.
 - Evidence copied before teardown: `evidence/wave0/hybrid_comparison/` (runbook, metadata,
   parity JSON, baseline/hybrid stdout/time logs, GPU memory samples, ONNX manifest, build and
-  unit-test logs). The `<ephemeral-instance>` Brev instance was deleted immediately after copy-back;
+  unit-test logs). The ephemeral Brev instance was deleted immediately after copy-back;
   `brev ls` verified no instances remain. No weights or ONNX binaries are stored in Git.
 
 ### Chosen-runtime FP32 demo-pair parity and runtime comparison
@@ -172,7 +172,7 @@ ONNX Runtime CUDA provider represents the ONNX Runtime/TensorRT candidate). Inpu
   `torch_gpu_fp32_bench.json`, `bench_summary.json`, `docs/benchmarks.md`).
 - CPU fair baseline (KITTI/DROID): C++ CPU median 21222/45188 ms vs PyTorch CPU 19104/42031 ms
   (`cpp_bench_cpu.json`, `torch_cpu_fp32_bench.json`).
-- Ephemeral Brev instance `<ephemeral-instance>` (id `<ephemeral-instance-id>`) was deleted after evidence
+- The ephemeral Brev instance was deleted after evidence
   copy-back; `brev ls` on 2026-12-29 reports no instances. The local host has no GPU.
 
 ### Final local gate checks (2026-12-29, CPU host)
@@ -341,9 +341,9 @@ video frames through the C++ engine:
 
 ## 30-second real-sequence showcase and review hardening (2026-12-28, third Brev run)
 
-A third ephemeral NVIDIA Brev run (`<ephemeral-instance>`, `massedcompute_A6000_plus`, RTX A6000 48 GB,
-12 vCPU, 62 GiB RAM, driver 595.91.07, CUDA 12.8, PyTorch/LibTorch 2.8.0+cu128, instance id
-`<ephemeral-instance-id>`) processed **30.0 s of real consecutive video per task** through the C++ engine
+A third ephemeral NVIDIA Brev run (`massedcompute_A6000_plus`, RTX A6000 48 GB,
+12 vCPU, 62 GiB RAM, driver 595.91.07, CUDA 12.8, PyTorch/LibTorch 2.8.0+cu128)
+processed **30.0 s of real consecutive video per task** through the C++ engine
 using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after copying evidence.
 
 - **Sequences processed:** 1,656 frames / **1,650
@@ -406,7 +406,7 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   `showcase-2026-12-28` GitHub Release was removed on 2026-12-29; the showcase video is on
   [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U)). The core ONNX Runtime/TensorRT
   hybrid was not selected; the Wave 0 gate is closed by V-8 with LibTorch C++ baseline evidence.
-- **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  preview_sequence_contact_sheet.jpg`
+- **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  foundationflow_cpp_long_sequence_showcase.mp4; a9c774c4e4dc5100af8658e5a914719cb39830d2fe920367beb0e312753d817a  sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  preview_sequence_contact_sheet.jpg`
 
 ## Runtime-switchable depth frontend (local validation, 2026-12-28)
 
