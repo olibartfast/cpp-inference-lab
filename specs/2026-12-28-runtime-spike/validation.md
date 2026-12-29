@@ -325,14 +325,13 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   transition frames = 32.27 s; intro 3.0 s + outro 5.0 s. Renderer only plays cached C++ dense
   outputs (no synthetic/interpolated model outputs).
 - **Example ffprobe:** `codec_name=h264; width=1280; height=720; pix_fmt=yuv420p; r_frame_rate=30/1; nb_frames=6048; duration=201.600000; size=29528642`
-- **Release archives:** `long_sequence_evidence_pack.tar.gz` (new compact raw-output/refs/logs
-  archive), `sequence_evidence_pack_legacy_17pairs.tar.gz`, and `showcase_evidence_pack.tar.gz`
-  were prepared for GitHub Release publication; large tarballs and generated media are ignored
-  in Git and purged from Git history by an owner-approved history rewrite. They were published
-  in the
-  [`showcase-2026-12-28` GitHub Release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28)
-  after owner release authorization (commit `5173141`); the release also carries the showcase
-  MP4s, contact sheets, and panel archives.
+- **Showcase media / archives:** `long_sequence_evidence_pack.tar.gz` (new compact
+  raw-output/refs/logs archive), `sequence_evidence_pack_legacy_17pairs.tar.gz`, and
+  `showcase_evidence_pack.tar.gz` were prepared locally; large tarballs and generated media are
+  ignored in Git and were purged from Git history by an owner-approved history rewrite after
+  being briefly published in the `showcase-2026-12-28` GitHub Release (commit `5173141`). That
+  release and its assets were removed on 2026-12-29 at owner request; the showcase video is now
+  hosted on [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U). No release assets remain.
 - **Unit tests (Brev build, `-Werror`):** **28/28 passed** (`unit_tests.log`); includes new
   weight-loader security/config tests, rejection of Fortran-order `.npy` and 8-bit depth PNG,
   16-bit depth loading, write-failure handling, tiny-input/intrinsics early rejection, duplicate
@@ -366,9 +365,10 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   memory; demo I/O rejects Fortran `.npy` and non-16-bit depth PNG and reports write failures;
   intrinsics/too-small input validation happens before inference; fusion uses a local generator;
   benchmarks now warm up before timing; parity evaluation is enforced; generated media and old
-  evidence archives were purged from Git history and published in the `showcase-2026-12-28`
-  GitHub Release. The core ONNX Runtime/TensorRT hybrid was not selected; the Wave 0 gate is
-  closed by V-8 with LibTorch C++ baseline evidence.
+  evidence archives were purged from Git history and are kept outside Git (the temporary
+  `showcase-2026-12-28` GitHub Release was removed on 2026-12-29; the showcase video is on
+  [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U)). The core ONNX Runtime/TensorRT
+  hybrid was not selected; the Wave 0 gate is closed by V-8 with LibTorch C++ baseline evidence.
 - **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  $WORK/long_out/sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg`
 
 ## Runtime-switchable depth frontend (local validation, 2026-12-28)

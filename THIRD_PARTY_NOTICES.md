@@ -40,12 +40,12 @@ before use or redistribution.
 | `scripts/showcase_depth.py`, depth maps in evidence outputs | Offline demo prep uses Depth Anything V2 Metric Small (`depth-anything/Depth-Anything-V2-Metric-{Indoor,Outdoor}-Small-hf`, Apache-2.0); model weights are not bundled. |
 
 Generated showcase media (MP4, JPG panels/contact sheets) and large raw-output evidence
-archives are not committed to Git and have been purged from Git history. The legacy archives
+archives are not committed to Git and have been purged from Git history; they are not
+distributed as GitHub release assets. The showcase video is hosted on
+[YouTube](https://www.youtube.com/watch?v=bB128nS1a-U). The legacy archives
 (`showcase_evidence_pack.tar.gz`, `sequence_evidence_pack_legacy_17pairs.tar.gz`) and the
-compact archive `long_sequence_evidence_pack.tar.gz` are distributed through the
-[`showcase-2026-12-28` GitHub Release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28).
-These archives remain subject to the same non-commercial research demonstration and
-source-dataset terms described above.
+compact archive `long_sequence_evidence_pack.tar.gz` remain subject to the same non-commercial
+research demonstration and source-dataset terms described above.
 
 The DROID demo pair (`assets/demo/` in upstream FoundationFlow; frames 158/159 of episode
 `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`, camera 29838012) is from the DROID dataset

@@ -6,11 +6,10 @@ were executed on an ephemeral NVIDIA Brev host (`<ephemeral-instance>`, `massedc
 RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07, CUDA 12.8, PyTorch/LibTorch
 2.8.0, g++ 11.4, Release build with `-Werror`). The instance was deleted after copying evidence;
 raw logs and JSON are in `evidence/sequence_showcase/`. Earlier 17-pair sequence evidence was
-purged from Git history and published as
-[`sequence_evidence_pack_legacy_17pairs.tar.gz`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/sequence_evidence_pack_legacy_17pairs.tar.gz)
-in the [`showcase-2026-12-28` release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28).
-Generated showcase media and raw archives are kept outside Git and distributed through that
-release.
+purged from Git history and is kept outside Git as `sequence_evidence_pack_legacy_17pairs.tar.gz`.
+Generated showcase media and raw archives are kept outside Git and are not published as GitHub
+release assets; watch the showcase video on
+[YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 
 For how these engineering parity/latency benchmarks differ from the paper's Appendix C
 accuracy evaluation benchmarks (and from a classical CV pipeline), see
@@ -42,10 +41,8 @@ missing representations, empty comparisons, non-finite outputs, or threshold bre
 writes `passed`, `thresholds`, and `failures` into `parity_long_sequences.json`
 (`passed=True`, failures=[]). Evidence:
 `parity_long_sequences.json`, `parity_long_sequences.log`; upstream references were collected
-for the validation archive
-[`long_sequence_evidence_pack.tar.gz`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/long_sequence_evidence_pack.tar.gz)
-(not committed to Git; published in the
-[`showcase-2026-12-28` release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28)).
+for the local validation archive `long_sequence_evidence_pack.tar.gz` (not committed to Git
+and not distributed through a GitHub release).
 
 | Domain | Pairs | `flow2d` MAE px | EPE2D px | `inverse_depth_change` MAE (1/m) | `flow3d` MAE m | `depth2` MAE m |
 |---|---:|---:|---:|---:|---:|---:|
@@ -133,15 +130,12 @@ Tracked evidence under `evidence/sequence_showcase/`: `sequence_showcase_manifes
 `validation_log.txt`, `unit_tests.log`, `long_infer.log`, `long_output_sanity.json`,
 `parity_long_sequences.json`, and benchmark JSONs/logs.
 
-Generated media and raw archives are kept outside Git and published in the
-[`showcase-2026-12-28` release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28):
-the [showcase video](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/foundationflow_cpp_long_sequence_showcase.mp4),
-[contact sheet](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/preview_sequence_contact_sheet.jpg),
-[panels](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/long_sequence_panels.tar.gz),
-and the
-[validation archive](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/long_sequence_evidence_pack.tar.gz)
-(raw outputs for representative pairs, upstream parity references, logs/JSONs). The archive's
-SHA-256 is in `validation_log.txt`.
+Generated media and raw archives are kept outside Git and are not published as GitHub release
+assets. Watch the
+[showcase video on YouTube](https://www.youtube.com/watch?v=bB128nS1a-U); the local
+`long_sequence_evidence_pack.tar.gz` archive (raw outputs for representative pairs, upstream
+parity references, logs/JSONs) is not distributed through a release. Its SHA-256 is in
+`validation_log.txt`.
 
 Example C++ GPU benchmark command:
 

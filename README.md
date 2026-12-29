@@ -16,13 +16,12 @@ target is the released `foundationflow_v1.pth` pipeline with no Python runtime a
   [specs/2026-12-28-runtime-spike/validation.md](specs/2026-12-28-runtime-spike/validation.md)
   V-8.
 - **Showcase:** a **30.0 s real-video-sequence showcase per task** (six domains, 1,656
-  consecutive source frames, 1,650 C++ pair inferences) is published in the
-  [`showcase-2026-12-28` GitHub Release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28)
-  — [watch/download the 3:21.6 MP4](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/foundationflow_cpp_long_sequence_showcase.mp4)
-  · [preview contact sheet](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/preview_sequence_contact_sheet.jpg)
+  consecutive source frames, 1,650 C++ pair inferences) is available as the
+  [3:21.6 showcase video on YouTube](https://www.youtube.com/watch?v=bB128nS1a-U)
   — with benchmark/parity evidence in [docs/benchmarks.md](docs/benchmarks.md) and tracked logs
   under [evidence/sequence_showcase](evidence/sequence_showcase/). All 1,650 pair outputs were
-  finite; generated media and raw outputs live in the release, not Git.
+  finite; generated media and raw outputs are kept outside Git and are not published as GitHub
+  release assets.
 - **Headline validation:** CPU FP32 demo fixture `flow2d` MAE **1.97e-6 px** vs pinned upstream
   ([parity report](evidence/showcase/parity_report.txt)); A6000 CUDA FP32 six-domain pair
   parity mean **1.71e-4 px**, C++ 720–979 ms/pair, geometric-mean **1.17×** vs upstream
@@ -43,7 +42,7 @@ target is the released `foundationflow_v1.pth` pipeline with no Python runtime a
 
 See:
 
-- [Showcase release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28) — MP4 videos, contact sheets, panels, and evidence packs
+- [Showcase video (YouTube)](https://www.youtube.com/watch?v=bB128nS1a-U) — 3:21.6 real-sequence showcase across six domains
 - [docs/showcase.md](docs/showcase.md) — C++ multi-domain video-sequence showcase, outputs, and provenance
 - [docs/depth-frontends.md](docs/depth-frontends.md) — runtime-switchable depth models (`precomputed`, DA V2, DA V3, FoundationStereo)
 - [docs/benchmarks.md](docs/benchmarks.md) — speedups, parity, Panoptic sample metric, memory, upstream reference metrics
@@ -55,8 +54,6 @@ See:
 - [docs/pipeline-contract.md](docs/pipeline-contract.md) — upstream inputs, outputs, stage map, and frozen runtime boundary
 - [docs/agent-harness.md](docs/agent-harness.md), [docs/methodology.md](docs/methodology.md), [docs/harness-spec/](docs/harness-spec/) — agent coordination and
   development-method records
-
-[![Long-sequence showcase contact sheet](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/preview_sequence_contact_sheet.jpg)](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28)
 
 ## Inference pipeline
 
@@ -253,9 +250,9 @@ see [reference/README.md](reference/README.md). Python is never required at C++ 
 The original C++ code in this repository is released under the MIT License in
 [LICENSE](LICENSE). FoundationFlow itself is an NVIDIA project; the upstream FoundationFlow
 code, checkpoint weights, and anything derived from them (e.g. tracked fixture manifests/logs
-under [tests/fixtures/](tests/fixtures/) and [evidence/](evidence/), plus generated media/raw
-outputs distributed through the showcase release) remain subject to NVIDIA's FoundationFlow
-license, reproduced in
+under [tests/fixtures/](tests/fixtures/) and [evidence/](evidence/), plus the showcase video
+hosted on [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U)) remain subject to NVIDIA's
+FoundationFlow license, reproduced in
 [LICENSES/FoundationFlow-NVIDIA-LICENSE.txt](LICENSES/FoundationFlow-NVIDIA-LICENSE.txt).
 Raw model outputs and generated media/archives are not tracked in Git; Git holds only
 manifests, logs, JSON/text evidence, and source. Other third-party code, model weights and
