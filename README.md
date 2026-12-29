@@ -28,7 +28,6 @@ YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 | A6000 CUDA FP32 parity (one showcase pair per domain, resized 640×152 / 640×360 / 512×512) | `flow2d` MAE mean **1.71e-4 px** (median 7.50e-5), EPE2D 2.91e-4 px, all 6 pairs pass ([JSON](evidence/sequence_showcase/parity_long_sequences.json)) |
 | A6000 CUDA FP32 latency & memory (same 6 pairs, 5 warmed runs) | C++ **720–979 ms/pair** vs upstream PyTorch FP32 849–1143 ms; geometric-mean **1.17×** speedup; C++ host RSS 1.7 GiB; PyTorch peak allocated 1.9–2.5 GiB ([benchmarks](docs/benchmarks.md)) |
 | CPU baseline (KITTI/DROID showcase pairs) | C++ 21.2 / 45.2 s vs PyTorch CPU 19.1 / 42.0 s (0.90–0.93×); CUDA is the practical path |
-| Showcase | 1,650 consecutive C++ CUDA FP32 pair inferences, 6 domains × 30.0 s, all finite; 3:21.6 video on [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U) |
 
 In the results below, **parity** means agreement with NVIDIA's official PyTorch
 implementation on the same inputs; **MAE** is mean absolute error and **EPE** is end-point
