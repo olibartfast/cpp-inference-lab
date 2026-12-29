@@ -17,7 +17,7 @@ and has no Python dependency at inference.
 
 **Showcase:** six 30.0 s task sequences drawn from real source clips (subsampled/concatenated
 where noted in [docs/showcase.md](docs/showcase.md); 1,656 source frames, 1,650 C++ CUDA pair
-inferences), all outputs finite — [watch the 3:21.6 video on
+inferences), all outputs finite — [watch the video on
 YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 
 ## Results
@@ -273,7 +273,7 @@ target_link_libraries(my_app PRIVATE foundationflow::inference)
 
 | Document | Contents |
 |---|---|
-| [Showcase video (YouTube)](https://www.youtube.com/watch?v=bB128nS1a-U) | 30.0 s per task across six real video sequences; [docs/showcase.md](docs/showcase.md) has provenance and rendering details |
+| [Showcase video (YouTube)](https://www.youtube.com/?v=bB128nS1a-U) | 30.0 s per task across six real video sequences; [docs/showcase.md](docs/showcase.md) has provenance and rendering details |
 | [docs/benchmarks.md](docs/benchmarks.md) | Agreement with NVIDIA's outputs, latency, memory, speedups, CPU baseline, upstream reference context |
 | [docs/depth-frontends.md](docs/depth-frontends.md) | Optional runtime depth estimation (`da2`, `da3`, `foundationstereo`), ONNX Runtime and native TensorRT 11 engine modes, and model contracts |
 | [docs/pipeline-contract.md](docs/pipeline-contract.md) | Inputs, outputs, preprocessing/postprocessing, stage map, runtime boundary |
