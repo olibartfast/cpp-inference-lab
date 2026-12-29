@@ -4,7 +4,7 @@ Host/toolchain:
   Linux x86_64, g++ 14.2/15.2 local toolchain, CMake/Ninja, Release, -Werror
   C++ binary: build-depth/ff_demo (LibTorch 2.8.0+cpu, ONNX Runtime 1.28.0 CPUExecutionProvider)
   The C++ depth backend uses CPUExecutionProvider for all runs in this file; a separate
-  ephemeral Brev GPU run (evidence/depth_runtime/real_models_brev/) covers CUDAExecutionProvider.
+  temporary cloud GPU GPU run (evidence/depth_runtime/real_models_gpu/) covers CUDAExecutionProvider.
 
 1) Depth Anything V2 Metric Indoor Small — real checkpoint export + C++ runtime
 
@@ -20,7 +20,7 @@ Export (local temp env, no repository changes, no network at C++ runtime):
 
 C++ runtime on a real 320x180 resize of the upstream DROID demo pair:
   ./build-depth/ff_demo \
-    --weights $HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.ffweights \
+    --weights $HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.safetensors \
     --image1 /tmp/opencode/real_depth_models/demo_320x180/image1.png \
     --image2 /tmp/opencode/real_depth_models/demo_320x180/image2.png \
     --intrinsics /tmp/opencode/real_depth_models/demo_320x180/intrinsics.txt \
@@ -52,7 +52,7 @@ Model: $HOME/.cache/da3-metric/da3metric-large-504.onnx (export log in cache; fi
 
 C++ runtime on full upstream FoundationFlow demo pair (1280x720):
   ./build-depth/ff_demo \
-    --weights $HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.ffweights \
+    --weights $HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.safetensors \
     --image1 $HOME/repos/FoundationFlow/assets/demo/image1.png \
     --image2 $HOME/repos/FoundationFlow/assets/demo/image2.png \
     --intrinsics $HOME/repos/FoundationFlow/assets/demo/intrinsics.txt \
@@ -78,12 +78,12 @@ Python ONNX Runtime reference vs C++ saved depth (tests/parity/depth_da3_real_ch
 
 3) FoundationStereo (real ViT-L 23-51-11 checkpoint)
   Not tested locally in this CPU-only environment because the official export script requires
-  CUDA and the checkpoint/export is large; covered by the ephemeral Brev GPU run in
-  evidence/depth_runtime/real_models_brev/.
+  CUDA and the checkpoint/export is large; covered by the temporary cloud GPU GPU run in
+  evidence/depth_runtime/real_models_gpu/.
 
 Limitations:
   - These local runs exercise CPU ONNX Runtime only; CUDAExecutionProvider verification is in
-    evidence/depth_runtime/real_models_brev/.
+    evidence/depth_runtime/real_models_gpu/.
   - Models/checkpoints were stored outside Git under /tmp/opencode or ~/.cache; no weights or
     ONNX binaries are added to the repository.
   - The 30-second showcase video has not been re-rendered with runtime depth backends.

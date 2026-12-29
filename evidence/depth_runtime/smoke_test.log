@@ -29,7 +29,7 @@ Build/test commands:
 Synthetic runtime-switching smoke test (no weights downloaded, no network):
   $HOME/da3-venv/bin/python tests/parity/depth_runtime_smoke.py \
     --ff-demo build-depth/ff_demo --ff-batch build-depth/ff_batch \
-    --weights <local-foundationflow_v1.ffweights> \
+    --weights <local-foundationflow_v1.safetensors> \
     --workdir /tmp/opencode/depth_runtime_smoke_test
   -> PASS: runtime depth backends switched across da2, da3, foundationstereo (ff_demo/ff_batch)
 
@@ -44,7 +44,7 @@ Checks performed by the smoke test:
   - precomputed 7-column workflow remains the default and is covered by existing unit tests
 
 Real DA3Metric-Large ONNX smoke check (local cached model, CPUExecutionProvider, no download):
-  ./build-depth/ff_demo --weights <local-foundationflow_v1.ffweights> \
+  ./build-depth/ff_demo --weights <local-foundationflow_v1.safetensors> \
     --image1 /tmp/opencode/depth_smoke/image1.png --image2 /tmp/opencode/depth_smoke/image2.png \
     --intrinsics /tmp/opencode/depth_smoke/intrinsics.txt --out-dir /tmp/opencode/depth_smoke/out_real_da3 \
     --device cpu --repeats 1 --depth-backend da3 \
@@ -61,7 +61,7 @@ Limitations:
   - This log records the synthetic smoke test and the earlier real DA3Metric-Large CPU check;
     full real-model DA2/DA3/FoundationStereo results are in
     `evidence/depth_runtime/real_models_local.log` and
-    `evidence/depth_runtime/real_models_brev/`.
+    `evidence/depth_runtime/real_models_gpu/`.
   - The existing showcase video was rendered with offline Depth Anything V2 Metric Small.
     FoundationStereo is stereo-only and does not apply to monocular Aria/Panoptic inputs.
   - No full 30-second showcase re-render was performed with runtime depth backends.

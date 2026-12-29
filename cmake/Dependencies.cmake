@@ -20,7 +20,7 @@ endif()
 find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
 message(STATUS "OpenCV: ${OpenCV_VERSION} (${OpenCV_INCLUDE_DIRS})")
 
-# --- LibTorch engine (optional in Wave 0; required for ff_demo) ---
+# --- LibTorch engine (optional; required for ff_demo) ---
 option(FOUNDATIONFLOW_WITH_TORCH "Build the LibTorch C++ FoundationFlow engine and ff_demo" OFF)
 if(FOUNDATIONFLOW_WITH_TORCH)
     find_package(Torch REQUIRED)

@@ -1,18 +1,18 @@
-# Requirements — Wave 0 Runtime/Export Spike and Scaffold
+# Requirements — Runtime Evaluation and Scaffold
 
-Spec: `specs/2026-12-28-runtime-spike/requirements.md` · Date: 2026-12-28
-Roadmap: Wave 0 · Branch: `main` (inline coordinator) · **Status: complete (closed 2026-12-29;
-see `validation.md` V-1..V-8)**
+Spec: `specs/2026-12-28-runtime-evaluation/requirements.md` · Date: 2026-12-28
+Roadmap: initial evaluation · Branch: `main` (inline maintainer) · **Status: complete (closed 2026-12-29;
+see `validation.md` checks 1-8)**
 
 ## Methodology
 
-- **Primary:** Demonstration-Driven Development against pinned upstream PyTorch outputs.
+- **Primary:** Demonstration-Driven Development against official upstream PyTorch outputs.
 - **Supporting:** TDD for specifiable C++ pre/post-processing and contracts; lightweight SDD
   through this packet and `validation.md`. See `docs/methodology.md`.
 
 ## Goal
 
-Produce a buildable C++ foundation and enough pinned upstream reference evidence to decide the
+Produce a buildable C++ foundation and enough official upstream reference evidence to decide the
 inference runtime/export boundary before any parallel writer work begins.
 
 ## In scope
@@ -28,20 +28,20 @@ inference runtime/export boundary before any parallel writer work begins.
 - [R-4] **Core postprocessing parity:** projective-flow backprojection with the 10× depth-ratio
   clamp and `SceneFlowResult` decoding (`flow2d`, `inverse_depth_change`, `flow3d`, `depth2`)
   matching upstream scaling and crop behavior.
-- [R-5] **Offline reference oracle:** script under `reference/` that runs pinned upstream
+- [R-5] **Offline reference oracle:** script under `reference/` that runs official upstream
   FoundationFlow on an RGB-D pair, saves final outputs and selected stage tensors plus a
   manifest with commit/checkpoint hashes and shapes. Python is offline only.
-- [R-6] **Runtime/export spike:** compare a LibTorch C++ baseline with an ONNX
+- **Runtime/export evaluation:** compare a LibTorch C++ baseline with an ONNX
   Runtime/TensorRT hybrid (exported neural subgraphs + C++/CUDA loops and solvers) on the same
-  demo-pair golden output; record latency and memory from a single bounded run. Any NVIDIA Brev
+  demo-pair reference output; record latency and memory from a single bounded run. Any cloud GPU
   instance is closed immediately after the run and evidence copied locally.
-- [R-7] **Parent gate:** record exact build/test commands, evidence, runtime decision,
-  assumptions, unresolved blockers, and update `specs/waves/current.md`.
+- [R-7] **Final verification:** record exact build/test commands, evidence, runtime decision,
+  assumptions, unresolved blockers, and update the project task plan.
 
 ## Out of scope
 
-- Full recurrent decoder/kernel implementation (Wave 1, after the runtime gate).
-- Producing real GPU parity numbers without the gated checkpoint and a PyTorch/CUDA or Brev
+- Full recurrent decoder/kernel implementation (next phase, after the runtime gate).
+- Producing real GPU parity numbers without the access-restricted checkpoint and a PyTorch/CUDA or cloud GPU
   environment.
 - Training, dataset generation, or benchmark-suite accuracy evaluation.
 
@@ -55,7 +55,7 @@ inference runtime/export boundary before any parallel writer work begins.
 - Reference oracle script compiles under `python3 -m py_compile`; its real run is recorded as
   passed only when executed with upstream PyTorch and the checkpoint.
 - `docs/pipeline-contract.md` clearly separates frozen upstream behavior from the frozen
-  runtime/graph-boundary decision (LibTorch C++ baseline; ONNX Runtime hybrid compared in
-  V-8 and not selected, see V-8).
+  runtime/graph-boundary decision (LibTorch C++ baseline; ONNX Runtime hybrid compared and
+  not selected).
 - `validation.md` records actual commands/results, including the bounded ONNX Runtime hybrid
-  comparison (R-6), and explicitly lists remaining limitations.
+  comparison, and explicitly lists remaining limitations.

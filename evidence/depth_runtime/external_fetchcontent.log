@@ -11,7 +11,7 @@ Environment:
   build-torch      (ONNX off): UnitTests passed (34 cases)
   build-depth      (ONNX on, inline frontend): UnitTests passed (34 cases)
 
-2) External FetchContent build (pinned sources via FETCHCONTENT_SOURCE_DIR_* overrides):
+2) External FetchContent build (fixed sources via FETCHCONTENT_SOURCE_DIR_* overrides):
   cmake -S . -B build-external-depth -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DFOUNDATIONFLOW_WITH_TORCH=ON -DFOUNDATIONFLOW_BUILD_TESTS=ON \
     -DFOUNDATIONFLOW_WERROR=ON -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON \
@@ -23,7 +23,7 @@ Environment:
   Synthetic runtime smoke test (tests/parity/depth_runtime_smoke.py, ff_demo + ff_batch):
     PASS: runtime depth backends switched across da2, da3, foundationstereo (ff_demo/ff_batch)
 
-3) Remote FetchContent pinned-commit check (fresh build, no source overrides):
+3) Remote FetchContent fixed-commit check (fresh build, no source overrides):
   FOUNDATIONFLOW_WITH_TORCH=OFF, FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON,
   FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON, FOUNDATIONFLOW_BUILD_TESTS=ON
   Result: configure + build + UnitTests passed (34 cases).
@@ -38,13 +38,13 @@ Environment:
     FoundationStereo:  be07f3ac6af678a330906833ff8857c9dcb62783 (exporter defaults/docs aligned with
                        NVlabs README: valid_iters=20 default, XFORMERS_DISABLED=1, single model instance)
   FoundationFlow Dependencies.cmake pins those commits and the remote FetchContent configure/build/test
-  was re-run after the pin update (pinned clone HEADs matched; UnitTests passed).
+  was re-run after the commit update (fixed clone HEADs matched; UnitTests passed).
 
 4) ONNX Runtime 1.21.0 CPU compatibility check:
   Inline build (ONNX on, external off, Torch off): build + UnitTests passed (34 cases).
   External build (ONNX on, external on, Torch off): build + UnitTests passed (34 cases).
 
-5) Real-model local CPU checks in external mode (from pinned external libraries):
+5) Real-model local CPU checks in external mode (from fixed external libraries):
   DA2 Metric Indoor Small ONNX (518x518), real 320x180 DROID demo frame:
     vs Python ONNX Runtime: max_abs_diff_m = 1.060963e-05 (limit 1e-3) PASS
     vs inline C++ build-depth depth1.npy: max_abs_diff = 0.0
@@ -52,12 +52,12 @@ Environment:
     vs Python ONNX Runtime: max_abs_diff_m = 1.537800e-05 (limit 1e-3) PASS
     vs inline C++ build-depth depth1.npy: max_abs_diff = 5.960464e-06,
     mean_abs_diff = 6.415881e-08 (preprocessing/float-rounding order difference)
-  FoundationStereo real ONNX was not retained locally after the ephemeral Brev instance was
+  FoundationStereo real ONNX was not retained locally after the temporary cloud GPU instance was
   closed; external mode was exercised with the synthetic stereo ONNX model in the smoke test.
 
 Limitations:
   - Local validation used CPUExecutionProvider only; no GPU run was repeated for this external
     FetchContent integration. The external libraries expose the same cpu/cuda/tensorrt provider
-    selection and were previously validated with cuDNN/CUDA on the ephemeral Brev run (inline
-    frontend evidence in evidence/depth_runtime/real_models_brev/).
+    selection and were previously validated with cuDNN/CUDA on the temporary cloud GPU run (inline
+    frontend evidence in evidence/depth_runtime/real_models_gpu/).
   - No model weights or ONNX files were committed.

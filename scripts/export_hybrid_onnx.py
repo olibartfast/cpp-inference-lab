@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the FoundationFlow neural subgraphs to ONNX for the Wave 0 ORT hybrid spike.
+"""Export the FoundationFlow neural subgraphs to ONNX for the ONNX Runtime hybrid prototype.
 
 Offline diagnostic/export tool only. Produces:
   - encoder ONNX: DINOv3 backbone + context pyramid + matching pyramid (fixed input size);

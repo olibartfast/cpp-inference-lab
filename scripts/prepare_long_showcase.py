@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare >=30 s real video sequences per FoundationFlow task (offline, on the Brev host).
+"""Prepare >=30 s real video sequences per FoundationFlow task (offline, on a cloud GPU host).
 
 Each task is represented by consecutive source frames over 30.0 s, mostly sampled at 10 Hz
 (301 frames -> 300 consecutive C++ pair inferences per task); Project Aria's public sample

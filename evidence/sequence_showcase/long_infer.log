@@ -1,5 +1,5 @@
 === Mon Dec 28 06:39:14 PM UTC 2026 starting kitti ===
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights (device cuda)
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors (device cuda)
 JOB kitti/pair_0000 inference_ms 1419
 JOB kitti/pair_0001 inference_ms 624
 JOB kitti/pair_0002 inference_ms 621
@@ -302,7 +302,7 @@ JOB kitti/pair_0298 inference_ms 622
 JOB kitti/pair_0299 inference_ms 620
 === Mon Dec 28 06:42:26 PM UTC 2026 finished kitti exit=0 ===
 === Mon Dec 28 06:42:26 PM UTC 2026 starting spring ===
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights (device cuda)
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors (device cuda)
 JOB spring/pair_0000 inference_ms 1599
 JOB spring/pair_0001 inference_ms 857
 JOB spring/pair_0002 inference_ms 857
@@ -605,7 +605,7 @@ JOB spring/pair_0298 inference_ms 937
 JOB spring/pair_0299 inference_ms 921
 === Mon Dec 28 06:46:56 PM UTC 2026 finished spring exit=0 ===
 === Mon Dec 28 06:46:56 PM UTC 2026 starting adt ===
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights (device cuda)
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors (device cuda)
 JOB adt/pair_0000 inference_ms 1932
 JOB adt/pair_0001 inference_ms 975
 JOB adt/pair_0002 inference_ms 976
@@ -1060,7 +1060,7 @@ JOB dynrep/pair_0298 inference_ms 1069
 JOB dynrep/pair_0299 inference_ms 1071
 === 2026-12-28 19:41 UTC finished dynrep exit=0 ===
 === Mon Dec 28 06:53:52 PM UTC 2026 starting panoptic ===
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights (device cuda)
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors (device cuda)
 JOB panoptic/pair_0000 inference_ms 1605
 JOB panoptic/pair_0001 inference_ms 857
 JOB panoptic/pair_0002 inference_ms 859
@@ -1363,7 +1363,7 @@ JOB panoptic/pair_0298 inference_ms 888
 JOB panoptic/pair_0299 inference_ms 902
 === Mon Dec 28 06:58:28 PM UTC 2026 finished panoptic exit=0 ===
 === Mon Dec 28 06:58:28 PM UTC 2026 starting droid ===
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights (device cuda)
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors (device cuda)
 JOB droid/pair_0000 inference_ms 1673
 JOB droid/pair_0001 inference_ms 903
 JOB droid/pair_0002 inference_ms 875

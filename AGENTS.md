@@ -39,10 +39,10 @@ Every primary or subagent session must follow:
 - passed the FP32 demo-pair reference run and runtime comparison — CPU FP32 `flow2d` MAE
   `1.97e-6 px`; ephemeral A6000 CUDA FP32 six-pair parity `1.71e-4 px` MAE, geometric-mean
   `1.17×` vs upstream PyTorch with latency/memory recorded; bounded hybrid comparison
-  evidence in `evidence/wave0/hybrid_comparison/`; all ephemeral Brev instances deleted
+  evidence in `evidence/runtime_comparison/hybrid_comparison/`; all ephemeral Brev instances deleted
   (`brev ls` empty).
 
-Active packet: `specs/2026-12-28-runtime-spike/` (V-1..V-8 PASS, including the R-6 ONNX
+Active packet: `specs/2026-12-28-runtime-evaluation/` (V-1..V-8 PASS, including the R-6 ONNX
 Runtime hybrid comparison). Wave 1+ tasks in
 `specs/waves/current.md` remain pending and require a new dated packet to re-scope under the
 LibTorch decision before any worktree-isolated writers are launched.

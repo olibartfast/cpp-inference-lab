@@ -1,8 +1,8 @@
 === FoundationFlow 30 s real-sequence showcase validation log ===
-2026-12-28 · ephemeral NVIDIA Brev instance, deleted after copy-back
+2026-12-28 · temporary cloud GPU instance, deleted after copy-back
 
 --- host / GPU / tools ---
-<ephemeral-host>
+<temporary-host>
 NVIDIA RTX A6000, 49140 MiB, 595.91.07
 1 MiB, 49140 MiB
 cmake version 3.22.1
@@ -100,7 +100,7 @@ dynrep: wrote 301 depth maps in 5.1s
   }
 }
 
---- C++ build and unit tests (Brev Release, -Werror, LibTorch 2.8.0+cu128) ---
+--- C++ build and unit tests (cloud Release, -Werror, LibTorch 2.8.0+cu128) ---
 Running main() from ./googletest/src/gtest_main.cc
 [==========] Running 28 tests from 6 test suites.
 [----------] Global test environment set-up.
@@ -182,7 +182,7 @@ Running main() from ./googletest/src/gtest_main.cc
 [==========] 28 tests from 6 test suites ran. (98 ms total)
 [  PASSED  ] 28 tests.
 
---- long-sequence parity vs pinned upstream PyTorch CUDA FP32 (enforced thresholds) ---
+--- long-sequence parity vs upstream PyTorch CUDA FP32 (enforced thresholds) ---
 kitti/pair_0000 flow2d MAE 0.00071 EPE2D 0.00125 inv MAE 0.0 flow3d MAE 6e-05 depth2 MAE 0.0001
 spring/pair_0000 flow2d MAE 3e-05 EPE2D 5e-05 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
 adt/pair_0000 flow2d MAE 7e-05 EPE2D 0.00011 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
@@ -224,7 +224,7 @@ release archive sha256: 19e01b34f2a93d80206115a9fdf9118dc20d28452d6672261699dd31
 
 --- regenerated DROID fixture parity / random-weight parity ---
 FoundationFlow C++ vs upstream PyTorch reference (demo_640_fp32, 640x352, FP32)
-Fixture regenerated 2026-12-28 with pinned upstream 62f8dfb and checkpoint sha256 6e0717...6389
+Fixture regenerated 2026-12-28 with upstream 62f8dfb and checkpoint sha256 6e0717...6389
 Environment: Python 3.11.15, torch 2.8.0+cpu, device cpu, CPU LibTorch 2.8.0, Release build.
 flow2d: shape=(352, 640, 2) finite=True cpp_mean=0.330910 ref_mean=0.330910 MAE=1.97355e-06 median=1.02073e-06 p99=1.33514e-05 max=0.00145245 epe_mean=3.15916e-06 max_epe=0.00146542
 inverse_depth_change: shape=(352, 640) finite=True cpp_mean=-0.108954 ref_mean=-0.108954 MAE=6.49338e-08 median=1.57161e-09 p99=7.15256e-07 max=3.17842e-05
@@ -233,8 +233,8 @@ depth2: shape=(352, 640) finite=True cpp_mean=0.497908 ref_mean=0.497908 MAE=7.3
 random-weight parity: passed=True, threshold=0.001, seed=1234, max_abs_diff=1.068e-04, nan_mismatch=0
 
 --- review-hardening checks ---
-- CI workflow builds Torch engine with -Werror, runs 28 tests, and runs tests/parity/random_weights_parity.py against pinned upstream.
-- WeightStore: strict FFW1 v2 config and 466-key validation; overflow/bounds/alignment/overlap/duplicate rejection; GPU host staging buffer released (C++ GPU RSS ~1718 MiB).
+- CI workflow builds Torch engine with -Werror, runs 28 tests, and runs tests/parity/random_weights_parity.py against upstream.
+- Weight loader: strict safetensors config and 466-tensor key validation; malformed/truncated/duplicate/missing/unexpected input rejection; GPU host staging buffer released (C++ GPU RSS ~1718 MiB).
 - Demo I/O: rejects Fortran-order .npy and non-16-bit depth PNG; validates finite/nonzero intrinsics and >=4*coarsest_scale padded dimensions before inference; reports write failures.
 - Camera-motion fusion uses a local cloned generator (seed 0) without reseeding the global RNG; deterministic unit test added.
 - eval_parity.py enforces thresholds, missing refs, empty jobs, non-finite outputs, and exits nonzero on failure.
@@ -243,4 +243,4 @@ random-weight parity: passed=True, threshold=0.001, seed=1234, max_abs_diff=1.06
 --- important limitations ---
 - Showcase outputs use offline Depth Anything V2 Metric Small depth and resized inputs; they are not the official paper Appendix C benchmark inputs/GT and no accuracy/leaderboard metric is claimed.
 - Time/memory table uses one warmed pair per domain (pair_0000); manifest and long_infer.log record all 1,650 per-pair timings.
-- The Brev host was ephemeral and was deleted after copy-back; remote state does not survive.
+- The cloud host was temporary and was deleted after copy-back; remote state does not survive.

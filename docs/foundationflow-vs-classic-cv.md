@@ -61,7 +61,7 @@ The rigid-fit and fusion stages look classical in isolation, but they do not rep
 network: FoundationFlow predicts dense flow and inverse-depth change jointly, using rigid motion
 as a strong inductive bias. The core still consumes depth as an input; optional runtime depth
 frontends (`da2`, `da3`, `foundationstereo`) can estimate it from RGB/stereo before the core,
-but `precomputed` depth remains the default and is the pinned-parity path.
+but `precomputed` depth remains the default path used for reference comparisons.
 
 ## Practical differences
 
@@ -72,7 +72,7 @@ but `precomputed` depth remains the default and is the pinned-parity path.
 | Inputs | Two RGB frames + `K` for 2D flow; depth needed for 3D flow/depth2 | Two RGB frames + two metric depth maps + `K`; missing/zero/NaN depth follows upstream semantics |
 | Output contract | Can be made identical (`flow2d`, `inverse_depth_change`, `flow3d`, `depth2`) | Same four dense outputs via `SceneFlowResult` / `ff_demo` / `ff_batch` |
 | Hardware | CPU-friendly, often low memory at modest resolution | CPU LibTorch works but is slow; CUDA is the practical path |
-| Measured latency (this repo, A6000, resized pair_0000) | Not implemented/benchmarked here | **720–979 ms/pair** GPU FP32 across the six domains; **21.2 s** (KITTI) / **45.2 s** (DROID) CPU; host RSS 1.7 GiB GPU, 3.2–3.8 GiB CPU |
+| Measured latency (this repo, A6000, resized first pair) | Not implemented/benchmarked here | **720–979 ms/pair** GPU FP32 across the six domains; **21.2 s** (KITTI) / **45.2 s** (DROID) CPU; host RSS 1.7 GiB GPU, 3.2–3.8 GiB CPU |
 | Debuggability | High: inspect features, residuals, inliers, thresholds | Lower: features/weights are opaque; C++ graph, weight loader, rigid fit, and fusion are inspectable |
 | Non-rigid / articulated motion | Hard: requires piecewise models or segmentation; global rigid fit breaks | Learned direct regression plus soft rigid prior; paper reports large gains on people/animals and articulated robots |
 | Textureless / occlusion / noise | Feature starvation, bad matches, depth-edge bleeding, rigid-fit local minima | Learned priors help with textureless/occlusion cases, but output still depends on input depth and calibration |
@@ -92,8 +92,8 @@ Two different things are called “benchmark” in this repository:
    Spring pairs on one RTX 6000 Ada, median after warm-up (0.55 s KITTI, 4.11 s Spring for
    FoundationFlow).
 2. **`docs/benchmarks.md` in this repo** is an **engineering parity, latency, and showcase
-   benchmark**: C++ vs the pinned upstream PyTorch implementation on identical inputs (CPU
-   fixture + random-weight CI test; 6 CUDA `pair_0000` pairs from the 30 s showcase),
+   benchmark**: C++ vs NVIDIA's official PyTorch implementation on identical inputs (CPU
+   fixture + random-weight CI test; 6 CUDA pairs from the start of each 30 s showcase sequence),
    5-warmed-run latency/peak-memory measurements on an RTX A6000, a fair CPU baseline, and a
    1,650-pair finite-output video showcase. It does **not** claim Appendix C accuracy or
    leaderboard numbers; the paper's published numbers are included there only as context.
@@ -117,8 +117,8 @@ Two different things are called “benchmark” in this repository:
   Dynamic Replica EPE2D **0.347 px**, EPE3D 1.48 mm, <1 px 95.27%; Panoptic EPE2D **1.148 px**,
   EPE3D 24.36 mm, <1 px 71.75%; DROID-Flow EPE2D **2.611 px**, EPE3D 3.26 mm, <1 px 42.04%.
   These are **against ground truth** on Appendix C's scored pixels.
-- **This repo's parity numbers** are **against the pinned upstream PyTorch implementation on
-  the same inputs**, not against GT. On the six new-showcase `pair_0000` inputs (CUDA FP32,
+- **This repo's parity numbers** are **against NVIDIA's official PyTorch implementation on
+  the same inputs**, not against GT. On the six pairs from the start of the new showcase sequences (CUDA FP32,
   A6000): `flow2d` MAE mean **1.71e-4 px** (median 7.50e-5), implementation EPE2D **2.91e-4
   px**, `inverse_depth_change` MAE 3.41e-7 1/m, `flow3d` MAE 1.15e-5 m, `depth2` MAE
   1.83e-5 m (`evidence/sequence_showcase/parity_long_sequences.json`). The JSON field named
@@ -130,7 +130,7 @@ Two different things are called “benchmark” in this repository:
 - **Showcase:** 1,650 consecutive C++ pair inferences (6 × 30.0 s real sequences); all four
   outputs finite; no accuracy metric is computed because the showcase uses DA V2 Metric Small
   depth and has no benchmark GT masks.
-- **Latency (this repo, RTX A6000 48 GB, pair_0000 resized, 5 warmed runs):** C++ CUDA
+- **Latency (this repo, RTX A6000 48 GB, resized first pair, 5 warmed runs):** C++ CUDA
   720–979 ms vs PyTorch CUDA FP32 849–1143 ms; geometric-mean speedup 1.17× vs PyTorch FP32,
   1.35× vs PyTorch BF16 (BF16 timings vary by domain); CPU LibTorch 21.2 s KITTI / 45.2 s
   DROID vs PyTorch CPU 19.1 s / 42.0 s (one warm-up + 3 timed runs).
@@ -152,7 +152,7 @@ Two different things are called “benchmark” in this repository:
 | GT / scored pixels | Official GT with benchmark-specific valid masks (e.g., DR dynamic/visibility, ADT rigid, DROID moving robot, KITTI/Spring sparse GT) | No GT in showcase; parity over all finite pixels; only legacy 3-pair Panoptic sample uses TAPVid tracks (505 points) |
 | Metrics | SF outliers (KITTI/Spring), EPE2D/EPE3D/<1 px with per-pixel except DR pair→sequence and Panoptic video aggregation | Parity MAE/EPE vs PyTorch (not GT), latency, memory, finite checks |
 | Baselines | External learned methods with same depth; classical/optical-flow lifting comparisons reported | Only upstream PyTorch FoundationFlow reference and CPU/GPU timings; no classical CV baseline implemented or run here |
-| Reproduction cost | Large/gated datasets and tools (FoundationStereo, Spring 95 GB, ADT-Flow gated 64.5 GB, DR 26 GB, MegaSaM/TAPIP3D, DROID MuJoCo/SAM2) | Ephemeral A6000 run downloads only 30 s sequences and DA V2 depth; compact tracked logs/JSON evidence |
+| Reproduction cost | Large/access-restricted datasets and tools (FoundationStereo, Spring 95 GB, ADT-Flow access-restricted 64.5 GB, DR 26 GB, MegaSaM/TAPIP3D, DROID MuJoCo/SAM2) | Short cloud A6000 run downloads only 30 s sequences and DA V2 depth; compact tracked logs/JSON evidence |
 
 **Bottom line:** the paper's Appendix C is the authoritative accuracy evaluation and the source
 of the zero-shot numbers; this repository's benchmark is an implementation/parity and
@@ -166,7 +166,7 @@ Appendix C pairs and reported metrics; that experiment is not part of this repos
 
 - FoundationFlow paper: <https://arxiv.org/html/2612.02196> — Table 2, Sec. 5.4/Fig. 6,
   Appendix C (Table S6, metrics C.1, benchmarks C.2–C.7), Appendix D (evaluation details).
-- Upstream code: <https://github.com/nvidia-isaac/FoundationFlow> pinned at
+- Upstream code: <https://github.com/nvidia-isaac/FoundationFlow> at commit
   `62f8dfbddf5872aba05513385640edcb49d37aca`.
 - Repo parity/performance details: [`docs/benchmarks.md`](benchmarks.md),
   [`docs/showcase.md`](showcase.md), [`docs/pipeline-contract.md`](pipeline-contract.md).

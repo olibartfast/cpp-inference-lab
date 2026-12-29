@@ -13,19 +13,18 @@ Fixed items change only with a recorded decision.
   inference time.
 - **Inputs:** OpenCV BGR `uint8` images, two depth maps in metres (`CV_32F`/`CV_64F`), and one
   shared pinhole intrinsics set `(fx, fy, cx, cy)` or 3x3 K.
-- **Upstream parity target:** `nvidia-isaac/FoundationFlow` pinned at commit
+- **Upstream parity target:** `nvidia-isaac/FoundationFlow` at commit
   `62f8dfbddf5872aba05513385640edcb49d37aca` unless a later packet records a new pin.
 - **License posture:** FoundationFlow code and weights are non-commercial research use; the
   frozen DINOv3 ViT-L/16 weights remain under the DINOv3 License. No weights are committed.
-- **GPU testing:** NVIDIA Brev is ephemeral. One bounded run at a time; copy evidence locally;
+- **GPU testing:** Cloud GPU testing is temporary. One bounded run at a time; copy evidence locally;
   close the instance immediately after the run, including on failure.
-- **Core runtime (Wave 0 decision, 2026-12-29):** LibTorch C++ baseline (FP32; CPU/CUDA device
-  selectable at runtime). An ONNX Runtime hybrid was prototyped and compared for the spike,
+- **Core runtime (decision, 2026-12-29):** LibTorch C++ baseline (FP32; CPU/CUDA device
+  selectable at runtime). An ONNX Runtime hybrid was prototyped and compared as a prototype,
   but is not selected: it was 4.13× slower and used more host/GPU memory than LibTorch C++.
 - **Weight format (decision, 2026-12-29):** safetensors, written offline by
-  `deploy/convert_checkpoint.py` and read in C++ with nlohmann/json for the header. It replaces the
-  repository-specific `FFW1` container used during Wave 0; tensor values are unchanged, so Wave 0
-  parity and benchmark evidence recorded with `FFW1` files still describes the same model.
+  `deploy/convert_checkpoint.py` and read in C++ with nlohmann/json. Tensor values are unchanged
+  from the original checkpoint, so all parity and benchmark evidence still describes the same model.
 - **Runtime depth frontend:** optional ONNX Runtime pre-stage (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`),
   separate from the core runtime; `precomputed` depth remains the default.
 
@@ -33,7 +32,7 @@ Fixed items change only with a recorded decision.
 
 - Public API in `include/foundationflow/`, implementation in `src/core/`; one library target
   `ff_inference_lib` with alias `foundationflow::inference`.
-- Backend-independent core types and preprocessing/postprocessing code first. The Wave 0
+- Backend-independent core types and preprocessing/postprocessing code first. This
   decision kept the LibTorch C++ baseline as the core runtime; any future graph/backend split
   would be defined by a new dated packet.
 - Upstream semantics are copied deliberately, not "improved": replicate padding, ImageNet
@@ -41,42 +40,41 @@ Fixed items change only with a recorded decision.
   and output scaling.
 - Data-oriented `std::vector<float>` buffers with explicit dimensions for initial core helpers;
   OpenCV types at the public I/O boundary.
-- GoogleTest unit tests deterministic and headless; golden/reference tests live under
-  verifier-owned paths (`reference/**`, `tests/parity/**`, `tests/fixtures/**`).
+- GoogleTest unit tests deterministic and headless; reference/reference tests live under
+  reference paths (`reference/**`, `tests/parity/**`, `tests/fixtures/**`).
 
-## Wave 0 decisions (frozen 2026-12-29)
+## Runtime decisions (frozen 2026-12-29)
 
 - **Runtime boundary:** **LibTorch C++ baseline** selected for the core (`src/models/**`,
   `FoundationFlow::predict`), using converted FP32 weights on CPU or CUDA. An ONNX Runtime hybrid
-  was implemented and benchmarked for the R-6 spike comparison: full-model ONNX export fails
+  was implemented and benchmarked for the runtime comparison: full-model ONNX export fails
   at `aten::linalg_solve_ex` (rigid-prior Gauss-Newton; opsets 17/20,
-  `evidence/wave0/onnx_export_feasibility.log`), so the prototype exports the neural subgraphs
+  `evidence/runtime_comparison/onnx_export_feasibility.log`), so the prototype exports the neural subgraphs
   (backbone/context/matching encoder, update block, mask head via
   `scripts/export_hybrid_onnx.py`) and keeps correlation, depth sampling, robust rigid fit,
   convex upsampling, and camera-motion fusion in C++/CUDA (`apps/ff_hybrid_demo.cpp`). On the
-  same 640×352 demo-pair golden output on an RTX A6000, the hybrid took **3829 ms** (3-run
+  same 640×352 demo-pair reference output on an RTX A6000, the hybrid took **3829 ms** (3-run
   median) vs LibTorch C++ **927 ms**, with host max RSS **3018.7 vs 1720.0 MiB** and peak GPU
-  memory **6842 vs 4194 MiB**; both produced finite outputs matching the golden fixture
-  (`flow2d` MAE 2.27e-4 vs 1.73e-4 px; `evidence/wave0/hybrid_comparison/`). The ONNX Runtime
+  memory **6842 vs 4194 MiB**; both produced finite outputs matching the reference fixture
+  (`flow2d` MAE 2.27e-4 vs 1.73e-4 px; `evidence/runtime_comparison/hybrid_comparison/`). The ONNX Runtime
   hybrid was 4.13× slower and heavier, so LibTorch C++ remains selected. TensorRT provider
   libraries were not installed for that comparison; TensorRT optimization is deferred.
 - **Backend default:** LibTorch C++ engine for core inference (`FOUNDATIONFLOW_WITH_TORCH=ON`
-  for `ff_demo`/`ff_batch`/engine; the default CMake build remains the no-Torch
-  preprocessing/postprocessing scaffold). ONNX Runtime is optional for the depth pre-stage
+  for `ff_demo`/`ff_batch`/engine; the default CMake build remains the Torch-free
+  preprocessing/postprocessing library). ONNX Runtime is optional for the depth pre-stage
   only (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`); one compile-time backend per binary. TensorRT
   core optimization is deferred.
-- **Precision policy:** FP32 is the validated reference tier (against the pinned upstream FP32
+- **Precision policy:** FP32 is the validated reference tier (against the upstream FP32
   reference). BF16 remains deferred until a BF16 upstream reference and separate tolerances
   are established.
 - **Graph partition and exported I/O contracts:** no core ONNX/TensorRT graph export is a
   frozen production contract. The C++ stage boundaries in `docs/pipeline-contract.md`
   (prepared NCHW images, scaled depths `(1,Hp,Wp)`, intrinsics `(1,4)`, DINOv3 layers
   4/11/17/23, matching/context pyramids, projective flow `(1,Hp,Wp,3)`, and safetensors
-  weights/config) are the frozen internal contracts. The spike's hybrid partition (encoder
+  weights/config) are the frozen internal contracts. The prototype's hybrid partition (encoder
   12 outputs, dynamic-shape update block inputs/outputs, dynamic mask head) is recorded in
-  `evidence/wave0/hybrid_comparison/hybrid_onnx_manifest.json` for reproducibility; full-model
-  export blocker and comparison details are in `specs/2026-12-28-runtime-spike/validation.md`
-  V-8.
+  `evidence/runtime_comparison/hybrid_comparison/hybrid_onnx_manifest.json` for reproducibility; full-model
+  export blocker and comparison details are in `specs/2026-12-28-runtime-evaluation/validation.md`.
 
 ## Explicit non-choices
 
@@ -85,7 +83,7 @@ Fixed items change only with a recorded decision.
 - No bundled model weights.
 - No multi-backend binary if backend libraries conflict at link/runtime; one compile-time
   backend per binary.
-- No fabricated GPU numbers or reliance on remote caches surviving a Brev instance.
+- No fabricated GPU numbers or reliance on remote caches surviving a temporary cloud instance.
 
 ## Cross-cutting constraints
 

@@ -52,7 +52,7 @@ sequences concatenated at native 30 fps (900 source frames = 30.0 s); the exact 
 intrinsics are decoded from `frame_annotations_valid.jgz` and scaled to 640×360. The earlier
 preview video was a promotional montage, so the final evidence uses continuous valid sequences.
 
-The offline depth input for every frame was produced on an ephemeral RTX A6000 host by Depth Anything V2 Metric Small
+The offline depth input for every frame was produced on an temporary cloud RTX A6000 host by Depth Anything V2 Metric Small
 (`depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf` for KITTI/Spring; indoor variant
 for Aria, Dynamic Replica, Panoptic, and DROID) using `scripts/showcase_depth_batch.py`. Depth
 Anything V2 is offline demo prep only; the C++ engine consumes the resulting metric depth maps.
@@ -78,11 +78,11 @@ exist; DA3Metric-Large covers all six domains as a monocular metric model.
 | DROID-Flow | 301 frames @ 10 Hz (60.0 fps source) | 300 | 30.0 s (3 video frames/pair) | 32.27 s | 871 ms / 265.2 s |
 | **Total** | **1,656 frames** | **1,650** | **6 × 30.0 s = 180.0 s** | **193.62 s** | **1413.8 s compute** |
 
-### Reproduction outline (ephemeral NVIDIA RTX A6000)
+### Reproduction outline (temporary cloud RTX A6000)
 
 The host (RTX A6000 48 GB, 12 vCPU, 62 GiB RAM, CUDA 12.8, PyTorch/LibTorch 2.8.0+cu128) was
 closed immediately after copying the compact evidence back locally. Input data was downloaded
-and prepped only on that ephemeral host; no remote state was assumed to survive.
+and prepped only on that temporary cloud host; no remote state was assumed to survive.
 
 ```bash
 source ~/env.sh
@@ -101,7 +101,7 @@ source ~/env.sh
          ~/stage/seq_inputs/panoptic ~/stage/seq_inputs/droid --batch-size 4
 
 # 3. Build the C++ engine (Release, -Werror) and run its tests
-#    (the original showcase run had 28 tests; the current suite has 34)
+#    (the original showcase run had 28 tests; the current suite has 36)
 cmake --build ~/ff/build-torch -j4
 ~/ff/build-torch/tests/unit_tests
 
@@ -126,20 +126,20 @@ cmake --build ~/ff/build-torch -j4
 
 - **Long-sequence parity (new inputs):** 6 pairs passed (`passed=True`, failures=[]): `flow2d` MAE mean **0.00017 px** (median 0.00007), EPE2D **0.00029 px**, `inverse_depth_change` MAE **3.41e-07 1/m**, `flow3d` MAE **1.15e-05 m**, `depth2` MAE **1.83e-05 m**.
 - **Regenerated DROID demo fixture parity (CPU FP32, 640×352):** after regenerating
-  `tests/fixtures/demo_640_fp32` from the pinned upstream commit/checkpoint,
+  `tests/fixtures/demo_640_fp32` from the recorded upstream commit and checkpoint,
   `evidence/showcase/parity_report.txt` records `flow2d` MAE **1.97e-6 px** (median 1.02e-6,
   p99 1.34e-5, max 1.45e-3), `inverse_depth_change` MAE 6.5e-8 1/m, `flow3d` MAE 6.6e-9 m,
   `depth2` MAE 7.4e-9 m. The earlier 0.0379 px value was a stale fixture that did not
-  reproduce against the current pinned upstream; the regenerated fixture matches C++ to
+  reproduce against the current upstream code; the regenerated fixture matches C++ to
   floating-point precision.
-- **Gated-weight-free upstream parity (CI):** `tests/parity/random_weights_parity.py` builds
-  the pinned upstream model with fixed random initialization, converts it to `.safetensors`, and
+- **Parity check without the restricted checkpoint (CI):** `tests/parity/random_weights_parity.py` builds
+  the official upstream model with fixed random initialization, converts it to `.safetensors`, and
   compares both fusion and no-fusion outputs including missing/NaN depth. Local run at seed
   1234: all 8 output comparisons passed, max absolute difference **1.07e-4**, identical NaN
   masks (`evidence/showcase/random_weights_parity.json`). CI runs this on every push/PR.
 - **Unit tests:** the showcase-run build passed 28/28 C++ tests. The current integrated build
-  adds 6 runtime depth-frontend tests and passes 34/34, including weight-loader hardening
-  (truncated/overflow/misaligned/overlapping/duplicate/missing/unexpected/config validation),
+  passes 36/36, including 6 runtime depth-model tests and weight-loader hardening
+  (malformed/truncated/duplicate/missing/unexpected/config validation),
   too-small input and intrinsics rejection, Fortran-order `.npy` rejection, 16-bit depth PNG
   enforcement, write-failure handling, and fusion local-RNG determinism. A synthetic ONNX
   smoke test (`tests/parity/depth_runtime_smoke.py`) verifies runtime switching among `da2`,

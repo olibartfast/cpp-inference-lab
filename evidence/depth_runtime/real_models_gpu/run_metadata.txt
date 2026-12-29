@@ -4,7 +4,6 @@ NVIDIA RTX A6000, 595.91.07, 49140 MiB, 48541 MiB
 [0;93m2026-12-28 23:23:12.342179492 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
 torch 2.8.0+cu128 cuda_available True device NVIDIA RTX A6000
 onnxruntime 1.23.2 providers ['TensorrtExecutionProvider', 'CUDAExecutionProvider', 'CPUExecutionProvider']
-941dd7d4ba18c5d29f532c440732743e003db333dc91a8b49f5955517bfc1b47  $WORK/foundationflow_v1.ffweights
 e994951688ccb2ba6b5a87155bdab2cc7905b01e2d51f46acb29aba56f95c3bd  $WORK/depth_anything_v2_metric_indoor_small.onnx
 13e5727d8cd7f1078e591d993f93b80050c6f512a8c0c3f9d1cdb9d39e8e1573  $WORK/da3metric-large-504.onnx
 7a10860c8066088eb496056aea2d09ddc60ca04ce12e6934aa69fe1e7afc1b34  $WORK/out/foundation_stereo.onnx

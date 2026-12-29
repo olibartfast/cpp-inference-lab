@@ -2,8 +2,8 @@
 
 C++20 inference port of [FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow)
 ([paper](https://arxiv.org/abs/2612.02196)) for dense 3D scene flow from two RGB-D frames.
-The engine runs the released `foundationflow_v1.pth` graph with LibTorch on CPU or CUDA,
-supports optional runtime ONNX depth frontends, and has no Python dependency at inference.
+The engine runs the released `foundationflow_v1.pth` model graph with LibTorch on CPU or CUDA,
+supports optional ONNX depth-estimation models at runtime, and has no Python dependency at inference.
 
 > **License and use restriction:** This project is not affiliated with or endorsed by NVIDIA.
 > The original C++ port code is MIT-licensed ([LICENSE](LICENSE)); upstream FoundationFlow
@@ -23,29 +23,33 @@ YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 
 | Check | Result |
 |---|---|
-| CPU FP32 demo pair (640×352, one pair) | `flow2d` MAE **1.97e-6 px** vs pinned upstream reference ([report](evidence/showcase/parity_report.txt)) |
-| A6000 CUDA FP32 parity (6 showcase `pair_0000` inputs, resized 640×152 / 640×360 / 512×512) | `flow2d` MAE mean **1.71e-4 px** (median 7.50e-5), EPE2D 2.91e-4 px, all 6 pairs pass ([JSON](evidence/sequence_showcase/parity_long_sequences.json)) |
+| CPU FP32 demo pair (640×352, one pair) | `flow2d` MAE **1.97e-6 px** vs NVIDIA's PyTorch reference ([report](evidence/showcase/parity_report.txt)) |
+| A6000 CUDA FP32 parity (one showcase pair per domain, resized 640×152 / 640×360 / 512×512) | `flow2d` MAE mean **1.71e-4 px** (median 7.50e-5), EPE2D 2.91e-4 px, all 6 pairs pass ([JSON](evidence/sequence_showcase/parity_long_sequences.json)) |
 | A6000 CUDA FP32 latency & memory (same 6 pairs, 5 warmed runs) | C++ **720–979 ms/pair** vs upstream PyTorch FP32 849–1143 ms; geometric-mean **1.17×** speedup; C++ host RSS 1.7 GiB; PyTorch peak allocated 1.9–2.5 GiB ([benchmarks](docs/benchmarks.md)) |
 | CPU baseline (KITTI/DROID showcase pairs) | C++ 21.2 / 45.2 s vs PyTorch CPU 19.1 / 42.0 s (0.90–0.93×); CUDA is the practical path |
 | Showcase | 1,650 consecutive C++ CUDA FP32 pair inferences, 6 domains × 30.0 s, all finite; 3:21.6 video on [YouTube](https://www.youtube.com/watch?v=bB128nS1a-U) |
 
+In the results below, **parity** means agreement with NVIDIA's official PyTorch
+implementation on the same inputs; **MAE** is mean absolute error and **EPE** is end-point
+error.
+
 Caveats for the results table:
 
-- The C++ engine is **FP32-only** today. Upstream defaults to BF16 and supports `torch.compile`
+- The C++ engine is **FP32-only** (32-bit floating point) today. Upstream defaults to BF16 (16-bit bfloat16) and supports `torch.compile`
   plus an optional compiled CUDA correlation extension; the C++ port uses the grid-sample
   correlation fallback, and no BF16/TensorRT core tier exists yet.
 - The 1.17× comparison is against upstream PyTorch **FP32 using the slower grid-sample
   correlation fallback**, not the optional CUDA correlation kernel. In these benchmarks
   PyTorch BF16 was slower than FP32 on five of six domains, so that BF16 baseline was not used.
-- Each domain's latency is a single warmed pair (`pair_0000`) at resized showcase resolution
+- Each domain's latency is a single warmed pair (the first pair of each sequence) at resized showcase resolution
   (640×152, 640×360, or 512×512), not a full-resolution multi-pair average. See
   [docs/benchmarks.md](docs/benchmarks.md) for methodology, memory details, and upstream context.
 - CPU is slightly slower than PyTorch CPU (0.90–0.93×) and takes roughly 21–45 s per pair on
   the benchmarked host; CUDA is the practical inference path. `ff_demo` performs one
   unconditional warmup inference before `--repeats` timed runs, so a default `--repeats 1`
   invocation runs `predict()` twice.
-- Runtime ONNX depth frontends (`da2`, `da3`, `foundationstereo`) are an optional pre-stage;
-  `precomputed` metric depth remains the default and the pinned-parity path.
+- Runtime ONNX depth estimators (`da2`, `da3`, `foundationstereo`) are an optional pre-stage;
+  supplying your own metric depth (`precomputed`) remains the default path used for reference comparisons.
 
 ## Pipeline
 
@@ -136,7 +140,7 @@ ctest --test-dir build-depth --output-on-failure
 ```
 
 The inline depth frontend is the default (no FetchContent clone). Add
-`-DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON` to consume the pinned external
+`-DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON` to consume fixed-commit external
 DA2/DA3/FoundationStereo C++ libraries through FetchContent; local overrides are available via
 `FETCHCONTENT_SOURCE_DIR_{DEPTHANYTHINGV2_INFERENCE,DA3_INFERENCE,FOUNDATIONSTEREO_INFERENCE}`.
 See [docs/depth-frontends.md](docs/depth-frontends.md) for provider selection and model
@@ -151,7 +155,7 @@ cmake --preset debug-sanitizers && cmake --build build-san && ctest --test-dir b
 
 ### Get weights and sample data
 
-The weights are not bundled. Request access to the gated
+The weights are not bundled. Request access on the access-restricted
 [`nvidia/FoundationFlow`](https://huggingface.co/nvidia/FoundationFlow) model page, download
 `foundationflow_v1.pth`, convert it once offline to a `.safetensors` file with
 `deploy/convert_checkpoint.py`, and use upstream's demo assets for a ready-to-run pair
@@ -256,27 +260,28 @@ target_link_libraries(my_app PRIVATE foundationflow::inference)
 | Document | Contents |
 |---|---|
 | [Showcase video (YouTube)](https://www.youtube.com/watch?v=bB128nS1a-U) | 30.0 s per task across six real video sequences; [docs/showcase.md](docs/showcase.md) has provenance and rendering details |
-| [docs/benchmarks.md](docs/benchmarks.md) | Parity, latency, memory, speedups, CPU baseline, upstream reference context |
-| [docs/depth-frontends.md](docs/depth-frontends.md) | Runtime depth switching (`precomputed`, DA V2, DA V3 metric, FoundationStereo) and ONNX contracts |
-| [docs/pipeline-contract.md](docs/pipeline-contract.md) | Inputs, outputs, preprocessing/postprocessing, stage map, frozen runtime boundary |
+| [docs/benchmarks.md](docs/benchmarks.md) | Agreement with NVIDIA's outputs, latency, memory, speedups, CPU baseline, upstream reference context |
+| [docs/depth-frontends.md](docs/depth-frontends.md) | Optional runtime depth estimation (`da2`, `da3`, `foundationstereo`) and ONNX model contracts |
+| [docs/pipeline-contract.md](docs/pipeline-contract.md) | Inputs, outputs, preprocessing/postprocessing, stage map, runtime boundary |
 | [docs/foundationflow-vs-classic-cv.md](docs/foundationflow-vs-classic-cv.md) | FoundationFlow vs classic CV, and engineering benchmarks vs paper Appendix C evaluation |
-| [tests/parity/random_weights_parity.py](tests/parity/random_weights_parity.py) | Gated-weight-free upstream parity check used in CI |
+| [tests/parity/random_weights_parity.py](tests/parity/random_weights_parity.py) | Parity check against NVIDIA's code without needing the restricted checkpoint (CI) |
 | [reference/README.md](reference/README.md) | Offline upstream reference oracle and fixture generation |
 | [deploy/README.md](deploy/README.md) | Offline checkpoint conversion to `.safetensors` and what the C++ loader checks |
-| [specs/](specs/), [docs/methodology.md](docs/methodology.md) | Project constitution, feature packets, and development records |
+| [specs/](specs/), [docs/methodology.md](docs/methodology.md) | Project design notes and development records |
 
 ## Tests and offline reference oracle
 
-With the Torch engine enabled, CTest runs one `UnitTests` target containing 34 GoogleTest
-cases; the Torch-free build runs 17 (pre/postprocessing and depth-frontend contracts). The
-debug-sanitizers preset enables ASan/UBSan and `-Werror`. CI also runs a gated-weight-free
-random-initialization parity check against the pinned upstream implementation.
+With the Torch engine enabled, CTest runs one `UnitTests` target containing 36 GoogleTest
+cases; the Torch-free build runs the non-engine subset (pre/postprocessing and depth-frontend
+contracts). The debug-sanitizers preset enables ASan/UBSan and `-Werror`. CI also runs a
+random-weight parity check against NVIDIA's PyTorch implementation without needing the
+restricted checkpoint.
 
 [reference/generate_reference.py](reference/generate_reference.py) records upstream PyTorch
 final outputs, selected stage tensors, and a manifest for the upstream demo pair. Only the
 fixture manifest ([tests/fixtures/demo_640_fp32/manifest.json](tests/fixtures/demo_640_fp32/manifest.json))
 is tracked in Git; the 30 `.npy` reference arrays are gitignored and regenerated offline from
-the pinned upstream checkout and gated checkpoint. Python is used only for offline conversion,
+the upstream repository at the recorded commit and the access-restricted checkpoint. Python is used only for offline conversion,
 reference generation, and development checks, never at C++ inference time.
 
 ## Citation

@@ -1,7 +1,7 @@
 depth backend: precomputed
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights (device cuda)
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors (device cuda)
 running inference on 640x352 (BGR)
-	Command being timed: "$WORK/ff/build-hybrid/ff_demo --weights $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights --image1 $WORK/assets/inputs/image1.png --image2 $WORK/assets/inputs/image2.png --depth1 $WORK/assets/inputs/depth1.npy --depth2 $WORK/assets/inputs/depth2.npy --intrinsics $WORK/assets/inputs/intrinsics.txt --depth-scale 2.0 --device cuda --repeats 3 --out-dir $WORK/out/baseline_out"
+	Command being timed: "$WORK/ff/build-hybrid/ff_demo --weights $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors --image1 $WORK/assets/inputs/image1.png --image2 $WORK/assets/inputs/image2.png --depth1 $WORK/assets/inputs/depth1.npy --depth2 $WORK/assets/inputs/depth2.npy --intrinsics $WORK/assets/inputs/intrinsics.txt --depth-scale 2.0 --device cuda --repeats 3 --out-dir $WORK/out/baseline_out"
 	User time (seconds): 4.86
 	System time (seconds): 2.26
 	Percent of CPU this job got: 100%

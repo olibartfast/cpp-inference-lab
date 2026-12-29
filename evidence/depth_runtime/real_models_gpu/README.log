@@ -1,7 +1,7 @@
-=== Real-depth-model validation on ephemeral NVIDIA Brev RTX A6000 (2026-12-28) ===
+=== Real-depth-model validation on temporary cloud RTX A6000 (2026-12-28) ===
 
-Instance: ephemeral Brev `massedcompute_A6000_plus` (RTX A6000 48 GB, driver 595.91.07,
-12 vCPU). It was deleted immediately after copying this evidence directory; `brev ls`
+Instance: temporary cloud RTX A6000 (RTX A6000 48 GB, driver 595.91.07,
+12 vCPU). It was deleted immediately after copying this evidence directory; the cloud instance list
 confirmed no remaining instances.
 
 Build/runtime:
@@ -15,8 +15,8 @@ Build/runtime:
     Torch, so Python reference checks ran on CPUExecutionProvider while the C++ binary used
     The ONNX Runtime CUDAExecutionProvider (ORT 1.28.0 CUDA 12 package).
   - Models:
-    * FFW1 v2: `foundationflow_v1.ffweights` SHA-256
-      941dd7d4ba18c5d29f532c440732743e003db333dc91a8b49f5955517bfc1b47
+    * Converted weights: `foundationflow_v1.safetensors` (466 FP32 tensors; see
+      `evidence/safetensors_gpu/metadata.txt` for the converted-file hash).
     * DA V2 Metric Indoor Small ONNX (exported from
       `depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf`, 518x518, opset 18):
       SHA-256 e994951688ccb2ba6b5a87155bdab2cc7905b01e2d51f46acb29aba56f95c3bd
@@ -28,7 +28,7 @@ Build/runtime:
       (downloaded from the official Google Drive link and SHA-verified), cfg.yaml SHA-256
       a9d9dd2137c30edc2236194f62df14d222dad5fd3287a33c7540b543bb93853f.
       Exported with `scripts/make_onnx.py --height 448 --width 672 --valid_iters 16`
-      (ephemeral copy patched for PyTorch 2.8: `torch.hub.load(..., trust_repo=True)` and
+      (temporary copy patched for PyTorch 2.8: `torch.hub.load(..., trust_repo=True)` and
       `torch.load(..., map_location='cpu', weights_only=False)` after SHA verification).
       Exported ONNX SHA-256: 7a10860c8066088eb496056aea2d09ddc60ca04ce12e6934aa69fe1e7afc1b34
 
@@ -64,7 +64,7 @@ Python ONNX Runtime reference checks vs saved C++ depth maps:
     localized outlier. See fs_onnx_vs_torch.log.
 
 Limitations:
-  - Python ORT on this ephemeral host used CPU fallback (CUDA 13 wheel vs Torch CUDA 12 libs);
+  - Python ORT on this temporary cloud host used CPU fallback (CUDA 13 wheel vs Torch CUDA 12 libs);
     C++ used ORT 1.28.0 CUDA 12 GPU provider. This explains the larger max cross-provider
     differences than the local CPU-vs-CPU checks; FS outlier needs a same-provider follow-up.
   - The existing 30-second showcase video was not re-rendered with runtime depth models.

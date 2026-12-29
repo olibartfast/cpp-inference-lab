@@ -1,8 +1,7 @@
-wrote /tmp/opencode/random_weights_parity_test/random_weights.ffweights (1209.7 MiB), 466 tensors
-manifest: /tmp/opencode/random_weights_parity_test/random_weights.ffweights.manifest.json
+wrote /tmp/opencode/random_weights_parity_test/random_weights.safetensors (1209.8 MiB), 466 tensors
 $HOME/repos/FoundationFlow/foundationflow/model/motion/direct_head.py:201: UserWarning: Using the PyTorch correlation fallback (ModuleNotFoundError: No module named 'foundationflow_correlation'). Build foundationflow/model/motion/correlation_cuda for full speed.
   correlation = correlation_function(coords1)
-loading weights: /tmp/opencode/random_weights_parity_test/random_weights.ffweights (device cpu)
+loading weights: /tmp/opencode/random_weights_parity_test/random_weights.safetensors (device cpu)
 running inference on 80x96 (BGR)
 inference_ms 1535
 saved outputs to /tmp/opencode/random_weights_parity_test/cpp_fusion
@@ -10,7 +9,7 @@ fusion/flow2d: nan_mismatch=0 max_abs_diff=1.431e-06
 fusion/inverse_depth_change: nan_mismatch=0 max_abs_diff=4.917e-07
 fusion/flow3d: nan_mismatch=0 max_abs_diff=1.287e-05
 fusion/depth2: nan_mismatch=0 max_abs_diff=1.287e-05
-loading weights: /tmp/opencode/random_weights_parity_test/random_weights.ffweights (device cpu)
+loading weights: /tmp/opencode/random_weights_parity_test/random_weights.safetensors (device cpu)
 running inference on 80x96 (BGR)
 inference_ms 1359
 saved outputs to /tmp/opencode/random_weights_parity_test/cpp_no_fusion

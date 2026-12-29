@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bounded Wave 0 probe: is full-model ONNX export of FoundationFlow feasible?
+"""Bounded feasibility probe: is full-model ONNX export of FoundationFlow feasible?
 
 This is an OFFLINE diagnostic tool; it is not used at inference time. It loads the
-pinned upstream model and gated checkpoint, checks whether ``torch.linalg.solve_ex`` is
+upstream model and access-restricted checkpoint, checks whether ``torch.linalg.solve_ex`` is
 exportable, attempts full-model export with and without camera-motion fusion, and
 optionally attempts the isolated DINOv3 backbone+matching-pyramid subgraph export.
 The output is intentionally concise; verbose Torch IR dumps are captured and omitted.

@@ -237,7 +237,7 @@ def make_intro(total_frames, total_pairs):
         draw.text((x + 38, y + 48), d["subtitle"], font=font(12), fill=(165, 178, 200, 255))
         draw.text((x + 38, y + 68), "30.0 s real sequence · consecutive C++ pairs", font=font(11, True), fill=(*d["accent"], 255))
     draw.text((64, 616),
-              "C++ outputs produced on NVIDIA Brev (RTX A6000) from consecutive source frames  ·  converted weights  ·  no synthetic or interpolated frames",
+              "C++ outputs produced on temporary cloud RTX A6000 from consecutive source frames  ·  converted weights  ·  no synthetic or interpolated frames",
               font=font(13), fill=(150, 164, 188, 255))
     return np.asarray(im.convert("RGB"))
 
@@ -260,7 +260,7 @@ def make_outro(bench, total_frames, total_pairs):
         ("6 / 6", "tasks × 30.0 s real sequence", "KITTI 2015 · Spring · ADT-Flow/Aria · Dynamic Replica · Panoptic Studio · DROID-Flow"),
         (f"{total_pairs:,}", "consecutive C++ pair inferences", f"{total_frames:,} source frames across 6 tasks; 4 outputs updated per pair"),
         ("5–10 Hz", "temporal sampling", "KITTI/Spring/DR/Panoptic/DROID at 10 Hz; Aria first 30.0 s at native 5 Hz"),
-        ("28 / 28", "C++ unit tests passed", "preprocessing, postprocessing, engine/loader, fusion RNG, and demo I/O suites"),
+        ("36 / 36", "C++ unit tests passed", "preprocessing, postprocessing, engine/loader, fusion RNG, and demo I/O suites"),
     ]
     if bench and bench.get("speedup_vs_torch_gpu") is not None:
         cards.insert(2, (f"{bench['speedup_vs_torch_gpu']:.2f}×", "C++ CUDA vs PyTorch GPU",
@@ -274,7 +274,7 @@ def make_outro(bench, total_frames, total_pairs):
         draw.text((260, y + 44), detail, font=font(11), fill=(160, 174, 196, 255))
         y += 88
     draw.text((64, 686),
-              "Repository: FoundationFlow-cpp-inference  ·  evidence: evidence/sequence_showcase/  ·  built and run on ephemeral NVIDIA Brev",
+              "Repository: FoundationFlow-cpp-inference  ·  evidence: evidence/sequence_showcase/  ·  built and run on a temporary cloud GPU host",
               font=font(12), fill=(130, 144, 168, 255))
     return np.asarray(im.convert("RGB"))
 

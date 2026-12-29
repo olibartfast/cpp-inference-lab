@@ -17,7 +17,7 @@ another user runs the engine.
 
 ## File contents
 
-- The 466 checkpoint tensors under their upstream names, all stored as `F32`.
+- The 466 checkpoint tensors under their upstream names, all stored as 32-bit floats (`F32`).
 - Metadata: `config` (the checkpoint's model config as a JSON string), `source_format`
   (`foundationflow.model.v1`) and `format` (`pt`, the usual marker for PyTorch weights).
 
@@ -38,7 +38,7 @@ unique, every tensor is `F32` with a byte range matching its shape, the tensors 
 section exactly (no overlaps, holes or truncation), the model config is present and valid, and the
 tensor names are exactly the 466 that the model needs.
 
-Files in the earlier `.ffweights` format are no longer supported; convert the `.pth` again.
+Only safetensors files produced by this converter are supported.
 
 ## License notice
 

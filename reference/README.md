@@ -1,14 +1,14 @@
 # Reference Oracle — Upstream FoundationFlow
 
-`generate_reference.py` records pinned upstream PyTorch outputs for C++ parity checks. It is an
+`generate_reference.py` records upstream PyTorch outputs for C++ parity checks. It is an
 offline tool; nothing here is needed at C++ inference time.
 
 ## Prerequisites
 
-- Local checkout of <https://github.com/nvidia-isaac/FoundationFlow> at the pinned commit
+- Local checkout of <https://github.com/nvidia-isaac/FoundationFlow> at the recorded commit
   (`62f8dfbddf5872aba05513385640edcb49d37aca` unless a packet records a change).
 - Upstream Python environment (`torch`, `numpy`, `opencv-python-headless`, `pyyaml`) and the
-  gated `foundationflow_v1.pth` checkpoint.
+  access-restricted `foundationflow_v1.pth` checkpoint.
 - Input pair: two images, two depth maps (`.npy` metres or 16-bit PNG millimetres), and a 3x3
   intrinsics file.
 
@@ -43,12 +43,12 @@ settings, preprocessing padding, and every saved array's shape/range. Arrays (fl
   disabled, before and after cropping to the input size.
 
 Per-iteration decoder tensors are intentionally not dumped by default: at demo resolution they
-are large, and the verifier will add compact small-resolution stage fixtures in Wave 1 once the
+are large; compact small-resolution stage fixtures can be added later once the
 runtime boundary and tolerances are frozen.
 
 ## Tolerances
 
-Tolerances are owned by the verifier (`tests/parity/**`, `tests/fixtures/**`) and require owner
+Tolerances are owned by the test/reference maintainers (`tests/parity/**`, `tests/fixtures/**`) and require owner
 approval to change. Initial comparison policy:
 
 - **FP32:** compare against the FP32 reference with a tight stage-dependent tolerance; record
@@ -62,10 +62,10 @@ approval to change. Initial comparison policy:
 
 ## Current status
 
-The oracle has been executed against the pinned upstream commit and `foundationflow_v1.pth`
+The oracle has been executed against the upstream commit and `foundationflow_v1.pth`
 on the DROID demo pair (`tests/fixtures/demo_640_fp32`, 640×352 FP32, CPU); `manifest.json`
 records commit, checkpoint SHA-256, environment, settings, and arrays (the large `.npy` arrays
 are gitignored and reproducible offline). C++ CPU output matches that regenerated reference to
 `flow2d` MAE `2.0e-6 px` (`evidence/showcase/parity_report.txt`). CI additionally runs a
-gated-weight-free random-initialization parity test against the pinned upstream code
+access-restricted-weight-free random-initialization parity test against the upstream code
 (`tests/parity/random_weights_parity.py`).

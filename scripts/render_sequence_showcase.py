@@ -365,7 +365,7 @@ def make_intro(total_frames, total_pairs):
         dr.rectangle((x+18, y+20, x+22, y+76), fill=(*d["accent"], 255))
         dr.text((x+38, y+16), f"{d['num']}  {d['title']}", font=font(20, True), fill=(245, 248, 255, 255))
         dr.text((x+38, y+48), d["subtitle"], font=font(12), fill=(165, 178, 200, 255))
-    dr.text((64, 626), "C++ outputs rendered from consecutive video frames on NVIDIA Brev (A6000)  ·  converted weights  ·  28/28 unit tests",
+    dr.text((64, 626), "C++ outputs rendered from consecutive video frames on temporary cloud RTX A6000  ·  converted weights  ·  36/36 unit tests",
             font=font(13), fill=(150, 164, 188, 255))
     return np.asarray(im.convert("RGB"))
 
@@ -384,7 +384,7 @@ def make_outro(timings, bench):
     cards = [
         ("6 / 6", "video sequences inferred", "KITTI 2015 (4f) · Spring (4f) · ADT-Flow (3f) · Dynamic Replica (4f) · Panoptic Studio (4f) · DROID-Flow (4f)"),
         ("17", "C++ pair inferences", "flow2d · inverse_depth_change · flow3d · depth2 for every consecutive frame pair"),
-        ("28 / 28", "C++ unit tests passed", "preprocessing, postprocessing, engine/loader, fusion RNG, and demo I/O suites"),
+        ("36 / 36", "C++ unit tests passed", "preprocessing, postprocessing, engine/loader, fusion RNG, and demo I/O suites"),
     ]
     if bench and bench.get("speedup_vs_torch_gpu") is not None:
         cards.insert(2, (f"{bench['speedup_vs_torch_gpu']:.1f}×", "C++ CUDA vs PyTorch GPU",
@@ -401,7 +401,7 @@ def make_outro(timings, bench):
         dr.text((260, y+14), label, font=font(17, True), fill=(240, 244, 252, 255))
         dr.text((260, y+44), detail, font=font(11), fill=(160, 174, 196, 255))
         y += 88
-    dr.text((64, 668), "Repository: FoundationFlow-cpp-inference  ·  evidence: evidence/sequence_showcase/  ·  built and run on ephemeral NVIDIA Brev",
+    dr.text((64, 668), "Repository: FoundationFlow-cpp-inference  ·  evidence: evidence/sequence_showcase/  ·  built and run on a temporary cloud GPU host",
             font=font(12), fill=(130, 144, 168, 255))
     return np.asarray(im.convert("RGB"))
 

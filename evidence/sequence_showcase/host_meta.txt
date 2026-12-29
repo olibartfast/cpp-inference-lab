@@ -1,4 +1,4 @@
-<ephemeral-host>
+<temporary-host>
 NVIDIA RTX A6000, 49140 MiB, 595.91.07
 1 MiB, 49140 MiB
 cmake version 3.22.1

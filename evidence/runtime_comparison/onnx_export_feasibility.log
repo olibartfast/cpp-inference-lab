@@ -20,5 +20,5 @@ FAILED full model no-fusion export opset 20 in 34.79s: UnsupportedOperatorError:
 FAILED full model fusion-enabled export opset 20 in 39.31s: UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' to ONNX opset version 20 is not supported
 === isolated backbone+pyramids subgraph export opset 20 ===
 SUCCESS isolated backbone+pyramids subgraph export opset 20 in 9.87s: ff_backbone_20.onnx size_bytes=1220142776
-probe files: /tmp/opencode/wave0_probe_onnx
+probe files: /tmp/opencode/onnx_export_probe
 exit=0

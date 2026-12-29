@@ -1,22 +1,22 @@
 # Benchmarks, parity, and speedups
 
 This page records what was measured on the C++ engine, what upstream reference numbers mean,
-and the exact commands/artifacts. The long-sequence parity, GPU, and fair CPU timing runs below
-were executed on an ephemeral NVIDIA RTX A6000 host (`massedcompute_A6000_plus`:
-RTX A6000 48 GB, 12 vCPU, 62 GiB host RAM, driver 595.91.07,
-CUDA 12.8, PyTorch/LibTorch 2.8.0, g++ 11.4, Release build with `-Werror`). Raw logs and JSON
+and the exact commands/artifacts. The long-sequence agreement, GPU, and fair CPU timing runs below
+were executed on a temporary cloud RTX A6000 (48 GB, 12 vCPU, 62 GiB host RAM, driver
+595.91.07, CUDA 12.8, PyTorch/LibTorch 2.8.0, g++ 11.4, Release build with `-Werror`).
+The cloud host was released after copying the evidence. Raw logs and JSON
 are in `evidence/sequence_showcase/`. Generated showcase media and raw archives are kept
 outside Git; watch the
 [showcase video on YouTube](https://www.youtube.com/watch?v=bB128nS1a-U).
 
-For how these engineering parity/latency benchmarks differ from the paper's Appendix C
+For how these engineering agreement/latency benchmarks differ from the paper's Appendix C
 accuracy evaluation benchmarks (and from a classical CV pipeline), see
 [`docs/foundationflow-vs-classic-cv.md`](foundationflow-vs-classic-cv.md).
 
 ## 1. Upstream benchmark reference metrics (published, not re-run)
 
 Full benchmark rebuilds are not included here: they require large/external resources
-(KITTI FoundationStereo, Spring 95 GB + FoundationStereo, ADT-Flow gated 64.5 GB, Dynamic
+(KITTI FoundationStereo, Spring 95 GB + FoundationStereo, ADT-Flow access-restricted 64.5 GB, Dynamic
 Replica 26 GB, Panoptic Studio MegaSaM/TAPIP3D, DROID-Flow FoundationStereo/SAM2/MuJoCo).
 The upstream FoundationFlow published zero-shot reference numbers for the six benchmarks are
 listed here for comparison context (source: upstream `README.md` / `eval/benchmarks/`):
@@ -30,11 +30,11 @@ listed here for comparison context (source: upstream `README.md` / `eval/benchma
 | Panoptic Studio (n=1,590) | Human motion | video-macro EPE2D px / EPE3D mm / <1 px % | **1.148 / 24.36 / 71.75** |
 | DROID-Flow (n=355) | Robotics | robot_moving EPE2D px / EPE3D mm / <1 px % | **2.611 / 3.264 / 42.04** |
 
-## 2. Measured C++ parity vs PyTorch (new 30 s sequence pairs, FP32, A6000)
+## 2. Measured C++ agreement with PyTorch (new 30 s sequences, FP32, A6000)
 
-Pair `pair_0000` from each new 30.0 s task sequence (6 pairs total; identical images, depth
-maps, intrinsics, and `depth_scale`) was run through both the C++ CUDA engine and the pinned
-upstream PyTorch model on CUDA (FP32). `scripts/eval_parity.py` enforces thresholds, fails on
+One pair from the start of each new 30.0 s task sequence (6 pairs total; identical images,
+depth maps, intrinsics, and `depth_scale`) was run through both the C++ CUDA engine and the
+official upstream PyTorch model on CUDA (FP32). `scripts/eval_parity.py` enforces thresholds, fails on
 missing representations, empty comparisons, non-finite outputs, or threshold breaches, and
 writes `passed`, `thresholds`, and `failures` into `parity_long_sequences.json`
 (`passed=True`, failures=[]). Evidence:
@@ -51,13 +51,13 @@ for the local validation archive `long_sequence_evidence_pack.tar.gz` (kept outs
 | DROID-Flow | 1 | 0.00008 | 0.00013 | 5.84e-07 | 7.24e-07 | 7.85e-07 |
 | **All 6 pairs (mean)** | **6** | **0.00017** | **0.00029** | **3.41e-07** | **1.15e-05** | **1.83e-05** |
 
-- **Regenerated DROID demo fixture (CPU FP32, 640×352, pinned upstream 62f8dfb/checkpoint
+- **Regenerated DROID demo fixture (CPU FP32, 640×352, upstream commit `62f8dfb` / checkpoint
   6e07176e…6389):** `evidence/showcase/parity_report.txt` records `flow2d` MAE **1.97e-6 px**
   (median 1.02e-6, p99 1.34e-5, max 1.45e-3), `inverse_depth_change` MAE 6.5e-8 1/m, `flow3d`
   MAE 6.6e-9 m, `depth2` MAE 7.4e-9 m. The previous 0.0379 px value came from a stale fixture
-  that did not reproduce against the pinned upstream; after regeneration the C++ engine matches
+  that did not reproduce against the official upstream code; after regeneration the C++ engine matches
   to floating-point precision.
-- **Gated-weight-free upstream parity (`tests/parity/random_weights_parity.py`, CI):** fixed
+- **Parity without the restricted checkpoint (`tests/parity/random_weights_parity.py`, CI):** fixed
   random initialization + `.safetensors` conversion; fusion and no-fusion outputs, missing/NaN depth.
   Seed `1234`, `passed=True`, max absolute difference
   **1.07e-04**, minimum finite fraction 0.9999, identical NaN masks across all 8
@@ -71,7 +71,7 @@ points, stored in `evidence/showcase/panoptic_metric.json`) measured EPE2D mean 
 calibration. It is a sample sequence check, not the 1,590-pair benchmark split and not part of
 the new 30.0 s Panoptic sequence above.
 
-## 4. Measured GPU speedups and memory (pair_0000, 5 warmed runs, A6000)
+## 4. Measured GPU speedups and memory (first pair of each sequence, 5 warmed runs, A6000)
 
 Timing methodology: C++ uses `ff_demo --repeats 5` after one in-process warmup (median reported);
 PyTorch uses `scripts/benchmark_reference.py` with the same input pair, one warmup then 5 timed
@@ -82,7 +82,7 @@ uses the grid_sample correlation fallback). Active GPU allocation for PyTorch is
 on the same GPU model at ~4.3 GiB total device used via `nvidia-smi` (including CUDA
 context/allocator reservations); this run's C++ host RSS is in the table.
 
-| Domain (pair_0000) | C++ CUDA FP32 (ms) | C++ no-fusion (ms) | PyTorch GPU FP32 (ms) | PyTorch GPU BF16 (ms) | Speedup vs PyTorch FP32 | Speedup vs PyTorch BF16 | PyTorch peak alloc / reserved (MiB) | C++ host RSS (MiB) |
+| Domain (first pair) | C++ CUDA FP32 (ms) | C++ no-fusion (ms) | PyTorch GPU FP32 (ms) | PyTorch GPU BF16 (ms) | Speedup vs PyTorch FP32 | Speedup vs PyTorch BF16 | PyTorch peak alloc / reserved (MiB) | C++ host RSS (MiB) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | KITTI 2015 (640×152) | 720 | 615 | 849.1 | 1310.2 | **1.18×** | 1.82× | 1955 / 2042 | 1716 |
 | Spring (640×360) | 979 | 804 | 1044.8 | 1339.2 | **1.07×** | 1.37× | 2422 / 2802 | 1718 |
@@ -102,14 +102,14 @@ context/allocator reservations); this run's C++ host RSS is in the table.
 ### Fair CPU baseline (one warmup + 3 timed runs, same host)
 
 Both engines now use one warmup inference before timing and `--repeats 3` (individual timed
-runs shown in parentheses). Jobs are `pair_0000` for KITTI and DROID from the new sequences.
+runs shown in parentheses). Jobs use the first pair of the KITTI and DROID sequences.
 The `PyTorch/C++` column is PyTorch CPU time divided by C++ CPU time; the next column is C++
 CPU / C++ CUDA latency from the GPU table.
 
 | Input | C++ CPU FP32 median ms (runs) | PyTorch CPU FP32 median ms (runs) | PyTorch/C++ | C++ CPU/CUDA | C++ RSS (MiB) |
 |---|---:|---:|---:|---:|---:|
-| KITTI 2015 pair_0000 (640×152) | 21222 (20936, 21222, 21348) | 19104 (19104, 18430, 19251) | 0.90× | 29.5× | 3180 |
-| DROID-Flow pair_0000 (640×360) | 45188 (45040, 45188, 46507) | 42031 (42031, 41800, 44086) | 0.93× | 52.9× | 3776 |
+| KITTI 2015 first pair (640×152) | 21222 (20936, 21222, 21348) | 19104 (19104, 18430, 19251) | 0.90× | 29.5× | 3180 |
+| DROID-Flow first pair (640×360) | 45188 (45040, 45188, 46507) | 42031 (42031, 41800, 44086) | 0.93× | 52.9× | 3776 |
 
 On CPU alone the functional LibTorch C++ port is close to PyTorch eager (no custom
 kernels/threading tuning yet); the CUDA path is **~29–53× faster than the C++ CPU path**.

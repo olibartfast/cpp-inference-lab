@@ -78,7 +78,7 @@ FoundationStereo depth and benchmark construction details are from NVIDIA Founda
 The runtime depth frontend follows the documented model I/O contracts of
 [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference)
 and [neuriplo/neuriplo-tasks](https://github.com/neuriplo/neuriplo-tasks/tree/main/include/neuriplo/tasks/depth_estimation)
-without vendoring their code or weights. The opt-in external FetchContent mode fetches pinned
+without vendoring their code or weights. The opt-in external FetchContent mode fetches fixed
 commits of the three MIT-licensed C++ wrapper repositories above; their `LICENSE` files remain
 in those repositories. Benchmark data sources and optional tools
 (FoundationStereo, MegaSaM/TAPIP3D, SAM 2, MuJoCo, Open3D, trimesh, OmegaConf, Abseil) are

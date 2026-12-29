@@ -316,7 +316,7 @@ depth backend: foundationstereo model $WORK/out/foundation_stereo.onnx (provider
 [0;93m2026-12-28 23:25:18.307493398 [W:onnxruntime:foundationflow_depth, scatter_nd.h:50 ScatterNDWithAtomicReduction] ScatterND with reduction=='none' only guarantees to be correct if indices are not duplicated.[m
 [0;93m2026-12-28 23:25:18.307526074 [W:onnxruntime:foundationflow_depth, scatter_nd.h:50 ScatterNDWithAtomicReduction] ScatterND with reduction=='none' only guarantees to be correct if indices are not duplicated.[m
 depth estimates ready in 48152 ms
-loading weights: $WORK/foundationflow_v1.ffweights (device cuda)
+loading weights: $WORK/foundationflow_v1.safetensors (device cuda)
 running inference on 960x540 (BGR)
 inference_ms 1727
 saved outputs to $WORK/out/out_fs

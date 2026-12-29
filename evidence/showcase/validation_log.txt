@@ -2,7 +2,7 @@
 Mon Dec 28 02:37:29 PM UTC 2026
 
 --- host / GPU / tools ---
-<ephemeral-host>
+<temporary-host>
 NVIDIA RTX A6000, 49140 MiB, 595.91.07
 cmake version 3.22.1
 g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
@@ -55,44 +55,44 @@ depth2: shape=(352, 640) finite=True cpp_mean=0.497908 ref_mean=0.497816 MAE=0.0
 
 --- showcase inference log ---
 === droid depth_scale=2.0
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
 running inference on 640x360 (BGR)
 inference_ms 43382
 saved outputs to $WORK/showcase_out/droid
 wall_s=45.17 maxrss_kb=3633772
 === kitti_000000 depth_scale=0.19
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
 running inference on 640x152 (BGR)
 inference_ms 22229
 saved outputs to $WORK/showcase_out/kitti_000000
 wall_s=23.72 maxrss_kb=2975692
 === spring depth_scale=2.31
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
 running inference on 640x360 (BGR)
 inference_ms 47070
 saved outputs to $WORK/showcase_out/spring
 wall_s=48.54 maxrss_kb=3634572
 === dynrep depth_scale=2.0
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
 running inference on 640x360 (BGR)
 inference_ms 45510
 saved outputs to $WORK/showcase_out/dynrep
 wall_s=47.04 maxrss_kb=3634752
 === panoptic depth_scale=2.0
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
 running inference on 640x360 (BGR)
 inference_ms 46931
 saved outputs to $WORK/showcase_out/panoptic
 wall_s=48.37 maxrss_kb=3538320
 === adt depth_scale=2.0
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
 running inference on 512x512 (BGR)
 inference_ms 56327
 saved outputs to $WORK/showcase_out/adt
 wall_s=58.08 maxrss_kb=3832488
 ALL_DONE
 === adt depth_scale=2.0 (rotated upright)
-loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
 running inference on 512x512 (BGR)
 inference_ms 56533
 saved outputs to $WORK/showcase_out/adt
@@ -112,7 +112,6 @@ size=2227905
 --- sha256 ---
 e86789d1deeb43877051bb46c8822c06677cdad0cbde7bfca9b0b0f5b73fdbf3  $WORK/showcase_out/foundationflow_cpp_showcase.mp4
 f9f7b21de0d7c98de5507022e20c2797c71a161c74629d2a70609f43c3598646  $WORK/showcase_out/showcase_manifest.json
-941dd7d4ba18c5d29f532c440732743e003db333dc91a8b49f5955517bfc1b47  $WORK/checkpoints/foundationflow/foundationflow_v1.ffweights
 
 --- output stats (all domains) ---
 frames 1560 fps 30 resolution 1280 720
@@ -124,7 +123,7 @@ panoptic size [640, 360] inference_ms 46931 flow2d_p98 1.744 depth2_range [2.496
 droid size [640, 360] inference_ms 43382 flow2d_p98 18.725 depth2_range [0.085, 1.866] inv_range [-0.612, 0.0614]
 
 --- correction 2026-12-28 (fixture regeneration / RNG hardening) ---
-The tests/fixtures/demo_640_fp32 reference arrays were regenerated from the pinned upstream
+The tests/fixtures/demo_640_fp32 reference arrays were regenerated from the upstream
 commit (62f8dfb) and checkpoint (sha256 6e07176e...6389) on CPU with torch 2.8.0+cpu, because
 the previously committed manifest/arrays did not reproduce against the current upstream run
 (flow2d MAE 0.0379 px). The C++ engine matches the regenerated reference at

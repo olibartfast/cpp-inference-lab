@@ -64,7 +64,7 @@ The default ONNX Runtime build compiles the validated inline `DepthFrontend` imp
 `src/depth/depth_frontend.cpp`. It stays the offline/default fallback and requires only the local
 ONNX Runtime root above.
 
-The opt-in external mode consumes the reusable depth repositories through pinned
+The opt-in external mode consumes the reusable depth repositories through fixed-commit
 `FetchContent` commits:
 
 ```bash
@@ -81,7 +81,7 @@ It requires `FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON` and an explicit
 to each subproject, and the external apps, tests, and standalone ONNX Runtime downloads are
 disabled. `DepthFrontend` keeps the same public API and behavior while delegating to:
 
-| Backend | Pinned repository | Library target |
+| Backend | Fixed commit | Library target |
 |---|---|---|
 | `da2` | `olibartfast/depth-anything-v2-cpp-inference` @ `f2c8ba4` | `depthanythingv2::depth_anything_v2` |
 | `da3` | `olibartfast/depth-anything-3-cpp-inference` @ `d9f8b3f` | `da3::inference` |
@@ -90,7 +90,7 @@ disabled. `DepthFrontend` keeps the same public API and behavior while delegatin
 For offline/local testing, override any source with
 `FETCHCONTENT_SOURCE_DIR_DA3_INFERENCE`,
 `FETCHCONTENT_SOURCE_DIR_DEPTHANYTHINGV2_INFERENCE`, or
-`FETCHCONTENT_SOURCE_DIR_FOUNDATIONSTEREO_INFERENCE` pointing at a local clone of the pinned
+`FETCHCONTENT_SOURCE_DIR_FOUNDATIONSTEREO_INFERENCE` pointing at a local clone of the fixed
 commit. External mode has the same model contracts, CLI flags, and provider selection as the
 inline frontend.
 
@@ -213,11 +213,11 @@ FoundationFlow Appendix C accuracy.
 
 Local validation uses:
 
-- `ctest --test-dir build-depth --output-on-failure` — 34 C++ tests including depth backend
+- `ctest --test-dir build-depth --output-on-failure` — 36 C++ tests including depth backend
   parsing, DA3 input geometry/focal scaling, stereo disparity conversion, and config validation.
 - `ctest --test-dir build-external-depth --output-on-failure` — the same unit suite built with
-  `FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`; the pinned FetchContent mode built and passed
-  locally against ONNX Runtime 1.28.0 and 1.21.0, and the remote pinned commits resolved to the
+  `FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`; the fixed-commit FetchContent mode built and passed
+  locally against ONNX Runtime 1.28.0 and 1.21.0, and the configured commits resolved to the
   exact SHAs in the table above.
 - `tests/parity/depth_runtime_smoke.py` — generates tiny synthetic ONNX models (no network) and
   runs `ff_demo`/`ff_batch` through `da2`, `da3`, and `foundationstereo`, checking the expected
@@ -228,7 +228,7 @@ Local validation uses:
   Python to max 1.54e-5 m and the inline C++ depth to max 5.96e-6 m / mean 6.4e-8 m. Evidence:
   `evidence/depth_runtime/external_fetchcontent.log`. FoundationStereo was exercised with the
   synthetic stereo model in the external mode; no real FoundationStereo ONNX was retained
-  locally after the ephemeral A6000 instance was closed, so no new real FoundationStereo CPU
+  locally after the temporary cloud A6000 host was closed, so no new real FoundationStereo CPU
   comparison was run for this external-mode record.
 - `tests/parity/depth_da2_real_check.py` — optional real Depth Anything V2 metric ONNX check
   comparing C++ runtime depth against Python ONNX Runtime (local CPU run on a real 320x180
@@ -239,7 +239,7 @@ Local validation uses:
 - `tests/parity/depth_foundationstereo_real_check.py` — optional real FoundationStereo ONNX
   disparity-to-depth check against a Python ONNX Runtime reference.
 
-Real-model validation (local CPU 2026-12-28 plus ephemeral A6000 GPU 2026-12-28/29):
+Real-model validation (local CPU 2026-12-28 plus temporary cloud A6000 GPU 2026-12-28/29):
 
 - DA V2 Metric Indoor Small ONNX (518x518, exported from the real Hugging Face checkpoint):
   CPU C++ depth matched Python ONNX Runtime to max 1.36e-5 m on a real 320x180 pair; GPU
@@ -253,6 +253,6 @@ Real-model validation (local CPU 2026-12-28 plus ephemeral A6000 GPU 2026-12-28/
   `ff_demo` and `ff_batch` outputs and depth maps in range 0.347–1.146 m. Versus CPU ONNX
   Runtime reference: mean abs depth diff 3.0e-4 m, with a localized max outlier of 0.335 m
   at one/few pixels (cross-provider CUDA vs CPU caveat); ONNX-vs-PyTorch disparity mean diff
-  0.0043 px, p99 0.018 px, max 2.28 px outlier. The ephemeral A6000 instance was deleted after
+  0.0043 px, p99 0.018 px, max 2.28 px outlier. The temporary cloud A6000 host was deleted after
   copying evidence; scripts and logs are in `evidence/depth_runtime/real_models_local.log`
-  and `evidence/depth_runtime/real_models_brev/`.
+  and `evidence/depth_runtime/real_models_gpu/`.

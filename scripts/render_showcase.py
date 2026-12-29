@@ -454,7 +454,7 @@ def make_intro():
         dr.rectangle((x+18, y+20, x+22, y+76), fill=(*d["accent"], 255))
         dr.text((x+38, y+16), f"{d['num']}  {d['title']}", font=font(20, True), fill=(245, 248, 255, 255))
         dr.text((x+38, y+48), d["subtitle"], font=font(12), fill=(165, 178, 200, 255))
-    dr.text((64, 626), "C++ outputs rendered from actual inference runs on NVIDIA Brev (A6000)  ·  converted weights  ·  28/28 unit tests",
+    dr.text((64, 626), "C++ outputs rendered from actual inference runs on temporary cloud RTX A6000  ·  converted weights  ·  36/36 unit tests",
             font=font(13), fill=(150, 164, 188, 255))
     return np.asarray(im.convert("RGB"))
 
@@ -473,7 +473,7 @@ def make_outro(timings):
     cards = [
         ("6 / 6", "domains inferred", "KITTI 2015 · Spring · ADT-Flow · Dynamic Replica · Panoptic Studio · DROID-Flow"),
         ("4", "output modalities", "flow2d (px) · inverse_depth_change (1/m) · flow3d (m) · depth2 (m)"),
-        ("28 / 28", "C++ unit tests passed", "preprocessing, postprocessing, engine/loader, fusion RNG, and demo I/O suites"),
+        ("36 / 36", "C++ unit tests passed", "preprocessing, postprocessing, engine/loader, fusion RNG, and demo I/O suites"),
         ("2e-6 px", "reference flow2d MAE", "C++ vs regenerated upstream PyTorch oracle (DROID demo, 640×352 FP32; max 1.5e-3 px)"),
     ]
     y = 260
@@ -485,9 +485,9 @@ def make_outro(timings):
         y += 94
     times = [v for v in timings.values() if v]
     if times:
-        note = f"ff_demo wall time per domain: {min(times)/1000:.1f}–{max(times)/1000:.1f} s on 12 vCPU · NVIDIA RTX A6000 host · artifact generation completed on Brev"
+        note = f"ff_demo wall time per domain: {min(times)/1000:.1f}–{max(times)/1000:.1f} s on 12 vCPU · NVIDIA RTX A6000 host · artifact generation completed on a cloud GPU host"
     else:
-        note = "ff_demo inference completed on ephemeral NVIDIA Brev GPU host"
+        note = "ff_demo inference completed on a temporary cloud GPU host"
     dr.text((64, 660), note, font=font(12), fill=(140, 154, 178, 255))
     dr.text((64, 682), "Repository: FoundationFlow-cpp-inference  ·  evidence: evidence/showcase/ (manifest, panels, outputs, validation log)",
             font=font(12), fill=(120, 134, 158, 255))

@@ -1,9 +1,9 @@
-// Wave 0 ONNX Runtime hybrid comparison runner (exported neural subgraphs + C++ decoder loops).
+// ONNX Runtime hybrid comparison runner (exported neural subgraphs + C++ decoder loops).
 //
 // Neural stages (DINOv3 backbone + context/matching pyramids, update block, mask head) run
 // through ONNX Runtime; correlation, depth sampling, robust rigid fit, convex upsampling, and
 // camera-motion fusion run in C++ using the existing LibTorch/ATen loop implementation.
-// This is a diagnostic spike tool, not a second production runtime.
+// This is a diagnostic prototype, not a second production runtime.
 
 #include "demo_io.hpp"
 #include "engine_internal.hpp"

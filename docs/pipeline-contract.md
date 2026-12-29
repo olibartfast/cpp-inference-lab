@@ -3,7 +3,7 @@
 Status: **Frozen upstream behavior + runtime boundary decision (LibTorch C++ baseline,
 2026-12-29).**
 
-Upstream source is `nvidia-isaac/FoundationFlow` pinned at commit
+Upstream source is `nvidia-isaac/FoundationFlow` at commit
 `62f8dfbddf5872aba05513385640edcb49d37aca` (`foundationflow_v1.pth`, config
 `foundationflow/configs/foundationflow.yaml`). References below point to upstream files at that
 commit. The C++ API names are local; numeric behavior follows upstream.
@@ -18,7 +18,7 @@ commit. The C++ API names are local; numeric behavior follows upstream.
 | `depth_scale` | `float`, default `2.0` | model depth units per metre (`~0.19` for driving) |
 | `camera_motion_fusion` | `std::optional<bool>`, default `std::nullopt` | explicit `true`/`false` overrides; `std::nullopt` follows the checkpoint config (enabled in v1) |
 
-Preprocessing is implemented in `include/foundationflow/preprocessing.hpp` and pinned by unit
+Preprocessing is implemented in `include/foundationflow/preprocessing.hpp` and covered by unit
 tests. It matches upstream `foundationflow/api.py::_as_image_batch` and
 `foundationflow/utils/image_ops.py::prepare_images_and_depths`:
 
@@ -81,7 +81,7 @@ derives the two metric depth maps before `FoundationFlow::predict`. Selection is
 `--depth-backend precomputed|da2|da3|foundationstereo` (default `precomputed`, which preserves
 the original depth-file path). Runtime backends use ONNX Runtime when built with
 `-DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`; they are an optional input pre-stage, not part of the
-pinned upstream parity contract. Model contracts, scaling rules, and stereo-only constraints
+upstream parity contract. Model contracts, scaling rules, and stereo-only constraints
 for FoundationStereo are documented in `docs/depth-frontends.md`.
 
 ## 3. Upstream network and stage map
@@ -109,7 +109,7 @@ flowchart TD
         F1 -.->|"left/right pair + baseline"| FS
     end
 
-    subgraph CORE["FoundationFlow::predict — pinned upstream core, LibTorch FP32"]
+    subgraph CORE["FoundationFlow::predict — upstream model graph, LibTorch FP32"]
         K["Intrinsics K<br/>fx, fy, cx, cy"]
 
         subgraph PREP["Preprocessing — preprocessing.cpp"]
@@ -214,36 +214,36 @@ record C++ timings separately on the target GPU.
 ## 5. Runtime and graph boundary — **LibTorch C++ baseline selected (2026-12-29)**
 
 **Selected core runtime: LibTorch C++ baseline.** The C++ engine in `src/models/**` executes the
-pinned upstream graph with LibTorch/ATen on CPU or CUDA (`FoundationFlow::from_pretrained(path,
+upstream model graph with LibTorch/ATen on CPU or CUDA (`FoundationFlow::from_pretrained(path,
 "cpu"|"cuda")`, `ff_demo --device`), consumes the offline safetensors weights, and requires no
 Python at inference time. The optional runtime depth pre-stage (`DepthFrontend`, ONNX Runtime)
 is separate from this core and leaves the RGB-D contract unchanged.
 
 **ONNX Runtime/TensorRT hybrid comparison and decision.** Full-model ONNX export is blocked by
 `aten::linalg_solve_ex` in the rigid-prior Gauss-Newton solver (unsupported in tested opsets
-17/20; `evidence/wave0/onnx_export_feasibility.log`), so the hybrid candidate exports neural
+17/20; `evidence/runtime_comparison/onnx_export_feasibility.log`), so the hybrid candidate exports neural
 subgraphs and keeps the decoder loops/solvers in C++/CUDA. A bounded prototype of that split
 (`scripts/export_hybrid_onnx.py`, `apps/ff_hybrid_demo.cpp`) was compared with the LibTorch
-C++ baseline on the same 640×352 demo-pair golden output on an ephemeral RTX A6000:
+C++ baseline on the same 640×352 demo-pair reference output on a temporary cloud RTX A6000:
 
-| Engine (CUDA FP32) | Median latency, 3 runs | Host max RSS | Peak GPU memory | `flow2d` MAE vs CPU golden |
+| Engine (CUDA FP32) | Median latency, 3 runs | Host max RSS | Peak GPU memory | `flow2d` MAE vs CPU reference |
 |---|---:|---:|---:|---:|
 | LibTorch C++ baseline | **927 ms** | **1720 MiB** | **4194 MiB** | 1.73e-4 px |
 | ONNX Runtime hybrid (exported encoder/update/mask subgraphs + C++/CUDA loops) | 3829 ms | 3019 MiB | 6842 MiB | 2.27e-4 px |
 
-Both engines produce finite outputs matching the golden fixture (baseline-vs-hybrid `flow2d`
+Both engines produce finite outputs matching the reference fixture (baseline-vs-hybrid `flow2d`
 MAE 1.91e-4 px). The ONNX Runtime hybrid is 4.13× slower and heavier (the prototype also
 round-trips ORT inputs/outputs through host memory); the LibTorch C++ baseline remains the
 selected production runtime. TensorRT provider libraries were not installed in the
 comparison, so TensorRT optimization remains deferred. No ONNX graph partition or exported
 tensor I/O names are frozen as a production contract; the C++ stage/tensor boundaries above
 and safetensors weight file are the internal contracts. Evidence:
-`evidence/wave0/hybrid_comparison/` (runbook, parity JSON, logs, memory samples, manifest).
+`evidence/runtime_comparison/hybrid_comparison/` (runbook, parity JSON, logs, memory samples, manifest).
 
-**Runtime comparison evidence (selected runtime vs pinned upstream reference):**
+**Runtime comparison evidence (selected runtime vs NVIDIA PyTorch reference):**
 - CPU FP32 demo pair (`tests/fixtures/demo_640_fp32`, 640×352): C++ `flow2d` MAE `1.97e-6 px`
-  against the pinned upstream reference (`evidence/showcase/parity_report.txt`).
-- Ephemeral A6000 CUDA FP32, six domain pairs (same inputs and intrinsics): C++ vs upstream
+  against NVIDIA's PyTorch reference (`evidence/showcase/parity_report.txt`).
+- Temporary cloud A6000 CUDA FP32, six domain pairs (same inputs and intrinsics): C++ vs upstream
   PyTorch parity `passed=True` with `flow2d` MAE mean `1.71e-4 px`
   (`evidence/sequence_showcase/parity_long_sequences.json`); warmed latency C++ 720–979 ms vs
   PyTorch FP32 849–1143 ms (geometric-mean **1.17×** speedup), C++ host RSS 1716–1718 MiB,
