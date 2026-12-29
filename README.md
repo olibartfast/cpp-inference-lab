@@ -1,11 +1,16 @@
 # Depth Anything V2 C++ Inference
 
-C++20 ONNX Runtime inference wrapper, CLI, and reusable CMake library target for
-**Depth Anything V2 Metric** models (`Depth-Anything-V2-Metric-{Indoor,Outdoor}-Small-hf`).
+C++20 inference wrapper (ONNX Runtime or native TensorRT 11), CLI, and reusable CMake
+library target for **[Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) Metric**
+models
+([`Depth-Anything-V2-Metric-Indoor-Small-hf`](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf),
+[`Depth-Anything-V2-Metric-Outdoor-Small-hf`](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf)).
 This repository intentionally contains only the Depth Anything V2 metric frontend
-(separate from the DA3 repository).
+(separate from the [DA3 repository](https://github.com/olibartfast/depth-anything-3-cpp-inference)).
 
-The library implements the ONNX contract used by FoundationFlow and neuriplo-tasks:
+The library implements the ONNX contract used by
+[FoundationFlow](https://github.com/olibartfast/foundation-flow-cpp-inference) and
+[neuriplo-tasks](https://github.com/neuriplo/neuriplo-tasks):
 
 - **Input `pixel_values`**: `[1, 3, H, W]` `float32` (batch `1` or dynamic), direct bilinear
   resize (no aspect preservation), `BGR→RGB`, `[0, 1]` scaling, and ImageNet normalization
@@ -20,15 +25,20 @@ Model weights and exported ONNX files are not bundled in this repository; see
 
 ## Requirements
 
-- CMake >= 3.21
-- C++20 compiler (GCC or Clang; `CMakeLists.txt` currently uses GCC/Clang warning flags)
-- OpenCV (`core`, `imgproc`, `imgcodecs`)
-- ONNX Runtime C++ SDK (when `DEPTHANYTHINGV2_WITH_ONNX_RUNTIME=ON`; `cuda` and `tensorrt`
-  execution providers require a GPU build of ONNX Runtime plus the corresponding runtime
-  libraries)
-- Ninja (optional; used in the build examples below)
-- GoogleTest (optional when `DEPTHANYTHINGV2_BUILD_TESTS=ON`; system `GTest` is used if
-  found, otherwise CMake fetches `googletest` via `FetchContent` at configure time)
+- [CMake](https://cmake.org/) >= 3.21
+- C++20 compiler (GCC or Clang; [`CMakeLists.txt`](CMakeLists.txt) currently uses GCC/Clang warning flags)
+- [OpenCV](https://opencv.org/) (`core`, `imgproc`, `imgcodecs`)
+- [ONNX Runtime C++ SDK](https://github.com/microsoft/onnxruntime/releases) (when
+  `DEPTHANYTHINGV2_WITH_ONNX_RUNTIME=ON`; `cuda` and `tensorrt` execution providers require a
+  GPU build of ONNX Runtime plus the corresponding runtime libraries)
+- [TensorRT](https://developer.nvidia.com/tensorrt) 11.2.1.2 with the CUDA 13.3 toolkit (when
+  `DEPTHANYTHINGV2_USE_TENSORRT=ON`; Linux x86_64 with an NVIDIA GPU; pre-staged via
+  `DEPTHANYTHINGV2_TENSORRT_ROOTDIR` or the `TENSORRT_ROOTDIR` environment variable, otherwise
+  downloaded at configure time)
+- [Ninja](https://ninja-build.org/) (optional; used in the build examples below)
+- [GoogleTest](https://github.com/google/googletest) (optional when
+  `DEPTHANYTHINGV2_BUILD_TESTS=ON`; system `GTest` is used if found, otherwise CMake fetches
+  `googletest` via `FetchContent` at configure time)
 
 ## Build
 
@@ -43,11 +53,41 @@ ONNX Runtime can be pointed to with `-DDEPTHANYTHINGV2_ONNXRUNTIME_ROOT=/path/to
 or via the `DEPTHANYTHINGV2_ONNXRUNTIME_ROOT` / `ONNXRUNTIME_ROOT` environment variables
 (CMake also searches `/usr` and `/usr/local`). The root directory must contain
 `include/onnxruntime_cxx_api.h` and `lib/libonnxruntime.so` (or one of the versioned library
-filenames listed in `CMakeLists.txt`).
+filenames listed in [`CMakeLists.txt`](CMakeLists.txt)).
 
 To build and test the preprocessing/postprocessing helpers without ONNX Runtime, configure
-with `-DDEPTHANYTHINGV2_WITH_ONNX_RUNTIME=OFF`; calling `DepthAnythingV2::create()` then
-throws a clear `std::runtime_error`.
+with `-DDEPTHANYTHINGV2_WITH_ONNX_RUNTIME=OFF` (and `-DDEPTHANYTHINGV2_USE_TENSORRT=OFF`);
+calling `DepthAnythingV2::create()` then throws a clear `std::runtime_error`.
+
+### Native TensorRT backend (optional)
+
+Set `-DDEPTHANYTHINGV2_WITH_ONNX_RUNTIME=OFF -DDEPTHANYTHINGV2_USE_TENSORRT=ON` to build the
+same library and CLI on TensorRT 11 instead of ONNX Runtime (enable exactly one backend):
+
+```bash
+cmake -S . -B build-trt -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DDEPTHANYTHINGV2_WITH_ONNX_RUNTIME=OFF \
+  -DDEPTHANYTHINGV2_USE_TENSORRT=ON \
+  -DDEPTHANYTHINGV2_TENSORRT_ROOTDIR=/path/to/TensorRT-11.2.1.2
+cmake --build build-trt
+ctest --test-dir build-trt --output-on-failure
+```
+
+- The TensorRT backend is FP32 strongly typed (engine precision follows the ONNX graph; convert
+  the ONNX to FP16 beforehand for an FP16 engine). It uses a 4 GiB workspace limit and requires
+  the ONNX input spatial dimensions to be fixed (the default 518×518 export); a dynamic batch
+  axis (the default exporter output) is profiled to batch 1.
+- Passing a `.onnx` model builds an engine the first time and caches it next to the model as
+  `<model-stem>.engine` (the `.onnx` extension replaced by `.engine`); subsequent loads
+  deserialize the cache. `.engine`, `.trt`, and `.plan`
+  paths load a pre-built engine directly.
+- `Config.device` / `--device` are ignored by the TensorRT build, which always executes on the
+  GPU (`device 0`); use an ONNX Runtime build for CPU/CUDA-provider selection. The CUDA runtime
+  and TensorRT libraries must be resolvable at runtime (the build sets the TensorRT rpath;
+  CUDA libraries may need `LD_LIBRARY_PATH`).
+- `DEPTHANYTHINGV2_TENSORRT_ROOTDIR` must contain `include/NvInfer.h`, `lib/libnvinfer.so`,
+  and `lib/libnvonnxparser.so`; when omitted, CMake downloads the pinned TensorRT 11.2.1.2
+  CUDA 13.3 archive into the build directory.
 
 ### CMake options
 
@@ -55,14 +95,17 @@ throws a clear `std::runtime_error`.
 | --- | --- | --- |
 | `DEPTHANYTHINGV2_WITH_ONNX_RUNTIME` | `ON` | Enable ONNX Runtime inference support |
 | `DEPTHANYTHINGV2_ONNXRUNTIME_ROOT` | `""` | Path to ONNX Runtime root (`include/` and `lib/`) |
-| `DEPTHANYTHINGV2_BUILD_APPS` | `ON` (top-level) / `OFF` (subproject) | Build `depth_anything_v2_app` CLI |
+| `DEPTHANYTHINGV2_USE_TENSORRT` | `OFF` | Enable the native TensorRT 11 backend (mutually exclusive with ONNX Runtime) |
+| `DEPTHANYTHINGV2_TENSORRT_ROOTDIR` | `""` | Path to TensorRT root (`include/` and `lib/`); auto-downloads TensorRT 11.2.1.2 when empty |
+| `DEPTHANYTHINGV2_BUILD_APPS` | `ON` (top-level) / `OFF` (subproject) | Build [`depth_anything_v2_app`](apps/depth_anything_v2_app.cpp) CLI |
 | `DEPTHANYTHINGV2_BUILD_TESTS` | `ON` (top-level) / `OFF` (subproject) | Build GoogleTest unit tests |
 | `DEPTHANYTHINGV2_WERROR` | `OFF` | Treat compiler warnings as errors |
 
 ## Model export (ahead-of-time)
 
-Nothing is downloaded at C++ runtime. Export a Hugging Face checkpoint to ONNX ahead of
-time (downloads from Hugging Face unless `--model-id` points to a local directory):
+Nothing is downloaded at C++ runtime. Export a [Hugging Face](https://huggingface.co/depth-anything)
+checkpoint to ONNX ahead of time with [`scripts/export_onnx.py`](scripts/export_onnx.py)
+(downloads from Hugging Face unless `--model-id` points to a local directory):
 
 ```bash
 pip install torch transformers onnx
@@ -77,9 +120,12 @@ python3 scripts/export_onnx.py \
 
 - The exporter writes `pixel_values` → `predicted_depth` with fixed spatial dimensions
   (`518×518` by default; custom sizes should be multiples of 14 to match the DINOv2 patch
-  size) and dynamic batch size.
+  size) and dynamic batch size. The native TensorRT backend accepts this export directly by
+  profiling the dynamic batch axis to 1; the native TensorRT path requires fixed spatial input
+  dimensions (the default exporter already produces them).
 - Pass `--test` to run a validation pass with ONNX Runtime if installed.
-- For the outdoor variant, use `depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf`.
+- For the outdoor variant, use
+  [`depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf`](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf).
 
 ## CLI
 
@@ -93,10 +139,12 @@ python3 scripts/export_onnx.py \
 
 Options:
 
-- `--model <path>` (required): path to the exported `.onnx` model.
+- `--model <path>` (required): path to the exported `.onnx` model, or to a `.engine`/`.trt`/
+  `.plan` engine in the native TensorRT build.
 - `--image <path>` (required): input image path readable by OpenCV.
 - `--device <cpu|cuda|tensorrt>` (default: `cpu`): ONNX Runtime execution provider. Throws an
-  error if the requested provider is not available in the linked ONNX Runtime build.
+  error if the requested provider is not available in the linked ONNX Runtime build. Ignored by
+  the native TensorRT build, which always runs on the GPU.
 - `--process-res <N>` (default: `518`, minimum `14`): square input resolution used only for
   dynamic-spatial ONNX exports.
 - `--out-depth <path>` (default: `depth.npy`): output file path.
@@ -124,8 +172,10 @@ cv::Mat depth_m = model->estimate_depth(frame_bgr);
   metric depth in metres (non-finite and non-positive values are set to `0.0f`).
 - Invalid arguments or configuration throw `std::invalid_argument`; missing ONNX Runtime
   support, unavailable providers, or session/inference failures throw `std::runtime_error`.
-- Additional public API in `namespace depthanythingv2`:
-  - `compiled_with_onnx_runtime()` — returns whether ONNX Runtime support was compiled in.
+- Additional public API in `namespace depthanythingv2`
+  ([`include/depthanythingv2/depth_anything_v2.hpp`](include/depthanythingv2/depth_anything_v2.hpp)):
+  - `compiled_with_onnx_runtime()` / `compiled_with_tensorrt()` — return which compile-time
+    backend (if any) was built in.
   - `DepthAnythingV2::input_width()`, `input_height()`, and `config()`.
   - `make_image_tensor()` and `resize_depth_to_frame()` — standalone preprocessing and
     postprocessing helpers for custom pipelines.
@@ -151,7 +201,8 @@ namespaced alias target `depthanythingv2::depth_anything_v2`; apps and tests def
 ## License
 
 The original code and documentation in this repository are released under the MIT License
-in [`LICENSE`](LICENSE). This does not change the terms of upstream Depth Anything V2 code or
+in [`LICENSE`](LICENSE). This does not change the terms of upstream
+[Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) code or
 pretrained model weights, and no weights are bundled in this repository.
 
 Depth Anything V2 Small metric checkpoints

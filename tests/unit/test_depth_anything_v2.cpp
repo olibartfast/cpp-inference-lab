@@ -70,7 +70,12 @@ TEST(Create, RejectsInvalidConfig) {
 TEST(Runtime, ReportsCompiledBackend) {
 #ifdef DEPTHANYTHINGV2_WITH_ONNX_RUNTIME
     EXPECT_TRUE(depthanythingv2::compiled_with_onnx_runtime());
+    EXPECT_FALSE(depthanythingv2::compiled_with_tensorrt());
+#elif defined(DEPTHANYTHINGV2_WITH_TENSORRT)
+    EXPECT_FALSE(depthanythingv2::compiled_with_onnx_runtime());
+    EXPECT_TRUE(depthanythingv2::compiled_with_tensorrt());
 #else
     EXPECT_FALSE(depthanythingv2::compiled_with_onnx_runtime());
+    EXPECT_FALSE(depthanythingv2::compiled_with_tensorrt());
 #endif
 }

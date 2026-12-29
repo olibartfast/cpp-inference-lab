@@ -21,3 +21,23 @@ if(DEPTHANYTHINGV2_WITH_ONNX_RUNTIME)
             INSTALL_RPATH "${DEPTHANYTHINGV2_ONNXRUNTIME_LIBRARY_DIR}")
     endif()
 endif()
+
+if(DEPTHANYTHINGV2_USE_TENSORRT)
+    target_compile_definitions(depth_anything_v2_lib PUBLIC DEPTHANYTHINGV2_WITH_TENSORRT=1)
+    target_include_directories(depth_anything_v2_lib SYSTEM PRIVATE ${DEPTHANYTHINGV2_TENSORRT_INCLUDE_DIR})
+    target_link_libraries(depth_anything_v2_lib PUBLIC
+        ${DEPTHANYTHINGV2_TENSORRT_LIBRARY}
+        ${DEPTHANYTHINGV2_TENSORRT_ONNX_PARSER}
+        ${DEPTHANYTHINGV2_CUDA_RUNTIME_LIBRARY}
+    )
+    get_filename_component(DEPTHANYTHINGV2_TENSORRT_LIBRARY_DIR
+                           "${DEPTHANYTHINGV2_TENSORRT_LIBRARY}" DIRECTORY)
+    if(DEPTHANYTHINGV2_TENSORRT_LIBRARY_DIR)
+        set_property(TARGET depth_anything_v2_lib APPEND PROPERTY
+            INTERFACE_LINK_DIRECTORIES "${DEPTHANYTHINGV2_TENSORRT_LIBRARY_DIR}")
+        set_property(TARGET depth_anything_v2_lib PROPERTY
+            BUILD_RPATH "${DEPTHANYTHINGV2_TENSORRT_LIBRARY_DIR}")
+        set_property(TARGET depth_anything_v2_lib PROPERTY
+            INSTALL_RPATH "${DEPTHANYTHINGV2_TENSORRT_LIBRARY_DIR}")
+    endif()
+endif()

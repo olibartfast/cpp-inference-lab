@@ -80,8 +80,10 @@ int main(int argc, char **argv) {
     try {
         Args args;
         if (!parse_args(argc, argv, args)) {
-            std::cerr << "Usage: depth_anything_v2_app --model MODEL.onnx --image IMAGE "
-                         "[--process-res N] [--device cpu|cuda|tensorrt] [--out-depth depth.npy]\n";
+            std::cerr << "Usage: depth_anything_v2_app --model MODEL.onnx|MODEL.engine --image IMAGE "
+                         "[--process-res N] [--device cpu|cuda|tensorrt] [--out-depth depth.npy]\n"
+                         "--device selects the ONNX Runtime provider; the native TensorRT build ignores it "
+                         "and caches <model-stem>.engine next to an ONNX model.\n";
             return argc < 2 ? 1 : 0;
         }
         const cv::Mat image = cv::imread(args.image, cv::IMREAD_COLOR);
