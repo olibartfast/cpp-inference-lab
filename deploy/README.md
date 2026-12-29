@@ -33,10 +33,14 @@ with safe_open("foundationflow_v1.safetensors", "pt") as f:
 
 ## What the C++ loader checks
 
-`WeightStore` (`src/models/weights.cpp`) rejects a file unless the header is valid, tensor names are
-unique, every tensor is `F32` with a byte range matching its shape, the tensors cover the data
-section exactly (no overlaps, holes or truncation), the model config is present and valid, and the
-tensor names are exactly the 466 that the model needs.
+`WeightStore` (`src/models/weights.cpp`) loads weights through
+[safetensors-io](https://github.com/olibartfast/safetensors-io) (`stio::Reader` and
+`stio::torch::to_tensor`). The library validates the complete header before exposing any tensor
+(unique names, known dtypes, shape/offset agreement, no gaps/overlaps/truncation, valid JSON/UTF-8,
+header size limit). The FoundationFlow boundary keeps its own checks: every tensor is `F32`, the
+model config is present and valid, and the tensor names are exactly the 466 that the model needs.
+On CPU the tensors are zero-copy views into a private file mapping; torch keeps the mapping alive
+and in-place mutations use copy-on-write.
 
 Only safetensors files produced by this converter are supported.
 

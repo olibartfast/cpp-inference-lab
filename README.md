@@ -80,6 +80,7 @@ FoundationStereo before the unchanged RGB-D core; see
 | C++20 compiler | GCC or Clang; warning flags use GCC/Clang options |
 | OpenCV 4.x | Components `core`, `imgproc`, `imgcodecs` |
 | GoogleTest | System package preferred; CMake fetches 1.12.1 if missing |
+| [safetensors-io](https://github.com/olibartfast/safetensors-io) | C++20 safetensors reader/writer (`stio::core`, `stio::torch`); fetched at `v0.2.0` by default (local sibling or installed package also accepted) |
 | Python 3 + PyTorch/LibTorch + `safetensors` | Offline build/checkpoint-conversion prerequisite only; CPU or CUDA wheel matching the target device |
 | ONNX Runtime | Optional, only for runtime depth frontends; needs `include/onnxruntime_cxx_api.h` and `lib/libonnxruntime.so` (or CMake's searched versioned names) |
 
@@ -123,6 +124,13 @@ Add `-DFOUNDATIONFLOW_WERROR=ON` to treat warnings as errors (CI and the recorde
 use it; omit it if a newer compiler/header combination triggers unrelated strict warnings). If you
 have a standalone LibTorch distribution instead of a Python wheel, point `CMAKE_PREFIX_PATH` at
 its `share/cmake` directory.
+
+The LibTorch engine reads weights through
+[safetensors-io](https://github.com/olibartfast/safetensors-io) (`stio::core` / `stio::torch`).
+CMake uses `-DFOUNDATIONFLOW_SAFETENSORS_IO_DIR=/path/to/safetensors-io` when set, otherwise an
+installed `safetensors-io` package, otherwise a local sibling `../safetensors-io` checkout, and
+finally fetches the pinned `v0.2.0` release with FetchContent. CPU weight tensors are zero-copy
+views into the file mapping (copy-on-write); non-CPU devices receive a copy.
 
 To add the optional runtime ONNX depth frontends, combine Torch with
 `FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON` and an ONNX Runtime root (`FOUNDATIONFLOW_ONNXRUNTIME_ROOT`

@@ -192,6 +192,7 @@ TEST(EngineWeights, RejectsOverlapsAndHoles) {
 TEST(EngineWeights, RejectsOtherDtypes) {
     json header = make_header({"a"});
     header["a"]["dtype"] = "BF16";
+    header["a"]["shape"] = {2}; // BF16 with two elements still occupies the 4 data bytes
     expect_rejected(header.dump(), 1U, "expected dtype F32");
 }
 

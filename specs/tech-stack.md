@@ -23,8 +23,10 @@ Fixed items change only with a recorded decision.
   selectable at runtime). An ONNX Runtime hybrid was prototyped and compared as a prototype,
   but is not selected: it was 4.13× slower and used more host/GPU memory than LibTorch C++.
 - **Weight format (decision, 2026-12-29):** safetensors, written offline by
-  `deploy/convert_checkpoint.py` and read in C++ with nlohmann/json. Tensor values are unchanged
-  from the original checkpoint, so all parity and benchmark evidence still describes the same model.
+  `deploy/convert_checkpoint.py` and read in C++ through safetensors-io (`stio::Reader` /
+  `stio::torch::to_tensor`, with nlohmann/json internal to the library and config parsing).
+  Tensor values are unchanged from the original checkpoint, so all parity and benchmark evidence
+  still describes the same model.
 - **Runtime depth frontend:** optional ONNX Runtime pre-stage (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`),
   separate from the core runtime; `precomputed` depth remains the default.
 

@@ -40,6 +40,36 @@ if(FOUNDATIONFLOW_WITH_TORCH)
         )
         FetchContent_MakeAvailable(nlohmann_json)
     endif()
+
+    # safetensors reader/writer (installed package, local sibling checkout, or pinned FetchContent)
+    set(FOUNDATIONFLOW_SAFETENSORS_IO_DIR "" CACHE PATH
+        "Optional local safetensors-io checkout (default: installed package, sibling ../safetensors-io, or pinned fetch)")
+    if(NOT FOUNDATIONFLOW_SAFETENSORS_IO_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/../safetensors-io/CMakeLists.txt")
+        set(FOUNDATIONFLOW_SAFETENSORS_IO_DIR "${CMAKE_SOURCE_DIR}/../safetensors-io")
+    endif()
+    set(STIO_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(STIO_BUILD_CLI OFF CACHE BOOL "" FORCE)
+    set(STIO_WITH_TORCH ON CACHE BOOL "" FORCE)
+    set(STIO_WERROR ${FOUNDATIONFLOW_WERROR} CACHE BOOL "" FORCE)
+    if(FOUNDATIONFLOW_SAFETENSORS_IO_DIR)
+        add_subdirectory("${FOUNDATIONFLOW_SAFETENSORS_IO_DIR}"
+            "${CMAKE_BINARY_DIR}/_deps/safetensors-io" EXCLUDE_FROM_ALL)
+        message(STATUS "safetensors-io: ${FOUNDATIONFLOW_SAFETENSORS_IO_DIR} (local checkout)")
+    else()
+        find_package(safetensors-io 0.2 CONFIG QUIET)
+        if(TARGET stio::core)
+            message(STATUS "safetensors-io: installed package")
+        else()
+            message(STATUS "safetensors-io: fetching v0.2.0")
+            include(FetchContent)
+            FetchContent_Declare(safetensors_io
+                GIT_REPOSITORY https://github.com/olibartfast/safetensors-io.git
+                GIT_TAG v0.2.0
+                GIT_SHALLOW TRUE
+            )
+            FetchContent_MakeAvailable(safetensors_io)
+        endif()
+    endif()
 endif()
 
 # --- Runtime-switchable depth frontend (optional ONNX Runtime) ---

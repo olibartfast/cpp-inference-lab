@@ -60,7 +60,8 @@ FoundationStereo depth and benchmark construction details are from NVIDIA Founda
 | PyTorch / LibTorch, torchvision | BSD 3-Clause | C++ inference and upstream reference runs |
 | OpenCV | Apache 2.0 | Image I/O, preprocessing, offline visualization |
 | GoogleTest | BSD 3-Clause | C++ unit tests |
-| [nlohmann/json](https://github.com/nlohmann/json) | MIT | Parsing the safetensors header in the C++ engine |
+| [nlohmann/json](https://github.com/nlohmann/json) | MIT | Parsing the model config JSON in the C++ engine (and safetensors headers/indexes internally in safetensors-io) |
+| [safetensors-io](https://github.com/olibartfast/safetensors-io) | MIT | C++ safetensors reader/writer and LibTorch adapter (`stio::core`, `stio::torch`) |
 | CMake, Ninja | BSD 3-Clause / Apache 2.0 | Build system |
 | NumPy | BSD 3-Clause | Offline scripts |
 | Pillow | MIT-CMU | Offline sample decoding/rendering |

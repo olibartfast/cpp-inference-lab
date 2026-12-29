@@ -1,9 +1,10 @@
 #include "engine_internal.hpp"
 
+#include <stio/reader.hpp>
+#include <stio/torch.hpp>
+
 #include <algorithm>
-#include <array>
 #include <cstdint>
-#include <fstream>
 #include <limits>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -18,7 +19,6 @@ namespace {
 
 using nlohmann::json;
 
-constexpr std::uint64_t kMaxHeaderBytes = 100'000'000U; // same limit as the reference safetensors library
 constexpr int kDinov3Depth = 24;
 
 void validate_config(const ModelConfig &config) {
@@ -176,119 +176,31 @@ void validate_weight_keys(const std::unordered_map<std::string, torch::Tensor> &
     }
 }
 
-// safetensors forbids duplicate keys, but nlohmann::json would silently keep the last one.
-json parse_header(const std::string &text) {
-    std::unordered_set<std::string> names;
-    return json::parse(text, [&names](int depth, json::parse_event_t event, json &parsed) {
-        if (depth == 1 && event == json::parse_event_t::key && !names.insert(parsed.get<std::string>()).second) {
-            throw std::runtime_error("duplicate tensor name: " + parsed.get<std::string>());
-        }
-        return true;
-    });
-}
-
-std::uint64_t read_unsigned(const json &value, const std::string &name) {
-    if (!value.is_number_unsigned()) {
-        throw std::runtime_error("invalid shape or data_offsets for " + name);
-    }
-    return value.get<std::uint64_t>();
-}
-
-struct Entry {
-    std::string name;
-    std::vector<std::int64_t> shape;
-    std::uint64_t begin;
-    std::uint64_t end;
-};
-
-Entry parse_entry(const std::string &name, const json &info) {
-    if (info.at("dtype") != "F32") {
-        throw std::runtime_error("expected dtype F32 for " + name + ", got " + info.at("dtype").dump());
-    }
-    const json &offsets = info.at("data_offsets");
-    if (!offsets.is_array() || offsets.size() != 2U || !info.at("shape").is_array()) {
-        throw std::runtime_error("invalid shape or data_offsets for " + name);
-    }
-    Entry entry{name, {}, read_unsigned(offsets[0], name), read_unsigned(offsets[1], name)};
-    constexpr auto kMaxElements = static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) / sizeof(float);
-    std::uint64_t elements = 1U;
-    for (const json &value : info.at("shape")) {
-        const std::uint64_t dim = read_unsigned(value, name);
-        if (dim == 0U || dim > kMaxElements / elements) {
-            throw std::runtime_error("invalid tensor dimensions for " + name);
-        }
-        elements *= dim;
-        entry.shape.push_back(static_cast<std::int64_t>(dim));
-    }
-    if (entry.end < entry.begin || entry.end - entry.begin != elements * sizeof(float)) {
-        throw std::runtime_error("data_offsets do not match the shape of " + name);
-    }
-    return entry;
-}
-
 std::pair<std::unordered_map<std::string, torch::Tensor>, ModelConfig> load_safetensors(const std::string &path,
                                                                                         const torch::Device &device) {
-    std::ifstream stream(path, std::ios::binary | std::ios::ate);
-    if (!stream) {
-        throw std::runtime_error("cannot open file");
-    }
-    const auto file_size = static_cast<std::uint64_t>(stream.tellg());
-    stream.seekg(0, std::ios::beg);
+    const stio::Reader reader = stio::Reader::open(path);
 
-    // Layout: uint64 little-endian header length, JSON header, tensor data.
-    std::array<unsigned char, 8> prefix{};
-    stream.read(reinterpret_cast<char *>(prefix.data()), static_cast<std::streamsize>(prefix.size()));
-    std::uint64_t header_size = 0;
-    for (std::size_t byte = 0; byte < prefix.size(); ++byte) {
-        header_size |= static_cast<std::uint64_t>(prefix[byte]) << (8U * byte);
-    }
-    if (!stream || header_size > kMaxHeaderBytes || header_size > file_size - prefix.size()) {
-        throw std::runtime_error("not a safetensors file; create one with deploy/convert_checkpoint.py");
-    }
-    std::string header_text(static_cast<std::size_t>(header_size), '\0');
-    stream.read(header_text.data(), static_cast<std::streamsize>(header_size));
-    const json header = parse_header(header_text);
-    const std::uint64_t data_size = file_size - prefix.size() - header_size;
-
-    json metadata = json::object();
-    std::vector<Entry> entries;
-    for (const auto &[name, info] : header.items()) {
-        if (name == "__metadata__") {
-            metadata = info;
-        } else {
-            entries.push_back(parse_entry(name, info));
+    // The engine is FP32-only; keep the explicit dtype check at the FoundationFlow boundary.
+    for (const stio::TensorInfo &info : reader.infos()) {
+        if (info.dtype != stio::DType::F32) {
+            throw stio::Error("expected dtype F32 for " + info.name + ", got " +
+                              std::string(stio::dtype_name(info.dtype)));
         }
     }
-    if (!metadata.contains("config")) {
-        throw std::runtime_error("no model config in the metadata; create the file with deploy/convert_checkpoint.py");
-    }
-    const ModelConfig config = parse_config(json::parse(metadata.at("config").get<std::string>()));
 
-    // Tensors must cover the data section exactly, which rules out overlaps, holes and out-of-bounds offsets.
-    std::sort(entries.begin(), entries.end(), [](const Entry &a, const Entry &b) { return a.begin < b.begin; });
-    std::uint64_t position = 0;
-    for (const Entry &entry : entries) {
-        if (entry.begin != position) {
-            throw std::runtime_error("tensor data overlaps or has a hole at " + entry.name);
-        }
-        position = entry.end;
+    const auto &metadata = reader.metadata();
+    const auto config_it = metadata.find("config");
+    if (config_it == metadata.end()) {
+        throw stio::Error("no model config in the metadata; create the file with deploy/convert_checkpoint.py");
     }
-    if (position != data_size) {
-        throw std::runtime_error("file size does not match the tensor data described by the header");
-    }
+    const ModelConfig config = parse_config(json::parse(config_it->second));
 
-    // On CPU every tensor is a view that shares ownership of this buffer.
-    const torch::Tensor data =
-        torch::empty({static_cast<std::int64_t>(data_size / sizeof(float))}, torch::TensorOptions(torch::kFloat32));
-    if (!stream.read(static_cast<char *>(data.data_ptr()), static_cast<std::streamsize>(data_size))) {
-        throw std::runtime_error("failed to read tensor data");
-    }
+    // CPU tensors are zero-copy views into the mapping; torch keeps the mmap alive and
+    // writes use copy-on-write. Other devices receive a per-tensor copy.
     std::unordered_map<std::string, torch::Tensor> tensors;
-    tensors.reserve(entries.size());
-    for (const Entry &entry : entries) {
-        const auto first = static_cast<std::int64_t>(entry.begin / sizeof(float));
-        const auto last = static_cast<std::int64_t>(entry.end / sizeof(float));
-        tensors.emplace(entry.name, data.slice(0, first, last).view(entry.shape).to(device));
+    tensors.reserve(reader.size());
+    for (const stio::TensorInfo &info : reader.infos()) {
+        tensors.emplace(info.name, stio::torch::to_tensor(reader.tensor(info.name), device));
     }
     return {std::move(tensors), config};
 }
