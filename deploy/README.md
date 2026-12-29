@@ -1,33 +1,44 @@
-# Offline checkpoint conversion (FFW1 v2)
+# Offline checkpoint conversion
 
-`convert_checkpoint.py` converts the upstream `foundationflow_v1.pth` checkpoint into the
-little-endian `FFW1` v2 container consumed by the C++ LibTorch engine. Python/torch are used
-only offline; inference has no Python dependency.
+`convert_checkpoint.py` converts the upstream `foundationflow_v1.pth` checkpoint to
+[safetensors](https://github.com/huggingface/safetensors), the format the C++ LibTorch engine
+loads. Python is used only offline; inference has no Python dependency.
 
 ```bash
+python3 -m pip install torch safetensors
 python3 deploy/convert_checkpoint.py \
   --checkpoint /path/to/foundationflow_v1.pth \
-  --out /path/to/foundationflow_v1.ffweights \
+  --out /path/to/foundationflow_v1.safetensors \
   --overwrite
 ```
 
-## Container layout
+The `safetensors` library creates the file readable by its owner only (mode `0600`); `chmod` it if
+another user runs the engine.
 
-1. Header: `"FFW1"`, `uint32 version = 2`, `uint32 tensor_count`, `uint32 reserved = 0`,
-   `uint32 config_len`, and the fixed-layout config blob (version, dimensions, iteration
-   counts, feature layers, correlation/rigid-prior settings, fusion enabled flag and
-   iterations).
-2. `tensor_count` tensor entries: `uint16 name_len`, UTF-8 name, `uint8 dtype = 0` (float32),
-   `uint8 reserved = 0`, `uint32 ndim`, `ndim` × `uint64` shape, `uint64 byte_offset`,
-   `uint64 byte_count`. Offsets are relative to the 64-byte-aligned start of tensor data and
-   must be 64-byte aligned.
-3. 64-byte-aligned tensor data.
+## File contents
 
-The C++ `WeightStore` also accepts legacy version 1 files with default config values, and
-strictly validates the v2 config, tensor shape/byte-extent arithmetic, file bounds, alignment,
-non-overlap, duplicate names, and the exact required 466-tensor key set. Missing or unexpected
-tensors are rejected rather than ignored. A `.manifest.json` sidecar records source hashes and
-tensor metadata for auditing.
+- The 466 checkpoint tensors under their upstream names, all stored as `F32`.
+- Metadata: `config` (the checkpoint's model config as a JSON string), `source_format`
+  (`foundationflow.model.v1`) and `format` (`pt`, the usual marker for PyTorch weights).
+
+Any safetensors tool can read it, for example:
+
+```python
+from safetensors import safe_open
+
+with safe_open("foundationflow_v1.safetensors", "pt") as f:
+    print(f.metadata()["config"])
+    print(f.get_tensor("backbone.dinov3.vit.cls_token").shape)
+```
+
+## What the C++ loader checks
+
+`WeightStore` (`src/models/weights.cpp`) rejects a file unless the header is valid, tensor names are
+unique, every tensor is `F32` with a byte range matching its shape, the tensors cover the data
+section exactly (no overlaps, holes or truncation), the model config is present and valid, and the
+tensor names are exactly the 466 that the model needs.
+
+Files in the earlier `.ffweights` format are no longer supported; convert the `.pth` again.
 
 ## License notice
 

@@ -53,7 +53,7 @@ loop**. The C++ LibTorch port implements the released `foundationflow_v1.pth` in
   empirical-Bayes estimate; this is a geometric postprocess, not a separate network.
 - **Outputs:** dense `flow2d`, `inverse_depth_change`, `flow3d`, `depth2` through
   `FoundationFlow::predict`, `ff_demo`, and `ff_batch`.
-- **Assets and deployment:** `foundationflow_v1.ffweights` (converted FFW1 v2 container, 466 tensors, 1209.7 MiB,
+- **Assets and deployment:** `foundationflow_v1.safetensors` (converted checkpoint, 466 tensors, 1209.8 MiB,
   config embedded and validated at load), CPU/CUDA LibTorch backend, no Python runtime at
   inference. Weights are not bundled and retain the upstream NVIDIA and DINOv3 licenses.
 
@@ -68,16 +68,16 @@ but `precomputed` depth remains the default and is the pinned-parity path.
 | Aspect | Classic CV | FoundationFlow (this repo) |
 |---|---|---|
 | Core mechanism | Explicit features/optical flow + robust geometry + depth warping/regularization | Frozen DINOv3 features + learned recurrent decoder + rigid-prior evidence + empirical-Bayes camera-motion fusion |
-| Model assets | None / algorithm parameters | `foundationflow_v1.ffweights` (1209.7 MiB, 466 tensors, FFW1 v2 config) |
+| Model assets | None / algorithm parameters | `foundationflow_v1.safetensors` (1209.8 MiB, 466 tensors, embedded config) |
 | Inputs | Two RGB frames + `K` for 2D flow; depth needed for 3D flow/depth2 | Two RGB frames + two metric depth maps + `K`; missing/zero/NaN depth follows upstream semantics |
 | Output contract | Can be made identical (`flow2d`, `inverse_depth_change`, `flow3d`, `depth2`) | Same four dense outputs via `SceneFlowResult` / `ff_demo` / `ff_batch` |
 | Hardware | CPU-friendly, often low memory at modest resolution | CPU LibTorch works but is slow; CUDA is the practical path |
 | Measured latency (this repo, A6000, resized pair_0000) | Not implemented/benchmarked here | **720–979 ms/pair** GPU FP32 across the six domains; **21.2 s** (KITTI) / **45.2 s** (DROID) CPU; host RSS 1.7 GiB GPU, 3.2–3.8 GiB CPU |
-| Debuggability | High: inspect features, residuals, inliers, thresholds | Lower: features/weights are opaque; C++ graph, FFW1 loader, rigid fit, and fusion are inspectable |
+| Debuggability | High: inspect features, residuals, inliers, thresholds | Lower: features/weights are opaque; C++ graph, weight loader, rigid fit, and fusion are inspectable |
 | Non-rigid / articulated motion | Hard: requires piecewise models or segmentation; global rigid fit breaks | Learned direct regression plus soft rigid prior; paper reports large gains on people/animals and articulated robots |
 | Textureless / occlusion / noise | Feature starvation, bad matches, depth-edge bleeding, rigid-fit local minima | Learned priors help with textureless/occlusion cases, but output still depends on input depth and calibration |
 | Failure modes | Bad depth, weak texture, large motion, rolling shutter, moving foreground, local minima | Fast motion/motion blur, reflections, depth-distribution shift, calibration errors, model/license/runtime constraints; no per-pixel uncertainty |
-| Deployment contract | Code + parameters | FFW1 v2 weight/config validation, FFW1 alignment/overflow checks, LibTorch runtime, optional camera-motion fusion flag, no Python at inference |
+| Deployment contract | Code + parameters | safetensors weight/config validation, LibTorch runtime, optional camera-motion fusion flag, no Python at inference |
 | Downstream compatibility | Any code consuming the four dense outputs could swap in a classical core | Existing viewers/demos consume the same output files; a classical implementation could replace the neural core only by reimplementing robust dense scene-flow logic and would trade away learned robustness |
 
 ## Our benchmark vs paper Appendix C evaluation benchmarks

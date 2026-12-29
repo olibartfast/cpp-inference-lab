@@ -76,7 +76,7 @@ FoundationStereo before the unchanged RGB-D core; see
 | C++20 compiler | GCC or Clang; warning flags use GCC/Clang options |
 | OpenCV 4.x | Components `core`, `imgproc`, `imgcodecs` |
 | GoogleTest | System package preferred; CMake fetches 1.12.1 if missing |
-| Python 3 + PyTorch/LibTorch | Offline build/checkpoint-conversion prerequisite only; CPU or CUDA wheel matching the target device |
+| Python 3 + PyTorch/LibTorch + `safetensors` | Offline build/checkpoint-conversion prerequisite only; CPU or CUDA wheel matching the target device |
 | ONNX Runtime | Optional, only for runtime depth frontends; needs `include/onnxruntime_cxx_api.h` and `lib/libonnxruntime.so` (or CMake's searched versioned names) |
 
 On Ubuntu/Debian, install the system build dependencies with:
@@ -153,24 +153,23 @@ cmake --preset debug-sanitizers && cmake --build build-san && ctest --test-dir b
 
 The weights are not bundled. Request access to the gated
 [`nvidia/FoundationFlow`](https://huggingface.co/nvidia/FoundationFlow) model page, download
-`foundationflow_v1.pth`, convert it once offline to a `.ffweights` file with
+`foundationflow_v1.pth`, convert it once offline to a `.safetensors` file with
 `deploy/convert_checkpoint.py`, and use upstream's demo assets for a ready-to-run pair
 (`assets/demo/depth*.png` are 16-bit millimetres):
 
-`.ffweights` is this repository's own C++ weight format (magic `FFW1`, version 2): a flat,
-self-describing container holding the checkpoint tensors and model config, so the runtime
-does not need to parse the Python `.pth` file. The format is documented in
-[deploy/README.md](deploy/README.md).
+The runtime reads the standard [safetensors](https://github.com/huggingface/safetensors) format,
+so it does not need to parse the Python `.pth` file. NVIDIA publishes only the `.pth`, hence the
+conversion step. See [deploy/README.md](deploy/README.md) for the details.
 
 ```bash
-python3 -m pip install -U huggingface_hub
+python3 -m pip install -U huggingface_hub safetensors
 hf auth login
 hf download nvidia/FoundationFlow foundationflow_v1.pth --local-dir checkpoints
 git clone https://github.com/nvidia-isaac/FoundationFlow
 git -C FoundationFlow checkout 62f8dfbddf5872aba05513385640edcb49d37aca
 python3 deploy/convert_checkpoint.py \
   --checkpoint checkpoints/foundationflow_v1.pth \
-  --out checkpoints/foundationflow_v1.ffweights --overwrite
+  --out checkpoints/foundationflow_v1.safetensors --overwrite
 ```
 
 ### Run the demo CLI
@@ -178,7 +177,7 @@ python3 deploy/convert_checkpoint.py \
 ```bash
 D=FoundationFlow/assets/demo
 build-torch-cuda/ff_demo \
-  --weights checkpoints/foundationflow_v1.ffweights \
+  --weights checkpoints/foundationflow_v1.safetensors \
   --image1 $D/image1.png --image2 $D/image2.png \
   --depth1 $D/depth1.png --depth2 $D/depth2.png \
   --intrinsics $D/intrinsics.txt \
@@ -213,7 +212,7 @@ per pair on the benchmarked host.) `ff_demo` writes `flow2d.npy`, `inverse_depth
 
 int main() {
     auto model = foundationflow::FoundationFlow::from_pretrained(
-        "/path/to/foundationflow_v1.ffweights", "cuda");  // or "cpu"
+        "/path/to/foundationflow_v1.safetensors", "cuda");  // or "cpu"
 
     cv::Mat image1 = cv::imread("/path/to/image1.png", cv::IMREAD_COLOR);
     cv::Mat image2 = cv::imread("/path/to/image2.png", cv::IMREAD_COLOR);
@@ -263,7 +262,7 @@ target_link_libraries(my_app PRIVATE foundationflow::inference)
 | [docs/foundationflow-vs-classic-cv.md](docs/foundationflow-vs-classic-cv.md) | FoundationFlow vs classic CV, and engineering benchmarks vs paper Appendix C evaluation |
 | [tests/parity/random_weights_parity.py](tests/parity/random_weights_parity.py) | Gated-weight-free upstream parity check used in CI |
 | [reference/README.md](reference/README.md) | Offline upstream reference oracle and fixture generation |
-| [deploy/README.md](deploy/README.md) | Offline checkpoint conversion and the `.ffweights` (FFW1 v2) container format |
+| [deploy/README.md](deploy/README.md) | Offline checkpoint conversion to `.safetensors` and what the C++ loader checks |
 | [specs/](specs/), [docs/methodology.md](docs/methodology.md) | Project constitution, feature packets, and development records |
 
 ## Tests and offline reference oracle

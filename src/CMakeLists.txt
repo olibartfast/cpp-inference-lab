@@ -29,7 +29,7 @@ target_link_libraries(ff_inference_lib PUBLIC ${OpenCV_LIBS})
 
 if(FOUNDATIONFLOW_WITH_TORCH)
     target_compile_definitions(ff_inference_lib PUBLIC FOUNDATIONFLOW_WITH_TORCH=1)
-    target_link_libraries(ff_inference_lib PUBLIC ${TORCH_LIBRARIES})
+    target_link_libraries(ff_inference_lib PUBLIC ${TORCH_LIBRARIES} PRIVATE nlohmann_json::nlohmann_json)
     target_compile_options(ff_inference_lib PRIVATE ${TORCH_CXX_FLAGS})
     target_include_directories(ff_inference_lib SYSTEM PRIVATE ${TORCH_INCLUDE_DIRS})
 endif()

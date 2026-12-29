@@ -1,10 +1,8 @@
 #pragma once
 
-#include <cstdint>
 #include <foundationflow/config.hpp>
 #include <foundationflow/types.hpp>
 #include <map>
-#include <memory>
 #include <optional>
 #include <string>
 #include <torch/torch.h>
@@ -23,7 +21,6 @@ class WeightStore {
     [[nodiscard]] const ModelConfig &config() const;
 
   private:
-    std::shared_ptr<std::vector<std::uint8_t>> buffer_;
     std::unordered_map<std::string, torch::Tensor> tensors_;
     ModelConfig config_;
 };

@@ -68,9 +68,9 @@ def main() -> int:
     torch.save({"format": "foundationflow.model.v1", "state": state, "config": config}, checkpoint)
 
     image1_rgb, image2_rgb, depth1, depth2, k = make_inputs(work)
-    ffweights = work / "random_weights.ffweights"
+    weights = work / "random_weights.safetensors"
     subprocess.run([sys.executable, str(args.converter), "--checkpoint", str(checkpoint),
-                    "--out", str(ffweights), "--overwrite"], check=True)
+                    "--out", str(weights), "--overwrite"], check=True)
 
     upstream = FoundationFlow.from_pretrained(str(checkpoint), device="cpu", precision="fp32", compile=False)
     ref_full = upstream.predict(image1_rgb, image2_rgb, depth1, depth2, k, depth_scale=2.0).numpy()
@@ -90,7 +90,7 @@ def main() -> int:
                 failures.append(f"reference {name}/{key}: outputs are trivially zero")
     for mode, refs, extra_flags in (("fusion", ref_full, []), ("no_fusion", ref_raw, ["--no-fusion"])):
         out_dir = work / f"cpp_{mode}"
-        cmd = [str(args.ff_demo), "--weights", str(ffweights),
+        cmd = [str(args.ff_demo), "--weights", str(weights),
                "--image1", str(work / "image1.png"), "--image2", str(work / "image2.png"),
                "--depth1", str(work / "depth1.npy"), "--depth2", str(work / "depth2.npy"),
                "--intrinsics", str(work / "intrinsics.txt"), "--depth-scale", "2.0",

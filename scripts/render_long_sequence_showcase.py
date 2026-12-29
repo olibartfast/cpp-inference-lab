@@ -237,7 +237,7 @@ def make_intro(total_frames, total_pairs):
         draw.text((x + 38, y + 48), d["subtitle"], font=font(12), fill=(165, 178, 200, 255))
         draw.text((x + 38, y + 68), "30.0 s real sequence · consecutive C++ pairs", font=font(11, True), fill=(*d["accent"], 255))
     draw.text((64, 616),
-              "C++ outputs produced on NVIDIA Brev (RTX A6000) from consecutive source frames  ·  FFW1 weights  ·  no synthetic or interpolated frames",
+              "C++ outputs produced on NVIDIA Brev (RTX A6000) from consecutive source frames  ·  converted weights  ·  no synthetic or interpolated frames",
               font=font(13), fill=(150, 164, 188, 255))
     return np.asarray(im.convert("RGB"))
 

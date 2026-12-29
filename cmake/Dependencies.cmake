@@ -25,6 +25,21 @@ option(FOUNDATIONFLOW_WITH_TORCH "Build the LibTorch C++ FoundationFlow engine a
 if(FOUNDATIONFLOW_WITH_TORCH)
     find_package(Torch REQUIRED)
     message(STATUS "Torch: ${TORCH_VERSION} (${Torch_DIR})")
+
+    # JSON parser for the safetensors header (system package preferred, pinned FetchContent fallback)
+    find_package(nlohmann_json 3.10 QUIET)
+    if(nlohmann_json_FOUND)
+        message(STATUS "nlohmann_json: ${nlohmann_json_VERSION} (system package)")
+    else()
+        message(STATUS "nlohmann_json: system package not found; fetching v3.12.0")
+        include(FetchContent)
+        set(JSON_SystemInclude ON CACHE INTERNAL "")
+        FetchContent_Declare(nlohmann_json
+            URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+            URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+        )
+        FetchContent_MakeAvailable(nlohmann_json)
+    endif()
 endif()
 
 # --- Runtime-switchable depth frontend (optional ONNX Runtime) ---

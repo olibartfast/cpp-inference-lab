@@ -37,16 +37,14 @@ silently. The C++ API rejects non-finite or zero-focal intrinsics and inputs who
 height or width is below `4 * coarsest_scale` (64 pixels) before inference, avoiding NaNs from
 empty pyramid levels.
 
-The LibTorch engine consumes the offline `.ffweights` weight container (internal format
-name `FFW1`, version 2) written by
-`deploy/convert_checkpoint.py`. Version 2 embeds the model config (dimensions, iterations,
-feature layers, correlation/rigid-prior settings, fusion enable/iterations); the loader also
-accepts legacy v1 defaults, validates config values, tensor dimensions/byte extents/offsets,
-64-byte alignment, non-overlap, duplicate names, and the exact required 466-tensor key set, and
-rejects missing or unexpected tensors instead of silently ignoring them. GPU weight loading
-copies tensors and releases the host staging buffer; the CPU backend retains it for zero-copy
-tensor views. Fusion samples use a local cloned PyTorch generator seeded from the config seed
-instead of reseeding the global RNG.
+The LibTorch engine consumes a `.safetensors` weight file written offline by
+`deploy/convert_checkpoint.py`. Its metadata embeds the model config (dimensions, iterations,
+feature layers, correlation/rigid-prior settings, fusion enable/iterations). The loader validates
+config values, dtype, tensor dimensions/byte extents, gap-free and non-overlapping data, duplicate
+names, and the exact required 466-tensor key set, and rejects missing or unexpected tensors instead
+of silently ignoring them. GPU weight loading copies tensors and releases the host staging buffer;
+on CPU the tensors are views into it. Fusion samples use a local cloned PyTorch generator seeded
+from the config seed instead of reseeding the global RNG.
 
 ## 2. Public outputs
 
@@ -217,7 +215,7 @@ record C++ timings separately on the target GPU.
 
 **Selected core runtime: LibTorch C++ baseline.** The C++ engine in `src/models/**` executes the
 pinned upstream graph with LibTorch/ATen on CPU or CUDA (`FoundationFlow::from_pretrained(path,
-"cpu"|"cuda")`, `ff_demo --device`), consumes the offline FFW1 v2 weights, and requires no
+"cpu"|"cuda")`, `ff_demo --device`), consumes the offline safetensors weights, and requires no
 Python at inference time. The optional runtime depth pre-stage (`DepthFrontend`, ONNX Runtime)
 is separate from this core and leaves the RGB-D contract unchanged.
 
@@ -239,7 +237,7 @@ round-trips ORT inputs/outputs through host memory); the LibTorch C++ baseline r
 selected production runtime. TensorRT provider libraries were not installed in the
 comparison, so TensorRT optimization remains deferred. No ONNX graph partition or exported
 tensor I/O names are frozen as a production contract; the C++ stage/tensor boundaries above
-and FFW1 v2 container are the internal contracts. Evidence:
+and safetensors weight file are the internal contracts. Evidence:
 `evidence/wave0/hybrid_comparison/` (runbook, parity JSON, logs, memory samples, manifest).
 
 **Runtime comparison evidence (selected runtime vs pinned upstream reference):**

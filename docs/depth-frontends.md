@@ -159,7 +159,7 @@ Pass local model paths with `--depth-model`.
 Single pair with runtime DA V3 metric depth:
 
 ```bash
-ff_demo --weights foundationflow_v1.ffweights \
+ff_demo --weights foundationflow_v1.safetensors \
   --image1 frame1.png --image2 frame2.png --intrinsics K.txt --out-dir out \
   --device cuda --depth-backend da3 --depth-device cuda \
   --depth-model /models/da3metric-large-504.onnx \
@@ -169,7 +169,7 @@ ff_demo --weights foundationflow_v1.ffweights \
 Runtime DA V2 metric depth:
 
 ```bash
-ff_demo --weights foundationflow_v1.ffweights \
+ff_demo --weights foundationflow_v1.safetensors \
   --image1 frame1.png --image2 frame2.png --intrinsics K.txt --out-dir out \
   --device cuda --depth-backend da2 --depth-device cuda \
   --depth-model /models/depth-anything-v2-metric-indoor-small.onnx
@@ -178,7 +178,7 @@ ff_demo --weights foundationflow_v1.ffweights \
 Runtime FoundationStereo depth:
 
 ```bash
-ff_demo --weights foundationflow_v1.ffweights \
+ff_demo --weights foundationflow_v1.safetensors \
   --image1 left1.png --image2 left2.png --intrinsics K.txt --out-dir out \
   --device cuda --depth-backend foundationstereo --depth-device cuda \
   --depth-model /models/foundationstereo-448x672.onnx \
@@ -192,7 +192,7 @@ for prepared frame directories with:
 
 ```bash
 python3 scripts/build_long_jobs.py --inputs-root inputs --out-dir jobs --stereo-columns
-ff_batch --weights foundationflow_v1.ffweights --jobs jobs/jobs_kitti.tsv \
+ff_batch --weights foundationflow_v1.safetensors --jobs jobs/jobs_kitti.tsv \
   --out-root outputs --device cuda \
   --depth-backend foundationstereo --depth-device cuda \
   --depth-model /models/foundationstereo-448x672.onnx --baseline-m 0.54

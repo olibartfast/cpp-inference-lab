@@ -83,13 +83,13 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libopencv-dev libgtest-dev ninja-build
+          sudo apt-get install -y libopencv-dev libgtest-dev ninja-build nlohmann-json3-dev
 
       - name: Install CPU LibTorch
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-          python3 -m pip install numpy opencv-python-headless pyyaml
+          python3 -m pip install numpy opencv-python-headless pyyaml safetensors
 
       - name: Configure Torch-enabled engine (Release, -Werror)
         run: |

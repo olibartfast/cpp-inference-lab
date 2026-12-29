@@ -58,7 +58,7 @@ for the local validation archive `long_sequence_evidence_pack.tar.gz` (kept outs
   that did not reproduce against the pinned upstream; after regeneration the C++ engine matches
   to floating-point precision.
 - **Gated-weight-free upstream parity (`tests/parity/random_weights_parity.py`, CI):** fixed
-  random initialization + `.ffweights` conversion; fusion and no-fusion outputs, missing/NaN depth.
+  random initialization + `.safetensors` conversion; fusion and no-fusion outputs, missing/NaN depth.
   Seed `1234`, `passed=True`, max absolute difference
   **1.07e-04**, minimum finite fraction 0.9999, identical NaN masks across all 8
   comparisons (`evidence/showcase/random_weights_parity.json`).
@@ -136,7 +136,7 @@ Example C++ GPU benchmark command:
 
 ```bash
 source ~/env.sh
-~/ff/build-torch/ff_demo --weights ~/checkpoints/foundationflow/foundationflow_v1.ffweights \
+~/ff/build-torch/ff_demo --weights ~/checkpoints/foundationflow/foundationflow_v1.safetensors \
   --image1 D/frame_0000.png --image2 D/frame_0001.png \
   --depth1 D/depth_0000.npy --depth2 D/depth_0001.npy --intrinsics D/intrinsics_0000.txt \
   --depth-scale 2.0 --device cuda --repeats 5 --out-dir out

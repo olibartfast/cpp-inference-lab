@@ -365,7 +365,7 @@ def make_intro(total_frames, total_pairs):
         dr.rectangle((x+18, y+20, x+22, y+76), fill=(*d["accent"], 255))
         dr.text((x+38, y+16), f"{d['num']}  {d['title']}", font=font(20, True), fill=(245, 248, 255, 255))
         dr.text((x+38, y+48), d["subtitle"], font=font(12), fill=(165, 178, 200, 255))
-    dr.text((64, 626), "C++ outputs rendered from consecutive video frames on NVIDIA Brev (A6000)  ·  FFW1 weights  ·  28/28 unit tests",
+    dr.text((64, 626), "C++ outputs rendered from consecutive video frames on NVIDIA Brev (A6000)  ·  converted weights  ·  28/28 unit tests",
             font=font(13), fill=(150, 164, 188, 255))
     return np.asarray(im.convert("RGB"))
 

@@ -22,6 +22,10 @@ Fixed items change only with a recorded decision.
 - **Core runtime (Wave 0 decision, 2026-12-29):** LibTorch C++ baseline (FP32; CPU/CUDA device
   selectable at runtime). An ONNX Runtime hybrid was prototyped and compared for the spike,
   but is not selected: it was 4.13× slower and used more host/GPU memory than LibTorch C++.
+- **Weight format (decision, 2026-12-29):** safetensors, written offline by
+  `deploy/convert_checkpoint.py` and read in C++ with nlohmann/json for the header. It replaces the
+  repository-specific `FFW1` container used during Wave 0; tensor values are unchanged, so Wave 0
+  parity and benchmark evidence recorded with `FFW1` files still describes the same model.
 - **Runtime depth frontend:** optional ONNX Runtime pre-stage (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`),
   separate from the core runtime; `precomputed` depth remains the default.
 
@@ -43,7 +47,7 @@ Fixed items change only with a recorded decision.
 ## Wave 0 decisions (frozen 2026-12-29)
 
 - **Runtime boundary:** **LibTorch C++ baseline** selected for the core (`src/models/**`,
-  `FoundationFlow::predict`), using FFW1 v2 weights on CPU or CUDA. An ONNX Runtime hybrid
+  `FoundationFlow::predict`), using converted FP32 weights on CPU or CUDA. An ONNX Runtime hybrid
   was implemented and benchmarked for the R-6 spike comparison: full-model ONNX export fails
   at `aten::linalg_solve_ex` (rigid-prior Gauss-Newton; opsets 17/20,
   `evidence/wave0/onnx_export_feasibility.log`), so the prototype exports the neural subgraphs
@@ -67,7 +71,7 @@ Fixed items change only with a recorded decision.
 - **Graph partition and exported I/O contracts:** no core ONNX/TensorRT graph export is a
   frozen production contract. The C++ stage boundaries in `docs/pipeline-contract.md`
   (prepared NCHW images, scaled depths `(1,Hp,Wp)`, intrinsics `(1,4)`, DINOv3 layers
-  4/11/17/23, matching/context pyramids, projective flow `(1,Hp,Wp,3)`, and FFW1 v2
+  4/11/17/23, matching/context pyramids, projective flow `(1,Hp,Wp,3)`, and safetensors
   weights/config) are the frozen internal contracts. The spike's hybrid partition (encoder
   12 outputs, dynamic-shape update block inputs/outputs, dynamic mask head) is recorded in
   `evidence/wave0/hybrid_comparison/hybrid_onnx_manifest.json` for reproducibility; full-model

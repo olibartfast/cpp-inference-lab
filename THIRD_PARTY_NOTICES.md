@@ -23,8 +23,8 @@ code, model weights, and data remain under their own licenses, as listed below.
 
 ## Model weights and checkpoints
 
-The upstream `foundationflow_v1.pth` checkpoint and the converted `FFW1`
-`foundationflow_v1.ffweights` file are **not bundled** in this repository; they are downloaded
+The upstream `foundationflow_v1.pth` checkpoint and the converted
+`foundationflow_v1.safetensors` file are **not bundled** in this repository; they are downloaded
 and converted locally. The checkpoint is distributed by NVIDIA under the NVIDIA License
 (`LICENSES/FoundationFlow-NVIDIA-LICENSE.txt`) and includes Meta's DINOv3 ViT-L/16 weights
 under the DINOv3 License (full text in `LICENSES/DINOv3-LICENSE.md`). Review both licenses
@@ -60,10 +60,11 @@ FoundationStereo depth and benchmark construction details are from NVIDIA Founda
 | PyTorch / LibTorch, torchvision | BSD 3-Clause | C++ inference and upstream reference runs |
 | OpenCV | Apache 2.0 | Image I/O, preprocessing, offline visualization |
 | GoogleTest | BSD 3-Clause | C++ unit tests |
+| [nlohmann/json](https://github.com/nlohmann/json) | MIT | Parsing the safetensors header in the C++ engine |
 | CMake, Ninja | BSD 3-Clause / Apache 2.0 | Build system |
 | NumPy | BSD 3-Clause | Offline scripts |
 | Pillow | MIT-CMU | Offline sample decoding/rendering |
-| Hugging Face `transformers`, `safetensors`, `huggingface_hub` | Apache 2.0 | Offline depth prep and checkpoint download |
+| Hugging Face `transformers`, `safetensors`, `huggingface_hub` | Apache 2.0 | Offline depth prep, checkpoint download and conversion |
 | `projectaria_tools` | Apache 2.0 | Offline decoding of the Project Aria ADT test VRS |
 | FFmpeg | LGPL/GPL (system build) | Showcase video encoding |
 | Depth Anything V2 (Metric Small) | Apache 2.0 | Offline metric depth prep for showcase samples and optional runtime ONNX depth frontend |

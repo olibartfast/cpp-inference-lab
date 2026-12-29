@@ -12,7 +12,7 @@ namespace foundationflow {
 /**
  * C++ FoundationFlow inference engine.
  *
- * Loads the converted FFW1 weights once and runs FP32 inference with LibTorch on CPU or
+ * Loads the converted safetensors weights once and runs FP32 inference with LibTorch on CPU or
  * CUDA ("cpu" or "cuda"). Inputs follow docs/pipeline-contract.md: OpenCV BGR uint8 images,
  * depth in metres, and shared pinhole intrinsics. The output is the public metric SceneFlowResult.
  */

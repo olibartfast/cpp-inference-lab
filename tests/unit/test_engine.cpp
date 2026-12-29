@@ -1,11 +1,12 @@
 #include "engine_internal.hpp"
 
 #include <cstdint>
-#include <cstring>
 #include <filesystem>
 #include <foundationflow/api.hpp>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <torch/torch.h>
@@ -16,6 +17,7 @@ namespace {
 
 using foundationflow::Intrinsics;
 using foundationflow::internal::WeightStore;
+using nlohmann::json;
 
 struct TempFile {
     std::filesystem::path path;
@@ -84,214 +86,133 @@ std::vector<std::string> expected_keys() {
     return {keys.begin(), keys.end()};
 }
 
-void append_u16(std::vector<std::uint8_t> &out, std::uint16_t value) {
-    const char bytes[2] = {static_cast<char>(value & 0xFFU), static_cast<char>((value >> 8U) & 0xFFU)};
-    out.insert(out.end(), bytes, bytes + 2);
+json default_config() {
+    return json::parse(R"({
+        "dinov3_size": "vitl16", "dinov3_ckpt": null,
+        "context_feature_layers": [23, 17, 11, 4], "matching_feature_layers": [17, 11],
+        "decoder_dim": 256, "direct_head_dim": 256, "hidden_dim": 256, "context_dim": 768,
+        "iterations": [4, 5, 5, 6], "correlation_levels": 2, "correlation_radius": 4,
+        "rigid_prior_iterations": 4, "camera_motion_fusion_postprocess": {"iterations": 25},
+        "inference_precision": "fp32", "inference_compile": false
+    })");
 }
 
-void append_u32(std::vector<std::uint8_t> &out, std::uint32_t value) {
-    const std::uint8_t bytes[4] = {
-        static_cast<std::uint8_t>(value & 0xFFU), static_cast<std::uint8_t>((value >> 8U) & 0xFFU),
-        static_cast<std::uint8_t>((value >> 16U) & 0xFFU), static_cast<std::uint8_t>((value >> 24U) & 0xFFU)};
-    out.insert(out.end(), bytes, bytes + 4);
-}
-
-void append_i32(std::vector<std::uint8_t> &out, std::int32_t value) {
-    std::uint32_t bits = 0;
-    std::memcpy(&bits, &value, sizeof(bits));
-    append_u32(out, bits);
-}
-
-void append_u64(std::vector<std::uint8_t> &out, std::uint64_t value) {
-    for (int byte = 0; byte < 8; ++byte) {
-        out.push_back(static_cast<std::uint8_t>((value >> (8 * byte)) & 0xFFU));
-    }
-}
-
-std::vector<std::uint8_t> default_config_blob(bool fusion = true) {
-    std::vector<std::uint8_t> blob;
-    const std::string size = "vitl16";
-    append_u16(blob, static_cast<std::uint16_t>(size.size()));
-    blob.insert(blob.end(), size.begin(), size.end());
-    for (const int value : {256, 256, 256, 768}) {
-        append_i32(blob, value);
-    }
-    for (const int value : {4, 5, 5, 6}) {
-        append_i32(blob, value);
-    }
-    for (const int value : {2, 4, 4}) {
-        append_i32(blob, value);
-    }
-    for (const int value : {23, 17, 11, 4}) {
-        append_i32(blob, value);
-    }
-    for (const int value : {17, 11}) {
-        append_i32(blob, value);
-    }
-    blob.push_back(fusion ? 1U : 0U);
-    append_i32(blob, 25);
-    return blob;
-}
-
-struct SyntheticSpec {
-    std::vector<std::string> keys;
-    bool v2{true};
-    std::vector<std::uint8_t> config;
-    std::uint64_t forced_dim{1};
-    bool corrupt_first_offset{false};
-    bool misalign{false};
-    bool duplicate_first{false};
-    bool overlap_first_two{false};
-};
-
-void write_ffw1(const std::filesystem::path &path, const SyntheticSpec &spec) {
-    const std::uint32_t count = static_cast<std::uint32_t>(spec.keys.size() + (spec.duplicate_first ? 1U : 0U));
-    std::vector<std::uint8_t> header;
-    header.insert(header.end(), {'F', 'F', 'W', '1'});
-    append_u32(header, spec.v2 ? 2U : 1U);
-    append_u32(header, count);
-    append_u32(header, 0U);
-    if (spec.v2) {
-        append_u32(header, static_cast<std::uint32_t>(spec.config.size()));
-        header.insert(header.end(), spec.config.begin(), spec.config.end());
-    }
+json make_header(const std::vector<std::string> &keys, const json &config = default_config()) {
+    json header;
+    header["__metadata__"] = {{"format", "pt"}, {"config", config.dump()}};
     std::uint64_t offset = 0;
-    std::size_t entry_index = 0;
-    auto append_entry = [&](auto &&self, const std::string &key) -> void {
-        append_u16(header, static_cast<std::uint16_t>(key.size()));
-        header.insert(header.end(), key.begin(), key.end());
-        header.push_back(0U);
-        header.push_back(0U);
-        append_u32(header, 1U);
-        append_u64(header, spec.forced_dim);
-        if (spec.corrupt_first_offset && entry_index == 0U) {
-            append_u64(header, UINT64_MAX - 63U);
-        } else if (spec.misalign) {
-            append_u64(header, offset + 1U);
-        } else if (spec.overlap_first_two && entry_index == 1U) {
-            append_u64(header, 0U);
-        } else {
-            append_u64(header, offset);
-        }
-        append_u64(header, 4U);
-        offset += 64U;
-        ++entry_index;
-        if (spec.duplicate_first && entry_index == 1U) {
-            self(self, key);
-        }
-    };
-    for (const std::string &key : spec.keys) {
-        append_entry(append_entry, key);
+    for (const std::string &key : keys) {
+        header[key] = {{"dtype", "F32"}, {"shape", {1}}, {"data_offsets", {offset, offset + 4U}}};
+        offset += 4U;
     }
-    while (header.size() % 64U != 0U) {
-        header.push_back(0U);
-    }
-    const std::uint64_t data_bytes = std::max<std::uint64_t>(64U, offset);
-    std::vector<std::uint8_t> data(static_cast<std::size_t>(data_bytes), 0U);
+    return header;
+}
+
+void write_safetensors(const std::filesystem::path &path, const std::string &header, std::size_t tensor_count) {
+    std::vector<float> data(tensor_count);
+    std::iota(data.begin(), data.end(), 0.0F);
+    const std::uint64_t header_size = header.size();
     std::ofstream stream(path, std::ios::binary | std::ios::trunc);
-    stream.write(reinterpret_cast<const char *>(header.data()), static_cast<std::streamsize>(header.size()));
-    stream.write(reinterpret_cast<const char *>(data.data()), static_cast<std::streamsize>(data.size()));
+    stream.write(reinterpret_cast<const char *>(&header_size), sizeof(header_size));
+    stream.write(header.data(), static_cast<std::streamsize>(header.size()));
+    stream.write(reinterpret_cast<const char *>(data.data()),
+                 static_cast<std::streamsize>(data.size() * sizeof(float)));
     if (!stream) {
         throw std::runtime_error("failed to write test weights");
     }
 }
 
+void expect_rejected(const std::string &header, std::size_t tensor_count, const std::string &reason) {
+    TempFile file("rejected", ".safetensors");
+    write_safetensors(file.path, header, tensor_count);
+    try {
+        WeightStore store(file.path.string(), torch::Device(torch::kCPU));
+        FAIL() << "expected rejection: " << reason;
+    } catch (const std::runtime_error &error) {
+        EXPECT_NE(std::string(error.what()).find(reason), std::string::npos) << error.what();
+    }
+}
+
 } // namespace
 
-TEST(EngineWeights, LoadsCompleteSyntheticV2AndConfig) {
-    TempFile file("complete", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob(false);
-    write_ffw1(file.path, spec);
-    WeightStore store(file.path.string(), torch::Device(torch::kCPU));
+TEST(EngineWeights, LoadsCompleteFileAndConfig) {
+    TempFile file("complete", ".safetensors");
+    const std::vector<std::string> keys = expected_keys();
+    json config = default_config();
+    config["camera_motion_fusion_postprocess"] = nullptr;
+    config["iterations"] = {1, 2, 3, 4};
+    write_safetensors(file.path, make_header(keys, config).dump(), keys.size());
+    const WeightStore store(file.path.string(), torch::Device(torch::kCPU));
     EXPECT_EQ(store.size(), 466U);
+    for (std::size_t index = 0; index < keys.size(); ++index) {
+        EXPECT_EQ(store.get(keys[index]).item<float>(), static_cast<float>(index));
+    }
     EXPECT_FALSE(store.config().camera_motion_fusion_enabled);
+    EXPECT_EQ(store.config().iterations[3], 4);
     EXPECT_EQ(store.config().hidden_dim, 256);
     EXPECT_EQ(store.config().context_feature_layers[0], 23);
 }
 
 TEST(EngineWeights, RejectsIncompleteCheckpoint) {
-    TempFile file("incomplete", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.keys.pop_back();
-    spec.config = default_config_blob();
-    write_ffw1(file.path, spec);
-    EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
+    std::vector<std::string> keys = expected_keys();
+    keys.pop_back();
+    expect_rejected(make_header(keys).dump(), keys.size(), "missing required tensor");
 }
 
 TEST(EngineWeights, RejectsUnexpectedTensor) {
-    TempFile file("unexpected", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.keys.push_back("unexpected.tensor");
-    spec.config = default_config_blob();
-    write_ffw1(file.path, spec);
-    EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
+    std::vector<std::string> keys = expected_keys();
+    keys.push_back("unexpected.tensor");
+    expect_rejected(make_header(keys).dump(), keys.size(), "unexpected tensor");
 }
 
 TEST(EngineWeights, RejectsOverflowingDimensions) {
-    TempFile file("overflow_dim", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = {"backbone.dinov3.vit.norm.weight"};
-    spec.config = default_config_blob();
-    spec.forced_dim = std::uint64_t{1} << 61U;
-    write_ffw1(file.path, spec);
-    EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
+    json header = make_header({"a"});
+    header["a"]["shape"] = {std::uint64_t{1} << 32U, std::uint64_t{1} << 32U};
+    expect_rejected(header.dump(), 1U, "invalid tensor dimensions");
 }
 
-TEST(EngineWeights, RejectsOutOfBoundsOffsetWithoutWrapping) {
-    TempFile file("offset_oob", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob();
-    spec.corrupt_first_offset = true;
-    write_ffw1(file.path, spec);
-    EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
+TEST(EngineWeights, RejectsShapeAndOffsetMismatch) {
+    json header = make_header({"a"});
+    header["a"]["shape"] = {2};
+    expect_rejected(header.dump(), 1U, "data_offsets do not match");
 }
 
-TEST(EngineWeights, RejectsMisalignedOffsets) {
-    TempFile file("misaligned", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob();
-    spec.misalign = true;
-    write_ffw1(file.path, spec);
-    EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
+TEST(EngineWeights, RejectsTruncatedData) {
+    expect_rejected(make_header({"a", "b"}).dump(), 1U, "file size does not match");
 }
 
-TEST(EngineWeights, RejectsInvalidConfig) {
-    TempFile file("bad_config", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob();
-    // Corrupt context_dim (offset: 2 + 6 + 12 bytes) to 1.
-    spec.config[20] = 1U;
-    spec.config[21] = 0U;
-    spec.config[22] = 0U;
-    spec.config[23] = 0U;
-    write_ffw1(file.path, spec);
-    EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
+TEST(EngineWeights, RejectsOverlapsAndHoles) {
+    json header = make_header({"a", "b"});
+    header["b"]["data_offsets"] = {0, 4};
+    expect_rejected(header.dump(), 2U, "overlaps or has a hole");
+    header["b"]["data_offsets"] = {8, 12};
+    expect_rejected(header.dump(), 3U, "overlaps or has a hole");
+}
+
+TEST(EngineWeights, RejectsOtherDtypes) {
+    json header = make_header({"a"});
+    header["a"]["dtype"] = "BF16";
+    expect_rejected(header.dump(), 1U, "expected dtype F32");
 }
 
 TEST(EngineWeights, RejectsDuplicateTensorName) {
-    TempFile file("duplicate", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob();
-    spec.duplicate_first = true;
-    write_ffw1(file.path, spec);
-    EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
+    std::string header = make_header({"a"}).dump();
+    header.insert(1U, R"("a":{"dtype":"F32","shape":[1],"data_offsets":[0,4]},)");
+    expect_rejected(header, 1U, "duplicate tensor name");
 }
 
-TEST(EngineWeights, RejectsOverlappingTensorRegions) {
-    TempFile file("overlap", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob();
-    spec.overlap_first_two = true;
-    write_ffw1(file.path, spec);
+TEST(EngineWeights, RejectsMissingOrInvalidConfig) {
+    json header = make_header({"a"});
+    header.erase("__metadata__");
+    expect_rejected(header.dump(), 1U, "no model config");
+    json config = default_config();
+    config["context_dim"] = 1;
+    expect_rejected(make_header({"a"}, config).dump(), 1U, "context_dim == 3 * hidden_dim");
+}
+
+TEST(EngineWeights, RejectsOtherFileFormats) {
+    TempFile file("other", ".pth");
+    std::ofstream(file.path, std::ios::binary) << "PK\x03\x04 not a safetensors file";
     EXPECT_THROW(WeightStore(file.path.string(), torch::Device(torch::kCPU)), std::runtime_error);
 }
 
@@ -311,11 +232,9 @@ TEST(EngineFusion, DoesNotReseedGlobalRngAndIsDeterministic) {
 }
 
 TEST(EngineApi, RejectsTooSmallInputBeforeInference) {
-    TempFile file("api", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob();
-    write_ffw1(file.path, spec);
+    TempFile file("api", ".safetensors");
+    const std::vector<std::string> keys = expected_keys();
+    write_safetensors(file.path, make_header(keys).dump(), keys.size());
     auto model = foundationflow::FoundationFlow::from_pretrained(file.path.string(), "cpu");
     const cv::Mat image(48, 48, CV_8UC3, cv::Scalar(0, 0, 0));
     const cv::Mat depth(48, 48, CV_32FC1, cv::Scalar(1.0F));
@@ -329,11 +248,9 @@ TEST(EngineApi, RejectsTooSmallInputBeforeInference) {
 }
 
 TEST(EngineApi, RejectsInvalidIntrinsicsBeforeInference) {
-    TempFile file("api_intr", ".ffweights");
-    SyntheticSpec spec;
-    spec.keys = expected_keys();
-    spec.config = default_config_blob();
-    write_ffw1(file.path, spec);
+    TempFile file("api_intr", ".safetensors");
+    const std::vector<std::string> keys = expected_keys();
+    write_safetensors(file.path, make_header(keys).dump(), keys.size());
     auto model = foundationflow::FoundationFlow::from_pretrained(file.path.string(), "cpu");
     const cv::Mat image(64, 64, CV_8UC3, cv::Scalar(0, 0, 0));
     const cv::Mat depth(64, 64, CV_32FC1, cv::Scalar(1.0F));
