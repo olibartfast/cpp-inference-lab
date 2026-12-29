@@ -8,9 +8,11 @@ public outputs: `flow2d`, `inverse_depth_change`, `flow3d`, and `depth2`.
 ## 30-second real-sequence showcase (current)
 
 Generated showcase media (MP4 videos, JPG panels/contact sheets) and raw-output archives are
-kept outside Git; only source, manifests, logs, and JSON/text evidence are tracked.
+kept outside Git; only source, manifests, logs, and JSON/text evidence are tracked. They are
+published in the
+[`showcase-2026-12-28` GitHub Release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28).
 
-- **Video (kept outside Git):** `foundationflow_cpp_long_sequence_showcase.mp4`
+- **Video:** [`foundationflow_cpp_long_sequence_showcase.mp4`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/foundationflow_cpp_long_sequence_showcase.mp4)
   (**3:21.6 / 201.6 s**, 6,048 frames, 1280×720, 30 fps, H.264; 201.6 s total with intro/outro).
 - **Per-task processing:** six 30.0 s task sequences built from real consecutive source
   frames (concatenated clips where noted below), **1,656 source frames** and **1,650
@@ -25,16 +27,17 @@ kept outside Git; only source, manifests, logs, and JSON/text evidence are track
   was inferred by the C++ engine with FFW1 v2 weights on an RTX A6000 (`--device cuda`, FP32).
   The renderer only plays back the cached dense C++ outputs with input-frame overlays,
   `flow2d` particles/arrows, per-output colormaps, value ranges, timestamps, and progress.
-- **Contact sheet / panels (kept outside Git):** `preview_sequence_contact_sheet.jpg` and
-  `panels/` (six time-stamped panels per task).
+- **Contact sheet / panels:** [`preview_sequence_contact_sheet.jpg`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/preview_sequence_contact_sheet.jpg)
+  and [`long_sequence_panels.tar.gz`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/long_sequence_panels.tar.gz)
+  (six time-stamped panels per task).
 - **Manifest / logs:** `evidence/sequence_showcase/sequence_showcase_manifest.json`,
   `validation_log.txt`, `unit_tests.log`, `long_infer.log`, `long_output_sanity.json`.
 - **Parity / benchmarks:** `evidence/sequence_showcase/parity_long_sequences.json` and the
   benchmark JSONs under `evidence/sequence_showcase/`; summary in `docs/benchmarks.md`.
-- **Evidence archive (kept outside Git):** the compact raw-output/benchmark archive
-  (`long_sequence_evidence_pack.tar.gz`, SHA-256 in `validation_log.txt`) is purged from Git
-  history and staged locally for release publication; no release is published yet. See
-  `docs/benchmarks.md` and `THIRD_PARTY_NOTICES.md`.
+- **Evidence archive:** [`long_sequence_evidence_pack.tar.gz`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/long_sequence_evidence_pack.tar.gz)
+  (compact raw-output/benchmark archive; SHA-256 `19e01b34f2a93d80206115a9fdf9118dc20d28452d6672261699dd317ede39ee`,
+  also recorded in `validation_log.txt`) is kept out of Git history and published in the
+  release. See `docs/benchmarks.md` and `THIRD_PARTY_NOTICES.md`.
 
 | # | Domain | Real source sequence (30.0 s task clip) | Source fps | Sampling | Frames | C++ pairs | Frame source preprocessing |
 |---|---|---|---|---:|---:|---:|---|
@@ -156,13 +159,14 @@ pipeline comparison).
 
 The earlier static-pair showcase remains documented for reference:
 
-- **Video (kept outside Git):** `foundationflow_cpp_showcase.mp4` (52 s, 1280×720, 30 fps, H.264)
-- **Contact sheet (kept outside Git):** `preview_contact_sheet.jpg`
+- **Video:** [`foundationflow_cpp_showcase.mp4`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/foundationflow_cpp_showcase.mp4) (52 s, 1280×720, 30 fps, H.264)
+- **Contact sheet:** [`preview_contact_sheet.jpg`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/preview_contact_sheet.jpg)
 - **Manifest / logs:** `evidence/showcase/showcase_manifest.json`,
   `evidence/showcase/validation_log.txt`, `evidence/showcase/parity_report.txt`
-- **Evidence archive (kept outside Git):** `showcase_evidence_pack.tar.gz` (legacy raw
-  outputs, panels, manifest, logs, and unit-test/parity reports; purged from Git history and
-  staged locally for release publication; no release is published yet)
+- **Evidence archive:** [`showcase_evidence_pack.tar.gz`](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/showcase_evidence_pack.tar.gz)
+  (legacy raw outputs, panels, manifest, logs, and unit-test/parity reports; purged from Git
+  history and published in the
+  [`showcase-2026-12-28` release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28))
 
 Its six input samples were KITTI 2015 training pair `000000_10/11`, Spring train scene `0012`
 frames `0030/0031`, Project Aria ADT test `video.vrs` frames 0/1, Dynamic Replica preview

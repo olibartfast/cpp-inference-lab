@@ -10,8 +10,11 @@ target is the released `foundationflow_v1.pth` pipeline with no Python runtime a
 offline upstream reference oracle, and the LibTorch C++ functional engine (`ff_demo` /
 `ff_batch` / `FoundationFlow::predict`) are implemented with CPU and CUDA (`--device cuda`)
 execution. A **30.0 s real-video-sequence showcase per task** (six domains, 1,656 consecutive
-source frames, 1,650 C++ pair inferences) is in `evidence/sequence_showcase/` — a 3:21.6
-video — with benchmark/parity evidence in `docs/benchmarks.md`. CI builds and tests the
+source frames, 1,650 C++ pair inferences) is published in the
+[`showcase-2026-12-28` GitHub Release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28)
+— [watch/download the 3:21.6 MP4](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/download/showcase-2026-12-28/foundationflow_cpp_long_sequence_showcase.mp4)
+— with benchmark/parity evidence in `docs/benchmarks.md` and tracked logs under
+`evidence/sequence_showcase/`. CI builds and tests the
 Torch-enabled engine with `-Werror` and runs a gated-weight-free random-initialization parity
 check against pinned upstream FoundationFlow; the local engine suite has 34 tests. An optional
 ONNX Runtime depth frontend lets `ff_demo`/`ff_batch` switch at runtime between
@@ -24,6 +27,7 @@ artifacts.
 
 See:
 
+- [Showcase release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28) — MP4 videos, contact sheets, panels, and evidence packs
 - `docs/showcase.md` — C++ multi-domain video-sequence showcase, outputs, and provenance
 - `docs/depth-frontends.md` — runtime-switchable depth models (`precomputed`, DA V2, DA V3, FoundationStereo)
 - `docs/benchmarks.md` — speedups, parity, Panoptic sample metric, memory, upstream reference metrics

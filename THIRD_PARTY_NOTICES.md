@@ -42,9 +42,10 @@ before use or redistribution.
 Generated showcase media (MP4, JPG panels/contact sheets) and large raw-output evidence
 archives are not committed to Git and have been purged from Git history. The legacy archives
 (`showcase_evidence_pack.tar.gz`, `sequence_evidence_pack_legacy_17pairs.tar.gz`) and the
-compact archive `long_sequence_evidence_pack.tar.gz` are kept outside Git as local release
-staging; no GitHub Release has been published yet. These archives remain subject to the same
-non-commercial research demonstration and source-dataset terms described above.
+compact archive `long_sequence_evidence_pack.tar.gz` are distributed through the
+[`showcase-2026-12-28` GitHub Release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28).
+These archives remain subject to the same non-commercial research demonstration and
+source-dataset terms described above.
 
 The DROID demo pair (`assets/demo/` in upstream FoundationFlow; frames 158/159 of episode
 `IRIS+7dfa2da3+2023-04-27-15h-52m-57s`, camera 29838012) is from the DROID dataset
