@@ -53,7 +53,7 @@ loop**. The C++ LibTorch port implements the released `foundationflow_v1.pth` in
   empirical-Bayes estimate; this is a geometric postprocess, not a separate network.
 - **Outputs:** dense `flow2d`, `inverse_depth_change`, `flow3d`, `depth2` through
   `FoundationFlow::predict`, `ff_demo`, and `ff_batch`.
-- **Assets and deployment:** `foundationflow_v1.ffweights` (FFW1 v2, 466 tensors, 1209.7 MiB,
+- **Assets and deployment:** `foundationflow_v1.ffweights` (converted FFW1 v2 container, 466 tensors, 1209.7 MiB,
   config embedded and validated at load), CPU/CUDA LibTorch backend, no Python runtime at
   inference. Weights are not bundled and retain the upstream NVIDIA and DINOv3 licenses.
 

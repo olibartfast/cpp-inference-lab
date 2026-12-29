@@ -37,7 +37,8 @@ silently. The C++ API rejects non-finite or zero-focal intrinsics and inputs who
 height or width is below `4 * coarsest_scale` (64 pixels) before inference, avoiding NaNs from
 empty pyramid levels.
 
-The LibTorch engine consumes the offline `FFW1` v2 weight container written by
+The LibTorch engine consumes the offline `.ffweights` weight container (internal format
+name `FFW1`, version 2) written by
 `deploy/convert_checkpoint.py`. Version 2 embeds the model config (dimensions, iterations,
 feature layers, correlation/rigid-prior settings, fusion enable/iterations); the loader also
 accepts legacy v1 defaults, validates config values, tensor dimensions/byte extents/offsets,

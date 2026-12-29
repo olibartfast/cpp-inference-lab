@@ -23,7 +23,7 @@ video on YouTube:
   playback matches the source timing) + 8 black transition frames = **32.27 s**. Intro (3.0 s)
   + 6 × 32.27 s + outro (5.0 s) = **201.6 s**.
 - **No synthetic/interpolated model outputs:** every one of the 1,650 consecutive frame pairs
-  was inferred by the C++ engine with FFW1 v2 weights on an RTX A6000 (`--device cuda`, FP32).
+  was inferred by the C++ engine with converted `.ffweights` weights on an RTX A6000 (`--device cuda`, FP32).
   The renderer only plays back the cached dense C++ outputs with input-frame overlays,
   `flow2d` particles/arrows, per-output colormaps, value ranges, timestamps, and progress.
 - **Contact sheet / panels:** generated locally as `preview_sequence_contact_sheet.jpg`
@@ -133,7 +133,7 @@ cmake --build ~/ff/build-torch -j4
   reproduce against the current pinned upstream; the regenerated fixture matches C++ to
   floating-point precision.
 - **Gated-weight-free upstream parity (CI):** `tests/parity/random_weights_parity.py` builds
-  the pinned upstream model with fixed random initialization, converts it to FFW1 v2, and
+  the pinned upstream model with fixed random initialization, converts it to `.ffweights`, and
   compares both fusion and no-fusion outputs including missing/NaN depth. Local run at seed
   1234: all 8 output comparisons passed, max absolute difference **1.07e-4**, identical NaN
   masks (`evidence/showcase/random_weights_parity.json`). CI runs this on every push/PR.

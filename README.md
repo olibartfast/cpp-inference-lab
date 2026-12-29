@@ -153,9 +153,14 @@ cmake --preset debug-sanitizers && cmake --build build-san && ctest --test-dir b
 
 The weights are not bundled. Request access to the gated
 [`nvidia/FoundationFlow`](https://huggingface.co/nvidia/FoundationFlow) model page, download
-`foundationflow_v1.pth`, convert it once offline to the C++ `FFW1` v2 container, and use
-upstream's demo assets for a ready-to-run pair (`assets/demo/depth*.png` are 16-bit
-millimetres):
+`foundationflow_v1.pth`, convert it once offline to a `.ffweights` file with
+`deploy/convert_checkpoint.py`, and use upstream's demo assets for a ready-to-run pair
+(`assets/demo/depth*.png` are 16-bit millimetres):
+
+`.ffweights` is this repository's own C++ weight format (magic `FFW1`, version 2): a flat,
+self-describing container holding the checkpoint tensors and model config, so the runtime
+does not need to parse the Python `.pth` file. The format is documented in
+[deploy/README.md](deploy/README.md).
 
 ```bash
 python3 -m pip install -U huggingface_hub
@@ -167,8 +172,6 @@ python3 deploy/convert_checkpoint.py \
   --checkpoint checkpoints/foundationflow_v1.pth \
   --out checkpoints/foundationflow_v1.ffweights --overwrite
 ```
-
-See [deploy/README.md](deploy/README.md) for the `FFW1` format.
 
 ### Run the demo CLI
 
@@ -260,7 +263,7 @@ target_link_libraries(my_app PRIVATE foundationflow::inference)
 | [docs/foundationflow-vs-classic-cv.md](docs/foundationflow-vs-classic-cv.md) | FoundationFlow vs classic CV, and engineering benchmarks vs paper Appendix C evaluation |
 | [tests/parity/random_weights_parity.py](tests/parity/random_weights_parity.py) | Gated-weight-free upstream parity check used in CI |
 | [reference/README.md](reference/README.md) | Offline upstream reference oracle and fixture generation |
-| [deploy/README.md](deploy/README.md) | Offline checkpoint conversion (`FFW1` v2 format) |
+| [deploy/README.md](deploy/README.md) | Offline checkpoint conversion and the `.ffweights` (FFW1 v2) container format |
 | [specs/](specs/), [docs/methodology.md](docs/methodology.md) | Project constitution, feature packets, and development records |
 
 ## Tests and offline reference oracle

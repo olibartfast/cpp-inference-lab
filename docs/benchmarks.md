@@ -60,7 +60,7 @@ for the local validation archive `long_sequence_evidence_pack.tar.gz` (kept outs
   that did not reproduce against the pinned upstream; after regeneration the C++ engine matches
   to floating-point precision.
 - **Gated-weight-free upstream parity (`tests/parity/random_weights_parity.py`, CI):** fixed
-  random initialization + FFW1 v2 conversion; fusion and no-fusion outputs, missing/NaN depth.
+  random initialization + `.ffweights` conversion; fusion and no-fusion outputs, missing/NaN depth.
   Seed `1234`, `passed=True`, max absolute difference
   **1.07e-04**, minimum finite fraction 0.9999, identical NaN masks across all 8
   comparisons (`evidence/showcase/random_weights_parity.json`).
