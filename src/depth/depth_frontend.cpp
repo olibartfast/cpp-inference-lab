@@ -646,8 +646,8 @@ cv::Mat DepthFrontend::estimate_monocular(const cv::Mat &bgr_image, const Intrin
         std::vector<float> input = impl_->da3->preprocess_image(bgr_image, orig_h, orig_w, out_h, out_w);
         impl_->da3->run_inference(input, out_h, out_w);
         ::DepthResult raw = impl_->da3->postprocess_outputs(out_h, out_w, orig_h, orig_w, false);
-        const float scale = da3::processing::metric_scale_from_intrinsics(
-            intrinsics.fx, intrinsics.fy, bgr_image.cols, bgr_image.rows, out_w, out_h);
+        const float scale = da3::processing::metric_scale_from_intrinsics(intrinsics.fx, intrinsics.fy, bgr_image.cols,
+                                                                          bgr_image.rows, out_w, out_h);
         cv::Mat map = da3::processing::metric_depth_map_scaled(raw.depth, scale);
         map = resize_depth_map(map, bgr_image.cols, bgr_image.rows, cv::INTER_LINEAR);
         sanitize_depth(map);

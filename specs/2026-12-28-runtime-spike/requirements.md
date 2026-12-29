@@ -1,7 +1,8 @@
 # Requirements — Wave 0 Runtime/Export Spike and Scaffold
 
 Spec: `specs/2026-12-28-runtime-spike/requirements.md` · Date: 2026-12-28
-Roadmap: Wave 0 · Branch: `main` (inline coordinator)
+Roadmap: Wave 0 · Branch: `main` (inline coordinator) · **Status: complete (closed 2026-12-29;
+see `validation.md` V-1..V-8)**
 
 ## Methodology
 
@@ -53,7 +54,8 @@ inference runtime/export boundary before any parallel writer work begins.
   errors.
 - Reference oracle script compiles under `python3 -m py_compile`; its real run is recorded as
   passed only when executed with upstream PyTorch and the checkpoint.
-- `docs/pipeline-contract.md` clearly separates frozen upstream behavior from the pending
-  runtime/graph-boundary decision.
-- `validation.md` records actual commands/results and explicitly lists what remains blocked
-  (checkpoint, torch/cv2 environment, GPU/Brev run).
+- `docs/pipeline-contract.md` clearly separates frozen upstream behavior from the frozen
+  runtime/graph-boundary decision (LibTorch C++ baseline; ONNX Runtime/TensorRT core hybrid
+  rejected in Wave 0, see V-8).
+- `validation.md` records actual commands/results and explicitly lists remaining limitations
+  and the documented R-6 hybrid-comparison deviation.

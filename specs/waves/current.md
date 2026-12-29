@@ -11,8 +11,8 @@ parent-owned wave gate. Evidence goes under `evidence/` or the active packet's `
 - **isolation:** inline
 - **writable_paths:** `CMakeLists.txt`, `CMakePresets.json`, `cmake/**`, `.github/**`, `.gitignore`, `AGENTS.md`, `.opencode/**`, `apps/**`, `docs/**`, `include/foundationflow/**`, `src/**`, `tests/unit/**`, `tests/parity/**`, `tests/fixtures/**`, `reference/**`, `specs/**`, `evidence/**`, `scripts/**`
 - **read_only_refs:** `docs/methodology.md`, `specs/2026-12-28-runtime-spike/`, upstream FoundationFlow at pinned commit, upstream demo pair
-- **validation:** `python3 scripts/check_agent_harness.py`; local scaffold checks in `specs/2026-12-28-runtime-spike/validation.md`; real upstream reference run and runtime comparison pending checkpoint/torch/GPU access (close any Brev instance immediately after the run)
-- **status:** running
+- **validation:** `python3 scripts/check_agent_harness.py`; local scaffold/sanitizer/Torch-engine checks in `specs/2026-12-28-runtime-spike/validation.md` (V-1..V-8 PASS); real upstream demo-pair reference fixture and FP32 C++ LibTorch parity/runtime comparison recorded; runtime decision frozen (LibTorch C++ baseline; core ONNX/TensorRT hybrid rejected after export feasibility probe); all Brev instances closed
+- **status:** verified
 
 ### T1: Offline graph export and export parity
 - **depends_on:** [T0]
@@ -59,6 +59,15 @@ parent-owned wave gate. Evidence goes under `evidence/` or the active packet's `
 - **validation:** parent-run authoritative build/test/lint plus verifier stage-parity and end-to-end demo parity; GPU timing/memory only through a bounded Brev runbook with evidence copied locally and the instance closed immediately
 - **status:** pending
 
+## Wave 0 closure (2026-12-29)
+
+T0 is **verified** and Wave 0 is closed. Evidence and decision rationale are in
+`specs/2026-12-28-runtime-spike/validation.md` V-8, `docs/pipeline-contract.md` §5, and
+`specs/tech-stack.md`. The runtime decision selected the LibTorch C++ baseline, so T1/T2
+(ONNX/TensorRT export + native kernel backend split) are deferred/superseded and remain
+`pending` only as placeholders until a new dated packet re-scopes the next wave; the core
+engine and CLIs already exist inline. Closing Wave 0 does not launch Wave 1 writers.
+
 ## Wave Schedule
 
 | Wave | Tasks | Isolation | Parent-owned wave gate |
@@ -73,9 +82,10 @@ parent-owned wave gate. Evidence goes under `evidence/` or the active packet's `
 - The coordinator is the sole editor of this file.
 - A child's claimed check does not update a status by itself; the parent inspects the diff and
   reruns the authoritative integrated commands.
-- Full FoundationFlow public output is produced only by the integrated T1 + T2 + T4 pipeline
-  exposed through the T4 `ff_demo`/API; T1 or T2 alone only outputs intermediate graph tensors
-  or kernels. T5 verifies outputs but does not author the pipeline.
+- Under the frozen LibTorch C++ decision, the T4 `FoundationFlow::predict`/`ff_demo` path
+  produces the full public output directly; T1/T2 hybrid export/kernel tasks are deferred and
+  this rule applies only if a future packet re-activates them. T5 verifies outputs but does not
+  author the pipeline.
 - After Wave 1 integrates, launch the Wave 2 verifier fresh; do not reuse a writer session.
 - Close any Brev GPU instance immediately after its single bounded run and copy all evidence
   into the local tree before closing.

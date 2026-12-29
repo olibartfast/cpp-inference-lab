@@ -59,8 +59,9 @@ loop**. The C++ LibTorch port implements the released `foundationflow_v1.pth` in
 
 The rigid-fit and fusion stages look classical in isolation, but they do not replace the
 network: FoundationFlow predicts dense flow and inverse-depth change jointly, using rigid motion
-as a strong inductive bias. It still consumes depth as an input; it does not estimate depth from
-RGB in this repository.
+as a strong inductive bias. The core still consumes depth as an input; optional runtime depth
+frontends (`da2`, `da3`, `foundationstereo`) can estimate it from RGB/stereo before the core,
+but `precomputed` depth remains the default and is the pinned-parity path.
 
 ## Practical differences
 

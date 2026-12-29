@@ -1,13 +1,17 @@
 # Validation — Wave 0 Runtime/Export Spike and Scaffold
 
 Spec: `specs/2026-12-28-runtime-spike/requirements.md` · Date: 2026-12-28
-Status: **partial — local scaffold complete; reference/runtime GPU gate blocked**
+Status: **complete — PASS (Wave 0 gate closed 2026-12-29; core runtime decision: LibTorch C++
+baseline).**
 
 ## Completed locally
 
 - Project constitution: `specs/mission.md`, `specs/tech-stack.md`, `specs/roadmap.md`.
 - Pipeline contract: `docs/pipeline-contract.md` (upstream behavior frozen; runtime decision
-  pending).
+  frozen 2026-12-29: LibTorch C++ baseline, §5).
+- LibTorch C++ engine (`include/foundationflow/api.hpp`, `src/models/**`), `ff_demo`/`ff_batch`
+  CLIs, FFW1 v2 weight converter, optional runtime depth frontend, and 34 unit tests; CPU and
+  CUDA execution validated (evidence below).
 - CMake scaffold: `CMakeLists.txt`, `CMakePresets.json`, `cmake/Dependencies.cmake`,
   `src/CMakeLists.txt`, `tests/CMakeLists.txt`, `.clang-format`, `.clang-tidy`,
   `.github/workflows/ci.yml`.
@@ -44,8 +48,8 @@ python3 scripts/check_agent_harness.py
 - [x] **V-3 Formatting:** `clang-format --dry-run --Werror` exits 0 for `include/`, `src/`,
   `tests/`.
 - [x] **V-4 Python syntax:** reference oracle and harness validation scripts pass `py_compile`.
-- [x] **V-5 Harness validation:** `scripts/check_agent_harness.py` passes static checks with the
-  expected warning that the repository has no initial commit yet.
+- [x] **V-5 Harness validation:** `scripts/check_agent_harness.py` passes static checks (the
+  earlier no-initial-commit warning is obsolete; the repository now has a verified `main` HEAD).
 - [x] **V-6 Upstream reference oracle execution (2026-12-28):** executed locally with the
   `$HOME/da3-venv` CPU PyTorch environment and the gated `foundationflow_v1.pth` checkpoint;
   fixture `tests/fixtures/demo_640_fp32/` (30 arrays + `manifest.json`, 352×640 FP32).
@@ -60,9 +64,115 @@ python3 scripts/check_agent_harness.py
   domains and the showcase video `foundationflow_cpp_showcase.mp4` (52 s, 1280×720, 30 fps;
   generated media kept outside Git). Raw `.npy` outputs and panels are kept outside Git; logs
   and manifest are in `evidence/showcase/`; the ephemeral Brev instance was closed after
-  artifacts were copied locally. ORT/TensorRT runtime comparison remains
-  pending; full Wave 0 gate not yet closed.
-- [ ] **V-8 Wave 0 gate / Wave 1 launch:** not started; T0 remains `running`.
+  artifacts were copied locally. The core ONNX Runtime/TensorRT hybrid was subsequently not
+  selected after the bounded export feasibility probe; see V-8.
+- [x] **V-8 Wave 0 gate and runtime decision (2026-12-29):** PASS. Selected the **LibTorch C++
+  baseline** as the core runtime after the bounded ONNX export feasibility probe failed on
+  the full model (`aten::linalg_solve_ex`, unsupported at opsets 17/18/20) and the tech-stack
+  escape clause applied; frozen decisions, parity/latency/memory evidence, final local checks,
+  limitations, and the explicit R-6 hybrid deviation are recorded in the "Wave 0 gate closure
+  and runtime decision" section below. T0 is `verified` in `specs/waves/current.md`; no Wave 1
+  writer is launched by this closure.
+
+## Wave 0 gate closure and runtime decision (2026-12-29)
+
+**Decision:** select the **LibTorch C++ baseline** as the core/default runtime
+(`FoundationFlow::predict` + `src/models/**`, FP32, CPU/CUDA device selectable at runtime).
+The ONNX Runtime/TensorRT hybrid for the core recurrent graph was rejected for Wave 0. The
+decision is frozen in `docs/pipeline-contract.md` §5 and `specs/tech-stack.md`.
+
+### ONNX Runtime/TensorRT hybrid feasibility probe
+
+- Script: `scripts/onnx_export_feasibility_probe.py` (offline diagnostic only).
+- Concise tracked log: `evidence/wave0/onnx_export_feasibility.log`; command:
+
+  ```bash
+  $HOME/da3-venv/bin/python scripts/onnx_export_feasibility_probe.py \
+    --out-dir /tmp/opencode/wave0_probe_onnx > evidence/wave0/onnx_export_feasibility.log
+  ```
+
+- Environment: Python 3.11.15, `torch 2.8.0+cpu` (`cuda_available=False`), `onnx 1.24.0`,
+  `onnxruntime 1.32.0` (`CPUExecutionProvider`, `AzureExecutionProvider`); **TensorRT
+  unavailable** (`ModuleNotFoundError: No module named 'tensorrt'`); upstream `62f8dfb`,
+  checkpoint SHA-256 `6e07176e…6389`.
+- Results:
+  - tiny `torch.linalg.solve_ex` export fails at opsets 17, 18, and 20 with
+    `UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' ... is not supported`;
+  - full-model export without camera-motion fusion fails at opset 17 (34.90 s) and opset 20
+    (34.79 s) at the same `aten::linalg_solve_ex` op (`rigid_prior.py` Gauss-Newton 6×6 step);
+  - full-model export with camera-motion fusion enabled fails at opset 20 (39.31 s) at the same
+    op; the fusion module also emits tracer warnings for data-dependent control flow/seeded
+    sampling and uses float64 reductions;
+  - isolated DINOv3 backbone + matching-pyramid subgraph export at opset 20 succeeds in 9.87 s
+    (`ff_backbone_20.onnx`, 1,220,142,776 bytes at 64×64 probe size). This confirms neural-subgraph export is possible, but a
+    hybrid still requires native C++/CUDA implementations of the recurrent decoder loop,
+    correlation lookup, robust rigid fit, and seeded float64 camera-motion fusion, plus
+    exported subgraph parity/engine validation and a GPU TensorRT environment — the deferred
+    Wave 1 T1/T2 scope. `specs/tech-stack.md` explicitly allows "LibTorch first if the hybrid
+    split is not viable within the spike".
+- **Explicit R-6 deviation:** no ONNX Runtime/TensorRT hybrid C++/CUDA prototype was built or
+  benchmarked on the demo pair; no hybrid parity/latency/memory numbers are claimed. The
+  bounded export feasibility probe justifies selecting LibTorch for Wave 0 and the chosen
+  runtime comparison below supplies the actual FP32 runtime evidence.
+
+### Chosen-runtime FP32 demo-pair parity and runtime comparison
+
+- Offline reference fixture: `tests/fixtures/demo_640_fp32` (30 arrays + manifest, 640×352
+  FP32) from pinned upstream `62f8dfb` + checkpoint `6e07176e…6389`.
+- CPU FP32 demo pair (`flow2d` etc. vs pinned upstream): `flow2d` MAE **1.97e-6 px** (median
+  1.02e-6, max 1.45e-3), `inverse_depth_change` 6.5e-8, `flow3d` 6.6e-9, `depth2` 7.4e-9
+  (`evidence/showcase/parity_report.txt`).
+- GPU A6000 CUDA FP32 parity on six domain `pair_0000` inputs (identical inputs/intrinsics,
+  compared against pinned upstream PyTorch CUDA): `passed=True`, failures=[]; `flow2d` MAE
+  mean **1.71e-4 px** (median 7.50e-5), EPE2D 2.91e-4 px, `inverse_depth_change` 3.41e-7,
+  `flow3d` 1.15e-5 m, `depth2` 1.83e-5 m
+  (`evidence/sequence_showcase/parity_long_sequences.json`).
+- GPU runtime/memory (ephemeral A6000, 48 GB, driver 595.91.07, CUDA 12.8, PyTorch/LibTorch
+  `2.8.0+cu128`, 5 warmed runs): C++ CUDA 720–979 ms vs PyTorch FP32 849–1143 ms
+  (geometric-mean **1.17×** speedup, range 1.07–1.33×); C++ host RSS 1716–1718 MiB;
+  PyTorch `max_memory_allocated` 1955–2555 MiB, reserved 2042–2984 MiB; C++ device ~4.3 GiB
+  observed on an earlier warmed same-GPU run (`evidence/sequence_showcase/cpp_bench_gpu_fusion.json`,
+  `torch_gpu_fp32_bench.json`, `bench_summary.json`, `docs/benchmarks.md`).
+- CPU fair baseline (KITTI/DROID): C++ CPU median 21222/45188 ms vs PyTorch CPU 19104/42031 ms
+  (`cpp_bench_cpu.json`, `torch_cpu_fp32_bench.json`).
+- Ephemeral Brev instance `<ephemeral-instance>` (id `<ephemeral-instance-id>`) was deleted after evidence
+  copy-back; `brev ls` on 2026-12-29 reports no instances. The local host has no GPU.
+
+### Final local gate checks (2026-12-29, CPU host)
+
+```bash
+python3 scripts/check_agent_harness.py
+cmake --preset default && cmake --build build && ctest --test-dir build --output-on-failure
+cmake --preset debug-sanitizers && cmake --build build-san && ctest --test-dir build-san --output-on-failure
+cmake --build build-torch && ctest --test-dir build-torch --output-on-failure
+cmake --build build-depth && ctest --test-dir build-depth --output-on-failure
+python3 -m py_compile reference/generate_reference.py scripts/check_agent_harness.py \
+  scripts/onnx_export_feasibility_probe.py scripts/eval_parity.py \
+  tests/parity/random_weights_parity.py tests/parity/depth_runtime_smoke.py
+find include src apps tests -type f \( -name '*.cpp' -o -name '*.hpp' \) -print0 \
+  | xargs -0 clang-format --dry-run --Werror
+git diff --check
+brev ls
+```
+
+- Harness validation: **448 passed, 0 failed, 0 warnings**.
+- Release scaffold (`build`, OpenCV 4.10.0, system GoogleTest): build success; CTest `1/1`
+  passed, **17/17** GoogleTest cases (6 preprocessing, 5 postprocessing, 6 depth-backend
+  contracts).
+- Debug + ASan/UBSan + `-Werror` (`build-san`): build success; CTest `1/1` passed, **17/17**
+  cases.
+- Torch-enabled CPU engine (`build-torch`, `FOUNDATIONFLOW_WITH_TORCH=ON`,
+  `FOUNDATIONFLOW_WERROR=ON`, local `torch 2.8.0+cpu`): build success; CTest `1/1` passed,
+  **34/34** cases.
+- Torch + ONNX Runtime (`build-depth`, ONNX Runtime 1.28.0, `-Werror`): build success; CTest
+  `1/1` passed, **34/34** cases.
+- CPU demo-pair parity rerun with `build-torch/ff_demo` on the 640×352 fixture inputs:
+  `flow2d` MAE **1.97355e-6 px** (max 1.45245e-3), `inverse_depth_change` 6.49338e-8,
+  `flow3d` 6.58034e-9, `depth2` 7.35014e-9; all four outputs finite; matches
+  `evidence/showcase/parity_report.txt`.
+- `py_compile`, `clang-format --dry-run --Werror` (after a whitespace-only line-wrap fix in
+  `src/depth/depth_frontend.cpp`), and `git diff --check`: pass.
+- `brev ls`: `No instances in org olibartfast-hq` (no active Brev instances).
 
 ## Evidence log
 
@@ -72,9 +182,10 @@ python3 scripts/check_agent_harness.py
 | V-2 | `cmake --preset debug-sanitizers && cmake --build build-san && ctest --test-dir build-san --output-on-failure` | PASS | ASan/UBSan + `-Werror`, 11/11 cases |
 | V-3 | `clang-format --dry-run --Werror` on C++ files | PASS | Exit 0 |
 | V-4 | `python3 -m py_compile reference/generate_reference.py scripts/check_agent_harness.py` | PASS | Syntax only; imports not executed |
-| V-5 | `python3 scripts/check_agent_harness.py` | PASS | 448 passed, 0 failed, 1 expected no-commit warning |
+| V-5 | `python3 scripts/check_agent_harness.py` | PASS | 448 passed, 0 failed, 0 warnings (verified HEAD; re-run at closure) |
 | V-6 | `reference/generate_reference.py` with upstream + checkpoint | PASS | Fixture `tests/fixtures/demo_640_fp32/` (30 arrays + manifest), CPU PyTorch in `$HOME/da3-venv` |
-| V-7 | LibTorch C++ demo parity + six-domain showcase on ephemeral Brev (A6000) | PASS (partial) | Initially 11/11 unit tests; regenerated fixture parity flow2d MAE 1.97e-6 px; 6/6 domains finite; evidence in `evidence/showcase/`; instance closed; ORT/TensorRT comparison still pending |
+| V-7 | LibTorch C++ demo parity + six-domain showcase on ephemeral Brev (A6000) | PASS | Initially 11/11 unit tests; regenerated fixture parity flow2d MAE 1.97e-6 px; 6/6 domains finite; evidence in `evidence/showcase/`; instance closed |
+| V-8 | Wave 0 gate closure: ONNX export feasibility probe + chosen-runtime parity/latency/memory + final local checks | PASS | LibTorch C++ baseline selected; full-model ONNX export fails at `aten::linalg_solve_ex` (opset 17/18/20); CPU fixture MAE 1.97e-6 px; A6000 six-pair GPU parity 1.71e-4 px, 1.17× vs PyTorch FP32; no core ONNX/TensorRT hybrid benchmark executed (documented deviation); T0 `verified`; `brev ls` empty |
 
 ## Multi-domain showcase evidence (2026-12-28)
 
@@ -136,7 +247,7 @@ video frames through the C++ engine:
   outside Git and purged from Git history; manifest/logs remain in `evidence/sequence_showcase/`.
   That earlier video was 196.5 s (3:16.5) with 31.0–31.5 s per task built from only 17 pairs
   (animated/zoomed); it is superseded by the 30.0 s real-sequence showcase (1,650 pairs) below
-  and retained locally as a release asset candidate. ADT input frames were re-decoded from
+  and retained as a published release asset. ADT input frames were re-decoded from
   the VRS on a short-lived `<ephemeral-instance>` instance (deleted immediately after copying the 3 raw
   frames back; no inference or benchmarks were rerun).
 - Unit tests on the CUDA-enabled build: **11/11 passed**.
@@ -163,25 +274,33 @@ video frames through the C++ engine:
   clamp, crop-before-decode with padded values ignored, metric scaling (`depth_scale`),
   invalid argument rejection.
 
-## Unresolved / next actions
+## Resolved in Wave 0 / remaining limitations
 
-1. Provide or point to an upstream FoundationFlow Python environment with `torch` and `cv2`,
-   and arrange access to `foundationflow_v1.pth`.
-2. Run `reference/generate_reference.py` on the upstream demo pair (FP32) and record the
-   resulting manifest/array paths and hashes.
-3. Run the LibTorch-vs-ORT/TensorRT runtime comparison in one bounded Brev session, copying all
-   evidence locally and closing the instance immediately.
-4. Freeze the runtime boundary and exported graph/tensor contracts in
-   `docs/pipeline-contract.md` and `specs/tech-stack.md`, then update T0 to `verified` and
-   launch Wave 1.
+1. Upstream Python environment (`torch`, `cv2`) and `foundationflow_v1.pth` access — resolved;
+   fixture generated with pinned upstream `62f8dfb` and checkpoint `6e07176e…6389`.
+2. `reference/generate_reference.py` FP32 demo-pair run — resolved (`tests/fixtures/demo_640_fp32`).
+3. Runtime comparison — resolved for the chosen LibTorch C++ baseline (CPU demo parity and
+   ephemeral A6000 parity/latency/memory evidence). The core ONNX Runtime/TensorRT hybrid was
+   rejected after the bounded export feasibility probe and was not benchmarked; this is an
+   explicit deviation from the literal R-6 hybrid comparison (see V-8).
+4. Runtime boundary frozen in `docs/pipeline-contract.md` and `specs/tech-stack.md`; T0 is
+   `verified`. Remaining work (Wave 1+ re-scoping, BF16 reference tier, optional TensorRT/hybrid
+   revisit, independent verifier worktree pass) requires a new dated packet.
+5. Remaining technical limitations: FP32-only validated tier; no local GPU; GPU evidence is
+   ephemeral and not reproducible locally; FoundationStereo stereo-only caveats and localized
+   outlier remain documented in the depth frontend section.
 
 ## Deviations / notes
 
 - Harness meta-specs were initially placed under `specs/`; corrected before product coding by
   moving them to `docs/harness-spec/` and `docs/methodology.md`. `specs/` now contains only
   FoundationFlow project specs, the runtime-spike packet, and the live wave plan.
-- No initial git commit has been made (no commit authorization); worktree writers remain
-  blocked until a base commit exists.
+- The repository now has a verified `main` HEAD (worktree writers require a new dated packet
+  and explicit launch after the Wave 0 closure; no writer was launched by this gate).
+- R-6 deviation: the Wave 0 runtime comparison uses LibTorch C++ vs the pinned upstream
+  PyTorch reference; the ONNX Runtime/TensorRT hybrid candidate was rejected via the bounded
+  export feasibility probe instead of being implemented and benchmarked (rationale in V-8 and
+  `specs/tech-stack.md`).
 
 ## 30-second real-sequence showcase and review hardening (2026-12-28, third Brev run)
 
@@ -209,8 +328,11 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
 - **Release archives:** `long_sequence_evidence_pack.tar.gz` (new compact raw-output/refs/logs
   archive), `sequence_evidence_pack_legacy_17pairs.tar.gz`, and `showcase_evidence_pack.tar.gz`
   were prepared for GitHub Release publication; large tarballs and generated media are ignored
-  in Git and purged from Git history by an owner-approved history rewrite. Publication is
-  pending owner release authorization.
+  in Git and purged from Git history by an owner-approved history rewrite. They were published
+  in the
+  [`showcase-2026-12-28` GitHub Release](https://github.com/olibartfast/foundation-flow-cpp-inference/releases/tag/showcase-2026-12-28)
+  after owner release authorization (commit `5173141`); the release also carries the showcase
+  MP4s, contact sheets, and panel archives.
 - **Unit tests (Brev build, `-Werror`):** **28/28 passed** (`unit_tests.log`); includes new
   weight-loader security/config tests, rejection of Fortran-order `.npy` and 8-bit depth PNG,
   16-bit depth loading, write-failure handling, tiny-input/intrinsics early rejection, duplicate
@@ -244,9 +366,9 @@ using `ff_batch` (CUDA FP32, FFW1 v2 weights). The instance was closed after cop
   memory; demo I/O rejects Fortran `.npy` and non-16-bit depth PNG and reports write failures;
   intrinsics/too-small input validation happens before inference; fusion uses a local generator;
   benchmarks now warm up before timing; parity evaluation is enforced; generated media and old
-  evidence archives were purged from Git history and kept locally as staged release assets
-  pending publication authorization. ORT/TensorRT runtime comparison remains
-  pending, so the Wave 0 gate is still open.
+  evidence archives were purged from Git history and published in the `showcase-2026-12-28`
+  GitHub Release. The core ONNX Runtime/TensorRT hybrid was not selected; the Wave 0 gate is
+  closed by V-8 with LibTorch C++ baseline evidence.
 - **Hashes:** `7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4; 2182864e2fc74bf5811d145163ed1587fabefbf3d4fdc7a20f86b0026530ee43  $WORK/long_out/sequence_showcase_manifest.json; 9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg`
 
 ## Runtime-switchable depth frontend (local validation, 2026-12-28)
@@ -309,5 +431,5 @@ re-rendered with the runtime backends. Python ORT on the ephemeral host used CPU
 because its wheel required CUDA 13 libraries while Torch provided CUDA 12; the FoundationStereo
 localized depth outlier and ONNX-vs-PyTorch disparity outlier remain open caveats. Model weights
 remain outside Git and external exports/licenses are documented in `docs/depth-frontends.md`
-and `THIRD_PARTY_NOTICES.md`. This slice does not alter the pending ORT/TensorRT Wave 0 runtime
-decision for the core FoundationFlow graph.
+and `THIRD_PARTY_NOTICES.md`. This optional ONNX Runtime depth pre-stage is separate from the
+frozen Wave 0 core runtime decision (LibTorch C++ baseline; V-8).

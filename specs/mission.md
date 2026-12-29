@@ -45,9 +45,13 @@ pinned upstream PyTorch reference.
 - Thin, runnable slices; close every phase with exact commands and recorded results.
 - No Python at inference, no bundled weights, no remote state assumed to survive.
 
-## Open questions
+## Resolved Wave 0 questions
 
-- Runtime/export boundary and backend selection: LibTorch C++ baseline versus an ONNX
-  Runtime/TensorRT graph split with C++/CUDA solvers. Resolved by the Wave 0 runtime spike.
-- Access to the gated `foundationflow_v1.pth` checkpoint and which GPU instance type is used
-  for the first ephemeral Brev run.
+- Runtime/export boundary and backend selection: resolved 2026-12-29 — LibTorch C++ baseline
+  selected as the core runtime; ONNX Runtime/TensorRT core hybrid rejected for Wave 0 after a
+  bounded export feasibility probe (see `specs/2026-12-28-runtime-spike/validation.md` V-8).
+  Optional ONNX Runtime depth pre-stage remains separate.
+- Gated `foundationflow_v1.pth` checkpoint access and ephemeral GPU validation: resolved —
+  checkpoint was accessed locally, reference fixture `tests/fixtures/demo_640_fp32` generated,
+  and bounded NVIDIA Brev A6000 runs recorded latency/parity/memory evidence and were deleted
+  after copying artifacts locally.

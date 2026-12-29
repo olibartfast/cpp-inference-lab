@@ -7,9 +7,10 @@ constitution, dated feature packets, and the live wave plan. Agent-harness opera
 and implementation records live under `docs/agent-harness.md`, `docs/methodology.md`, and
 `docs/harness-spec/`.
 
-The working tree currently contains the agent-coordination harness, the CMake scaffold, and
-the core C++ preprocessing/postprocessing slice with unit tests. The runtime/export decision
-and real reference run are in progress in Wave 0.
+The working tree contains the agent-coordination harness, CMake scaffold, core C++
+preprocessing/postprocessing, the LibTorch C++ engine and CLIs, runtime depth frontends,
+unit/parity checks, and Wave 0 evidence. Wave 0 is closed (verified 2026-12-29) with the
+LibTorch C++ baseline selected as the core runtime.
 
 ## Read first
 
@@ -23,17 +24,26 @@ Every primary or subagent session must follow:
 
 ## Current phase
 
-**Wave 0 — runtime/export spike, done inline by `coordinator` only (status: running).** Do not
-launch parallel implementation writers until the coordinator has:
+**Wave 0 — runtime/export spike, done inline by `coordinator` only (status: verified / closed
+2026-12-29).** The coordinator has:
 
 - recorded the project constitution (`specs/mission.md`, `specs/tech-stack.md`, `specs/roadmap.md`) — done;
-- created the build scaffold and core preprocessing/postprocessing tests — done;
-- established the offline upstream reference oracle — script created, real run pending;
-- frozen the graph/runtime boundary and tensor contracts in `docs/pipeline-contract.md` — upstream behavior frozen, runtime decision pending;
-- passed one complete FP32 reference run and runtime comparison on the upstream demo pair — blocked on PyTorch/cv2, the gated checkpoint, and ephemeral GPU access.
+- created the build scaffold and core preprocessing/postprocessing tests — done (34 tests with
+  the Torch engine; sanitizer checks pass);
+- established the offline upstream reference oracle — executed against pinned upstream and
+  the gated checkpoint (`tests/fixtures/demo_640_fp32`);
+- frozen the graph/runtime boundary and tensor contracts in `docs/pipeline-contract.md` —
+  LibTorch C++ baseline selected as core runtime; ONNX Runtime/TensorRT core hybrid rejected
+  for Wave 0 after the bounded export feasibility probe; optional ONNX Runtime depth pre-stage
+  remains separate;
+- passed the FP32 demo-pair reference run and runtime comparison — CPU FP32 `flow2d` MAE
+  `1.97e-6 px`; ephemeral A6000 CUDA FP32 six-pair parity `1.71e-4 px` MAE, geometric-mean
+  `1.17×` vs upstream PyTorch with latency/memory recorded; ephemeral Brev instances deleted
+  (`brev ls` empty).
 
-Active packet: `specs/2026-12-28-runtime-spike/`. After the Wave 0 gate, use worktree-isolated
-writers for disjoint packages as listed in `specs/waves/current.md`.
+Active packet: `specs/2026-12-28-runtime-spike/` (V-1..V-8 PASS). Wave 1+ tasks in
+`specs/waves/current.md` remain pending and require a new dated packet to re-scope under the
+LibTorch decision before any worktree-isolated writers are launched.
 
 ## Selected development methodology
 
@@ -112,8 +122,9 @@ documents, and the live wave plan without calling models or network services.
 These follow the sibling C++ inference repositories and are confirmed in Wave 0:
 
 - C++20, CMake, OpenCV, GoogleTest/CTest; warnings clean with `-Wall -Wextra -Wpedantic`.
-- ONNX Runtime default backend and TensorRT opt-in, or the runtime split selected by the
-  Wave 0 spike; one compile-time backend per binary where practical.
+- Core runtime split selected by Wave 0: LibTorch C++ baseline (FP32, CPU/CUDA device at
+  runtime); ONNX Runtime optional for runtime depth frontends only; TensorRT/core ONNX hybrid
+  deferred; one compile-time backend per binary where practical.
 - Python only for offline export and fixture generation; no Python runtime dependency.
 - CLI/demo output and upstream parity are recorded in validation evidence, never asserted
   without commands and results.

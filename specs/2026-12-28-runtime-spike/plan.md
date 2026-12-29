@@ -2,6 +2,11 @@
 
 Spec: `specs/2026-12-28-runtime-spike/requirements.md`
 
+Status: **complete — closed 2026-12-29.** All steps below are done; step 6 used the bounded
+ONNX export feasibility probe to reject the core hybrid and selected the LibTorch C++ baseline,
+with the chosen-runtime FP32 demo/GPU comparison recorded in `validation.md` V-8 (the literal
+hybrid benchmark was not executed; documented deviation).
+
 ## Steps
 
 1. **Project docs and contract**
@@ -34,10 +39,14 @@ Spec: `specs/2026-12-28-runtime-spike/requirements.md`
    - freeze graph boundaries in `docs/pipeline-contract.md`, update `specs/tech-stack.md`,
      `specs/roadmap.md`, and `specs/waves/current.md`.
 
-## Risks / blockers
+## Risks / blockers (all resolved at Wave 0 closure)
 
-- `torch` and `cv2` are not installed in the current local Python environment.
-- `foundationflow_v1.pth` is gated on Hugging Face and not present locally.
+- `torch` and `cv2` are not installed in the current local Python environment — resolved via
+  `$HOME/da3-venv` for offline reference generation.
+- `foundationflow_v1.pth` is gated on Hugging Face and not present locally — resolved; local
+  gated checkpoint and pinned upstream checkout were used for fixture/evidence generation.
 - No local NVIDIA GPU/`nvidia-smi` is available; the runtime comparison requires a bounded
-  NVIDIA Brev run after checkpoint access is arranged.
-- If the runtime comparison cannot be completed, keep T0 `running` and do not launch Wave 1.
+  NVIDIA Brev run after checkpoint access is arranged — completed on ephemeral A6000 Brev
+  instances; evidence copied locally and all instances deleted (`brev ls` empty).
+- No hybrid benchmarking was performed; the core ONNX Runtime/TensorRT hybrid was rejected
+  after the bounded export probe (V-8) and LibTorch C++ baseline evidence was recorded.

@@ -19,13 +19,18 @@ Fixed items change only with a recorded decision.
   frozen DINOv3 ViT-L/16 weights remain under the DINOv3 License. No weights are committed.
 - **GPU testing:** NVIDIA Brev is ephemeral. One bounded run at a time; copy evidence locally;
   close the instance immediately after the run, including on failure.
+- **Core runtime (Wave 0 decision, 2026-12-29):** LibTorch C++ baseline (FP32; CPU/CUDA device
+  selectable at runtime). No ONNX Runtime/TensorRT hybrid for the core recurrent graph.
+- **Runtime depth frontend:** optional ONNX Runtime pre-stage (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`),
+  separate from the core runtime; `precomputed` depth remains the default.
 
 ## Preferred patterns
 
 - Public API in `include/foundationflow/`, implementation in `src/core/`; one library target
   `ff_inference_lib` with alias `foundationflow::inference`.
-- Backend-independent core type and preprocessing/postprocessing code first; graph/backend
-  interfaces are added after the Wave 0 runtime boundary is frozen.
+- Backend-independent core types and preprocessing/postprocessing code first. The Wave 0
+  decision kept the LibTorch C++ baseline as the core runtime; any future graph/backend split
+  would be defined by a new dated packet.
 - Upstream semantics are copied deliberately, not "improved": replicate padding, ImageNet
   normalization after BGR→RGB swap, depth model units, 10× depth-ratio clamp, exact clamp order,
   and output scaling.
@@ -34,15 +39,32 @@ Fixed items change only with a recorded decision.
 - GoogleTest unit tests deterministic and headless; golden/reference tests live under
   verifier-owned paths (`reference/**`, `tests/parity/**`, `tests/fixtures/**`).
 
-## Open decisions (resolve in Wave 0 spike)
+## Wave 0 decisions (frozen 2026-12-29)
 
-- **Runtime boundary:** LibTorch C++ baseline, or exported neural subgraphs executed by ONNX
-  Runtime/TensorRT with C++/CUDA correlation, rigid-fit, and camera-motion-fusion code.
-- **Backend default:** ONNX Runtime default and TensorRT opt-in, or LibTorch first if the
-  hybrid split is not viable within the spike.
-- **Precision policy:** FP32 is the reference tier; BF16 is validated against a BF16 upstream
-  reference with separate tolerances if adopted.
-- **Graph partition and exported I/O contracts** once the runtime is chosen.
+- **Runtime boundary:** **LibTorch C++ baseline** selected for the core (`src/models/**`,
+  `FoundationFlow::predict`), using FFW1 v2 weights on CPU or CUDA. The ONNX Runtime/TensorRT
+  hybrid was not selected for Wave 0: the bounded export feasibility probe
+  (`evidence/wave0/onnx_export_feasibility.log`) shows full-model ONNX export fails at
+  `aten::linalg_solve_ex` (rigid-prior Gauss-Newton; opsets 17/20), and the recurrent loop,
+  correlation lookup, robust rigid fit, and seeded float64 camera-motion fusion would require
+  native C++/CUDA reimplementation (Wave 1 T1/T2 scope) alongside exported neural subgraphs,
+  while TensorRT is unavailable on the CPU spike host. The tech-stack escape clause
+  ("LibTorch first if the hybrid split is not viable within the spike") applies.
+- **Backend default:** LibTorch C++ engine for core inference (`FOUNDATIONFLOW_WITH_TORCH=ON`
+  for `ff_demo`/`ff_batch`/engine; the default CMake build remains the no-Torch
+  preprocessing/postprocessing scaffold). ONNX Runtime is optional for the depth pre-stage
+  only (`FOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON`); one compile-time backend per binary. TensorRT
+  core optimization is deferred.
+- **Precision policy:** FP32 is the validated reference tier (against the pinned upstream FP32
+  reference). BF16 remains deferred until a BF16 upstream reference and separate tolerances
+  are established.
+- **Graph partition and exported I/O contracts:** no core ONNX/TensorRT graph export is
+  frozen or produced. The C++ stage boundaries in `docs/pipeline-contract.md` (prepared NCHW
+  images, scaled depths `(1,Hp,Wp)`, intrinsics `(1,4)`, DINOv3 layers 4/11/17/23,
+  matching/context pyramids, projective flow `(1,Hp,Wp,3)`, and FFW1 v2 weights/config) are
+  the frozen internal contracts. If the hybrid is revisited, export neural subgraphs outside
+  the solver/loop boundaries; the full-graph export blocker and required native solver work
+  are recorded in `specs/2026-12-28-runtime-spike/validation.md` V-8.
 
 ## Explicit non-choices
 
