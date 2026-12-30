@@ -2,8 +2,28 @@
 
 This lab tests whether upstream computer vision models can run as C++ inference implementations under practical runtime and hardware constraints. Its evidence can support a proposal for a task in [Neuriplo](https://github.com/neuriplo/neuriplo-tasks).
 
-```text
-Upstream model → C++ inference contract → implementation → reference checks → runtime measurements → integration candidate
+```mermaid
+flowchart TD
+    accTitle: C++ inference lab lifecycle
+    accDescr: Six stages from an upstream model to an integration candidate, with recorded evidence and rework loops.
+
+    U["<b>1 · Upstream model</b><br/>Pin revision, export/checkpoint and license<br/>Trace the upstream inference call path"]
+    C["<b>2 · C++ inference contract</b><br/>Inputs/outputs, shapes, dtypes, units<br/>Pre/postprocessing, precision, dynamic axes<br/>Record unknowns explicitly"]
+    I["<b>3 · Implementation</b><br/>Smallest end-to-end C++ slice in model style<br/>Deterministic preprocessing/postprocessing tests"]
+    R["<b>4 · Reference checks</b><br/>Same tensors; tolerance declared before comparison<br/>Stage errors and task-relevant outputs<br/>Parity is not dataset accuracy"]
+    M["<b>5 · Runtime measurements</b><br/>Hardware, runtime, precision and input shape<br/>Warm-up, repeats and statistic<br/>Cold setup separate from warmed inference"]
+    A["<b>6 · Integration candidate</b><br/>Smallest platform-facing contract and runtime assets<br/>Product integration in <code>neuriplo-tasks</code><br/>No lab build or evaluation dependencies"]
+
+    U --> C --> I --> R
+    R -- "Pass: record validation" --> M
+    R -. "Mismatch: isolate earliest stage" .-> I
+    R -. "Contract incomplete" .-> C
+    M --> A
+    M -. "Constraint or evidence gap" .-> C
+    A -. "Not ready to promote" .-> M
+
+    classDef stage fill:#eef6ff,stroke:#2f6f9f,color:#102a43;
+    class U,C,I,R,M,A stage;
 ```
 
 Each result applies to its stated commit and environment. Parity, dataset accuracy and performance answer different questions.
