@@ -181,6 +181,33 @@
       }
     },
     {
+      "id": "molmo3",
+      "path": "case-studies/molmo3",
+      "task": "Vision-language understanding with pointing, segmentation, depth, normals and 3D grounding",
+      "correctness": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "performance": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "integration": {
+        "status": "not-assessed",
+        "evidence": []
+      },
+      "contract": {
+        "status": "scoped",
+        "evidence": [
+          "case-studies/molmo3/README.md",
+          "case-studies/molmo3/specs/2026-12-31-scoping/requirements.md",
+          "case-studies/molmo3/specs/2026-12-31-scoping/sources.md",
+          "case-studies/molmo3/specs/2026-12-31-scoping/validation.md"
+        ]
+      },
+      "notes": "Tracking-only as of 2026-12-31. Upstream revisions, contract snapshot and unknowns are recorded; no C++ implementation, runtime selection, correctness or performance claim exists."
+    },
+    {
       "id": "video-classification",
       "path": "case-studies/video-classification",
       "task": "Action classification from video clips",
