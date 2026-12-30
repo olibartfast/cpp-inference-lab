@@ -125,7 +125,20 @@ if(NOT assimp_FOUND)
     set(ASSIMP_NO_EXPORT            ON  CACHE BOOL "" FORCE)
     set(ASSIMP_BUILD_STATIC_LIB     ON  CACHE BOOL "" FORCE)
     set(ASSIMP_BUILD_SHARED_LIBS    OFF CACHE BOOL "" FORCE)
+
+    # FoundationPose accepts OBJ and PLY meshes. Assimp 5.3.1's unused X3D
+    # importer triggers GCC 15's array-bounds warning in X3DGeoHelper.cpp,
+    # which Assimp promotes to an error. Leave an explicit caller choice intact.
+    set(_FOUNDATIONPOSE_DEFAULT_ASSIMP_X3D_IMPORTER OFF)
+    if(NOT DEFINED ASSIMP_BUILD_X3D_IMPORTER)
+        set(ASSIMP_BUILD_X3D_IMPORTER OFF)
+        set(_FOUNDATIONPOSE_DEFAULT_ASSIMP_X3D_IMPORTER ON)
+    endif()
     FetchContent_MakeAvailable(assimp)
+    if(_FOUNDATIONPOSE_DEFAULT_ASSIMP_X3D_IMPORTER)
+        unset(ASSIMP_BUILD_X3D_IMPORTER)
+        unset(_FOUNDATIONPOSE_DEFAULT_ASSIMP_X3D_IMPORTER)
+    endif()
 endif()
 
 # --- Eigen3 ---
