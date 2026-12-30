@@ -1,0 +1,17 @@
+build/
+build-san/
+build-trt/
+*.o
+*.a
+*.so
+*.onnx
+*.trt
+*.engine
+**/*.png
+**/*.jpg
+**/*.ply
+**/*.obj
+weights/
+/data/*
+!/data/README.md
+!/data/mesh.obj
