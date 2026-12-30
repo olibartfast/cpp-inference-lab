@@ -21,7 +21,7 @@ jobs:
         working-directory: case-studies/video-classification
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install media and build dependencies
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libopencv-dev python3
       - run: cmake --preset release
@@ -34,7 +34,7 @@ jobs:
         working-directory: case-studies/video-classification
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libopencv-dev
       - run: cmake --preset core-tests
       - run: cmake --build --preset core-tests --parallel 2
