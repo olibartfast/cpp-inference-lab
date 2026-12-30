@@ -193,15 +193,15 @@ if(FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS)
     endif()
 
     FetchContent_Declare(depthanythingv2_inference
-        GIT_REPOSITORY https://github.com/olibartfast/depth-anything-v2-cpp-inference.git
+        GIT_REPOSITORY https://github.com/olibartfast/cpp-inference-lab.git
         GIT_TAG db01b58e06b05e9c30c937b0055331eed7eda5ee
     )
     FetchContent_Declare(da3_inference
-        GIT_REPOSITORY https://github.com/olibartfast/depth-anything-3-cpp-inference.git
+        GIT_REPOSITORY https://github.com/olibartfast/cpp-inference-lab.git
         GIT_TAG d9f8b3fd4fd15372774f555d25fb86ce8bc257c3
     )
     FetchContent_Declare(foundationstereo_inference
-        GIT_REPOSITORY https://github.com/olibartfast/foundation-stereo-cpp-inference.git
+        GIT_REPOSITORY https://github.com/olibartfast/cpp-inference-lab.git
         GIT_TAG fe39e25d34285d707126f4e6dc130d5b8a4eac06
     )
     FetchContent_MakeAvailable(depthanythingv2_inference da3_inference foundationstereo_inference)
