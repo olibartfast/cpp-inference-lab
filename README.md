@@ -18,3 +18,4 @@ Each imported project retains its Git history under its directory. Model weights
 The imported projects contain their own `.github/workflows` directories. GitHub Actions only discovers workflows at the repository root, so those nested workflows do not run automatically in this monorepo. CI integration is a separate follow-up.
 
 FoundationFlow's CMake configuration still fetches Depth Anything V2, Depth Anything 3, and FoundationStereo from their original GitHub repositories at pinned revisions. This monorepo import does not change those dependency URLs.
+| Dense prediction | [EdgeCrafter](dense-prediction/edgecrafter/) |
