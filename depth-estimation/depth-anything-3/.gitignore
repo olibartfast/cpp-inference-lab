@@ -1,0 +1,13 @@
+build
+build-*
+output
+output_*
+captures
+*.pt
+*.pth
+*.onnx
+!tests/fixtures/*.onnx
+*.engine
+*.trt
+__pycache__
+.venv

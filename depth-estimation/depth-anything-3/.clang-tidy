@@ -1,0 +1,30 @@
+---
+Checks: >
+  -*,
+  bugprone-*,
+  cppcoreguidelines-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  clang-analyzer-*,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-const-cast,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-special-member-functions,
+  -bugprone-easily-swappable-parameters,
+  -readability-uppercase-literal-suffix,
+  -readability-identifier-length,
+  -readability-convert-member-functions-to-static,
+  -modernize-return-braced-init-list,
+  -modernize-use-auto,
+  -performance-avoid-endl
+
+# performance-avoid-endl is disabled: CLI status lines intentionally flush so
+# progress is visible when output is piped. This is not a hot path.
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(src|include)/.*'
