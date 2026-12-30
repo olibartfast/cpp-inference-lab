@@ -4,13 +4,15 @@ Experiments that evaluate computer vision models for possible integration into [
 
 Each model has its own directory, README, dependencies, tests, and CMake build. Start in the model directory and follow its README. There is no root build because models have different runtime and hardware requirements.
 
-| Area | Model |
+| Project | Task |
 | --- | --- |
-| Depth estimation | [Depth Anything V2](depth-estimation/depth-anything-v2/), [Depth Anything 3](depth-estimation/depth-anything-3/), [FoundationStereo](depth-estimation/foundation-stereo/) |
-| Scene flow | [FoundationFlow](scene-flow/foundation-flow/) |
-| Pose estimation | [FoundationPose](pose-estimation/foundation-pose/) |
-| Video understanding | [Video classification](video-understanding/video-classification/) |
-| Dense prediction | [EdgeCrafter](dense-prediction/edgecrafter/) |
+| [Depth Anything 3](depth-anything-3/) | Monocular and multi-view depth estimation |
+| [Depth Anything V2](depth-anything-v2/) | Monocular metric depth estimation |
+| [EdgeCrafter](edgecrafter/) | Object detection, instance segmentation and human pose estimation |
+| [FoundationFlow](foundation-flow/) | 3D scene flow from RGB-D frames |
+| [FoundationPose](foundation-pose/) | 6DoF object pose estimation and tracking |
+| [FoundationStereo](foundation-stereo/) | Stereo disparity and depth estimation |
+| [Video classification](video-classification/) | Action classification from video clips |
 
 The lab is where model exports, standalone C++ inference, upstream parity, and runtime constraints are investigated. Reusable task implementations intended for the Neuriplo platform belong in `neuriplo-tasks`.
 
