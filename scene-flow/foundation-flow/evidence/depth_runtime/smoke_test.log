@@ -1,0 +1,67 @@
+=== Runtime-switchable depth frontend local validation (2026-12-28) ===
+
+Host/toolchain:
+  Linux x86_64, g++ 15.2.0, CMake 4.3.2, Ninja
+  LibTorch 2.8.0+cpu (local)
+  ONNX Runtime 1.28.0 (GPU package local headers/library; CPUExecutionProvider tested)
+  Build flags: Release, -Werror
+
+Build/test commands:
+  cmake -S . -B build-no-torch -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DFOUNDATIONFLOW_BUILD_TESTS=ON -DFOUNDATIONFLOW_WERROR=ON
+  cmake --build build-no-torch -j4
+  ctest --test-dir build-no-torch --output-on-failure
+  -> 17/17 tests PASS (ONNX Runtime disabled; neural backend create throws clear error)
+
+  cmake --build build-torch -j4
+  ctest --test-dir build-torch --output-on-failure
+  -> 34/34 tests PASS (Torch enabled, ONNX Runtime disabled)
+
+  cmake -S . -B build-depth -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DFOUNDATIONFLOW_WITH_TORCH=ON -DFOUNDATIONFLOW_BUILD_TESTS=ON \
+    -DFOUNDATIONFLOW_WERROR=ON -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON \
+    -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT=<onnxruntime-root> \
+    -DCMAKE_PREFIX_PATH=<torch-cmake-dir>
+  cmake --build build-depth -j4
+  ctest --test-dir build-depth --output-on-failure
+  -> 34/34 tests PASS (Torch + ONNX Runtime enabled)
+
+Synthetic runtime-switching smoke test (no weights downloaded, no network):
+  $HOME/da3-venv/bin/python tests/parity/depth_runtime_smoke.py \
+    --ff-demo build-depth/ff_demo --ff-batch build-depth/ff_batch \
+    --weights <local-foundationflow_v1.safetensors> \
+    --workdir /tmp/opencode/depth_runtime_smoke_test
+  -> PASS: runtime depth backends switched across da2, da3, foundationstereo (ff_demo/ff_batch)
+
+Checks performed by the smoke test:
+  - tiny synthetic ONNX models for each backend; 64x96 BGR inputs, fx=fy=100, baseline=0.12 m
+  - da2 metric output: 2.5 m (direct metric output, cubic resize back to frame)
+  - da3 fixed 112x112 metric model: raw 3.0 * focal_model(145.8333 px) / 300 = 1.458333 m
+  - foundationstereo fixed 112x112 disparity 10 px with fx_model 116.6667 px,
+    baseline 0.12 m: fx_model * baseline / disparity = 1.4 m
+  - ff_demo and ff_batch produced finite flow2d, inverse_depth_change, flow3d, depth2
+  - ff_batch accepted 7-column jobs for da3 and 9-column (right1/right2) jobs for foundationstereo
+  - precomputed 7-column workflow remains the default and is covered by existing unit tests
+
+Real DA3Metric-Large ONNX smoke check (local cached model, CPUExecutionProvider, no download):
+  ./build-depth/ff_demo --weights <local-foundationflow_v1.safetensors> \
+    --image1 /tmp/opencode/depth_smoke/image1.png --image2 /tmp/opencode/depth_smoke/image2.png \
+    --intrinsics /tmp/opencode/depth_smoke/intrinsics.txt --out-dir /tmp/opencode/depth_smoke/out_real_da3 \
+    --device cpu --repeats 1 --depth-backend da3 \
+    --depth-model $HOME/.cache/da3-metric/da3metric-large-504.onnx \
+    --depth-device cpu --save-depth-out /tmp/opencode/depth_smoke/depth_real_da3
+  -> depth estimates ready in 15864 ms; FoundationFlow inference_ms 1772; all four outputs finite
+  -> Python reference check via tests/parity/depth_da3_real_check.py:
+     image 96x64, fixed 504x504 input, focal_model 656.25 px, metric scale 2.1875
+     raw canonical depth range 0.393109..0.516330; metric depth range 0.862873..1.004490 m
+     C++ range 0.862872..1.004489 m; max_abs_diff_m = 1.490116e-06; mean_abs_diff_m = 9.420231e-07
+     PASS (threshold 0.001 m)
+
+Limitations:
+  - This log records the synthetic smoke test and the earlier real DA3Metric-Large CPU check;
+    full real-model DA2/DA3/FoundationStereo results are in
+    `evidence/depth_runtime/real_models_local.log` and
+    `evidence/depth_runtime/real_models_gpu/`.
+  - The existing showcase video was rendered with offline Depth Anything V2 Metric Small.
+    FoundationStereo is stereo-only and does not apply to monocular Aria/Panoptic inputs.
+  - No full 30-second showcase re-render was performed with runtime depth backends.

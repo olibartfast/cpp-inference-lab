@@ -1,0 +1,4 @@
+[1/4] Building CXX object src/CMakeFiles/foundation_stereo_lib.dir/foundation_stereo.cpp.o
+[2/4] Linking CXX static library src/libfoundation_stereo_lib.a
+[3/4] Linking CXX executable tests/foundation_stereo_tests
+[4/4] Linking CXX executable apps/foundation_stereo_app

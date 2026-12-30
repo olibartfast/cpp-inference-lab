@@ -1,0 +1,167 @@
+=== local checks Tue Dec 29 01:29:37 PM UTC 2026 ===
+--- DA2 ORT build/test
+da2_ort_build=0
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+--- DA2 helper build/test
+da2_helpers_build=0
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+--- DA2 TRT static lib
+da2_trt_lib_build=0
+--- FS ORT build/test
+fs_ort_build=0
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+--- FS helper build/test
+fs_helpers_build=0
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+--- FS TRT static lib
+fs_trt_lib_build=0
+--- FS export script syntax
+fs_export_pycompile=0
+--- FF default build/test
+ff_default_build=0
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+--- FF inline ORT build/test
+ff_inline_build=0
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.50 sec
+--- FF external ORT build/test
+ff_ext_ort_build=0
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.51 sec
+--- FF external TRT lib build
+ff_ext_trt_build=0
+--- clang-format
+da2_format=0
+fs_format=0
+ff_format=0
+--- diff check
+da2_diff_check=0
+fs_diff_check=0
+ff_diff_check=0
+--- harness
+Validating agent harness in /home/oli/repos/FoundationFlow-cpp-inference
+
+Summary: 455 passed, 0 failed, 0 warning(s)
+Harness validation PASSED.
+=== done Tue Dec 29 01:29:45 PM UTC 2026 ===
+--- post-doc harness/diff check Tue Dec 29 01:31:14 PM UTC 2026
+Validating agent harness in /home/oli/repos/FoundationFlow-cpp-inference
+
+Summary: 455 passed, 0 failed, 0 warning(s)
+Harness validation PASSED.
+ff_diff_check=0
+da2_diff_check=0
+fs_diff_check=0
+--- gtest list count Tue Dec 29 01:31:42 PM UTC 2026
+unit_tests_cases=36
+--- scope check Tue Dec 29 01:32:09 PM UTC 2026
+protected_paths_changed=0
+unexpected_engine_files=0
+--- final header/doc rebuild check Tue Dec 29 01:32:34 PM UTC 2026
+build build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+build-depth build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.48 sec
+build-external-depth build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.48 sec
+build-ext-trt-check lib=0
+--- post-audit repair checks Tue Dec 29 01:33:57 PM UTC 2026
+DA2 ORT
+da2_ort_build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+DA2 helpers
+da2_helpers_build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+DA2 TRT lib
+da2_trt_build=0
+DA2 bad rootdir
+da2_bad_rootdir_cfg=1 (expect nonzero)
+da2_bad_rootdir_msg=OK
+FS ORT
+fs_ort_build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+FS helpers
+fs_helpers_build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+FS TRT lib
+fs_trt_build=0
+FS bad rootdir
+fs_bad_rootdir_cfg=1 (expect nonzero)
+fs_bad_rootdir_msg=OK
+FF builds
+build build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.03 sec
+build-depth build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.61 sec
+build-external-depth build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.51 sec
+ext_trt_lib=0
+format/diff/harness
+ff_format=0
+src/depth_anything_v2.cpp:547:36: error: code should be clang-formatted [-Wclang-format-violations]
+        const std::size_t spatial =
+                                   ^
+src/depth_anything_v2.cpp:550:38: error: code should be clang-formatted [-Wclang-format-violations]
+            throw std::runtime_error(
+                                     ^
+da2_format=1
+fs_format=0
+
+Summary: 455 passed, 0 failed, 0 warning(s)
+Harness validation PASSED.
+ff_diff=0
+da2_diff=0
+fs_diff=0
+--- da2 format fix Tue Dec 29 01:34:29 PM UTC 2026
+da2_ort_build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+da2_helpers_build=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+da2_trt_build=0
+da2_format=0
+da2_diff=0
+--- refreshed FetchContent pin check Tue Dec 29 01:44:25 PM UTC 2026
+fresh external configure without SOURCE_DIR overrides: cfg rc=0, ff_inference_lib build rc=0 (fetched DA2 db01b58, DA3 d9f8b3f, FoundationStereo fe39e25)

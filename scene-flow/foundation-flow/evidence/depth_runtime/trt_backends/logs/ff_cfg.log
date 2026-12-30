@@ -1,0 +1,45 @@
+-- OpenCV: 4.5.4 (/usr/include/opencv4)
+CMake Warning at /home/shadeform/cppenv/lib/python3.10/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:22 (message):
+  static library kineto_LIBRARY-NOTFOUND not found.
+Call Stack (most recent call first):
+  /home/shadeform/cppenv/lib/python3.10/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:125 (append_torchlib_if_found)
+  cmake/Dependencies.cmake:26 (find_package)
+  CMakeLists.txt:16 (include)
+
+
+-- Torch:  (/home/shadeform/cppenv/lib/python3.10/site-packages/torch/share/cmake/Torch)
+-- nlohmann_json: system package not found; fetching v3.12.0
+-- Using the multi-header code from /home/shadeform/ff/build-ext-trt/_deps/nlohmann_json-src/include/
+-- Depth backend: native TensorRT 11 (root: /home/shadeform/TensorRT-11.2.1.2)
+-- OpenCV: 4.5.4 (/usr/include/opencv4)
+-- Configuring Depth Anything V2 TensorRT backend...
+-- Using pre-staged TensorRT at: /home/shadeform/TensorRT-11.2.1.2
+-- TensorRT include directory: /home/shadeform/TensorRT-11.2.1.2/include
+-- TensorRT library: /home/shadeform/TensorRT-11.2.1.2/lib/libnvinfer.so
+-- TensorRT ONNX parser: /home/shadeform/TensorRT-11.2.1.2/lib/libnvonnxparser.so
+-- CUDA runtime library: CUDA::cudart
+-- Backend configuration:
+--   ONNX Runtime: OFF
+--   TensorRT:     ON
+-- Configuring TensorRT backend...
+-- Using pre-staged TensorRT at: /home/shadeform/TensorRT-11.2.1.2
+-- TensorRT include directory: /home/shadeform/TensorRT-11.2.1.2/include
+-- TensorRT library: /home/shadeform/TensorRT-11.2.1.2/lib/libnvinfer.so
+-- TensorRT ONNX parser: /home/shadeform/TensorRT-11.2.1.2/lib/libnvonnxparser.so
+-- CUDA runtime library: CUDA::cudart
+-- Found OpenCV: /usr/include/opencv4 (found version "4.5.4") found components: core imgproc imgcodecs highgui videoio 
+-- OpenCV include directories: /usr/include/opencv4
+-- OpenCV libraries: /usr/lib/x86_64-linux-gnu/libopencv_core.so;/usr/lib/x86_64-linux-gnu/libopencv_imgproc.so;/usr/lib/x86_64-linux-gnu/libopencv_imgcodecs.so;/usr/lib/x86_64-linux-gnu/libopencv_highgui.so;/usr/lib/x86_64-linux-gnu/libopencv_videoio.so
+-- Found OpenCV: /usr (found version "4.5.4") found components: core imgproc imgcodecs 
+-- OpenCV: 4.5.4 (/usr/include/opencv4)
+-- Configuring FoundationStereo TensorRT backend...
+-- Using pre-staged TensorRT at: /home/shadeform/TensorRT-11.2.1.2
+-- TensorRT include directory: /home/shadeform/TensorRT-11.2.1.2/include
+-- TensorRT library: /home/shadeform/TensorRT-11.2.1.2/lib/libnvinfer.so
+-- TensorRT ONNX parser: /home/shadeform/TensorRT-11.2.1.2/lib/libnvonnxparser.so
+-- CUDA runtime library: CUDA::cudart
+-- External depth repositories: DA2 + DA3 + FoundationStereo (pinned FetchContent, TensorRT 11)
+-- GoogleTest: system package
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/shadeform/ff/build-ext-trt

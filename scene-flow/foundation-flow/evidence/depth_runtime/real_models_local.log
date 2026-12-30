@@ -1,0 +1,89 @@
+=== Real-depth-model validation (local CPU slice, 2026-12-28/29) ===
+
+Host/toolchain:
+  Linux x86_64, g++ 14.2/15.2 local toolchain, CMake/Ninja, Release, -Werror
+  C++ binary: build-depth/ff_demo (LibTorch 2.8.0+cpu, ONNX Runtime 1.28.0 CPUExecutionProvider)
+  The C++ depth backend uses CPUExecutionProvider for all runs in this file; a separate
+  temporary cloud GPU GPU run (evidence/depth_runtime/real_models_gpu/) covers CUDAExecutionProvider.
+
+1) Depth Anything V2 Metric Indoor Small — real checkpoint export + C++ runtime
+
+Export (local temp env, no repository changes, no network at C++ runtime):
+  PYTHONPATH=/tmp/opencode/da2_pydeps $HOME/da3-venv/bin/python \
+    ../neuriplo-tasks/export/depth_estimation/depth_anything_v2/export_depth_anything_v2_to_onnx.py \
+    --model depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf \
+    --output /tmp/opencode/real_depth_models/depth_anything_v2_metric_indoor_small.onnx \
+    --image-height 518 --image-width 518 --opset 18 --test
+  Result: ONNX export OK, input `pixel_values` (batch,3,518,518), output `predicted_depth`
+  (batch,518,518), opset 18, 98.32 MiB.
+  SHA-256: e994951688ccb2ba6b5a87155bdab2cc7905b01e2d51f46acb29aba56f95c3bd
+
+C++ runtime on a real 320x180 resize of the upstream DROID demo pair:
+  ./build-depth/ff_demo \
+    --weights $HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.safetensors \
+    --image1 /tmp/opencode/real_depth_models/demo_320x180/image1.png \
+    --image2 /tmp/opencode/real_depth_models/demo_320x180/image2.png \
+    --intrinsics /tmp/opencode/real_depth_models/demo_320x180/intrinsics.txt \
+    --out-dir /tmp/opencode/real_depth_models/out_da2_real \
+    --device cpu --repeats 1 \
+    --depth-backend da2 \
+    --depth-model /tmp/opencode/real_depth_models/depth_anything_v2_metric_indoor_small.onnx \
+    --depth-device cpu \
+    --save-depth-out /tmp/opencode/real_depth_models/depth_da2_real
+  Result: exit 0; depth estimates ready in 1035 ms; FF inference_ms 10708
+  depth1.npy range 0.297250..2.888514 m (finite)
+  depth2.npy range 0.342712..2.855641 m (finite)
+  Scene-flow outputs (180x320) all finite:
+    flow2d range -9.331152..7.184690 px
+    inverse_depth_change range -0.366791..0.011543 1/m
+    flow3d range -0.021662..0.048084 m
+    depth2 range 0.324172..2.886111 m
+
+Python ONNX Runtime reference vs C++ saved depth (tests/parity/depth_da2_real_check.py):
+  Frame 1: max_abs_diff_m = 1.060963e-05, mean_abs_diff_m = 5.528036e-07 (limit 0.001 m) PASS
+  Frame 2: max_abs_diff_m = 1.358986e-05, mean_abs_diff_m = 5.929332e-07 (limit 0.001 m) PASS
+  Output ranges matched to ~1e-5 m.
+
+2) Depth Anything V3 Metric Large (DA3Metric-Large) — real cached ONNX + C++ runtime
+
+Model: $HOME/.cache/da3-metric/da3metric-large-504.onnx (export log in cache; fixed
+  504x504 input `image`, raw canonical `depth` output; metric scaling applied by C++)
+  SHA-256: 13e5727d8cd7f1078e591d993f93b80050c6f512a8c0c3f9d1cdb9d39e8e1573
+
+C++ runtime on full upstream FoundationFlow demo pair (1280x720):
+  ./build-depth/ff_demo \
+    --weights $HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.safetensors \
+    --image1 $HOME/repos/FoundationFlow/assets/demo/image1.png \
+    --image2 $HOME/repos/FoundationFlow/assets/demo/image2.png \
+    --intrinsics $HOME/repos/FoundationFlow/assets/demo/intrinsics.txt \
+    --out-dir /tmp/opencode/depth_smoke/out_real_da3_demo_pair \
+    --device cpu --repeats 1 --depth-backend da3 \
+    --depth-model $HOME/.cache/da3-metric/da3metric-large-504.onnx \
+    --depth-device cpu \
+    --save-depth-out /tmp/opencode/depth_smoke/depth_real_da3_demo_pair
+  Result: exit 0; depth estimates ready in 10101 ms; FF inference_ms 178251 (CPU, 1280x720)
+  depth1.npy range 0.158107..1.110340 m (finite)
+  depth2.npy range 0.155873..1.126710 m (finite)
+  Scene-flow outputs (720x1280) all finite:
+    flow2d range -32.487144..28.359234 px
+    inverse_depth_change range -0.218725..0.217094 1/m
+    flow3d range -0.055060..0.016734 m
+    depth2 range 0.157297..1.110500 m
+
+Python ONNX Runtime reference vs C++ saved depth (tests/parity/depth_da3_real_check.py):
+  Fixed 504x504 model, frame 1280x720, focal_px_at_model_input 285.8884 px,
+  metric scale 0.952961.
+  Frame 1: max_abs_diff_m = 1.311302e-05, mean_abs_diff_m = 7.457702e-08 (limit 0.001 m) PASS
+  Frame 2: max_abs_diff_m = 1.192093e-05, mean_abs_diff_m = 6.497833e-08 (limit 0.001 m) PASS
+
+3) FoundationStereo (real ViT-L 23-51-11 checkpoint)
+  Not tested locally in this CPU-only environment because the official export script requires
+  CUDA and the checkpoint/export is large; covered by the temporary cloud GPU GPU run in
+  evidence/depth_runtime/real_models_gpu/.
+
+Limitations:
+  - These local runs exercise CPU ONNX Runtime only; CUDAExecutionProvider verification is in
+    evidence/depth_runtime/real_models_gpu/.
+  - Models/checkpoints were stored outside Git under /tmp/opencode or ~/.cache; no weights or
+    ONNX binaries are added to the repository.
+  - The 30-second showcase video has not been re-rendered with runtime depth backends.

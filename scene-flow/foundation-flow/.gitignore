@@ -1,0 +1,32 @@
+# Build directories
+/build*/
+/cmake-build-*/
+
+# Local worktrees (default harness location is ../foundationflow-worktrees)
+/.lane/
+
+# Generated models, checkpoints, and downloaded assets
+/checkpoints/
+/models/
+/weights/
+/data/*.onnx
+/data/*.trt
+/data/*.engine
+/data/*.pth
+/data/*.npz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Large generated reference fixture arrays (regenerate offline with reference/generate_reference.py)
+/tests/fixtures/*/*.npy
+
+# Generated evidence media, raw arrays, and archives are kept outside Git history
+/evidence/**/*.tar.gz
+/evidence/**/*.mp4
+/evidence/**/*.jpg
+/evidence/**/*.jpeg
+/evidence/**/*.png
+/evidence/**/*.npy

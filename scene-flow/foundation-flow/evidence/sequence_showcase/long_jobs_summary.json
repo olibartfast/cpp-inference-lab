@@ -1,0 +1,32 @@
+{
+  "kitti": {
+    "frames": 301,
+    "pairs": 300,
+    "jobs": "$WORK/long_jobs/jobs_kitti.tsv"
+  },
+  "spring": {
+    "frames": 301,
+    "pairs": 300,
+    "jobs": "$WORK/long_jobs/jobs_spring.tsv"
+  },
+  "adt": {
+    "frames": 151,
+    "pairs": 150,
+    "jobs": "$WORK/long_jobs/jobs_adt.tsv"
+  },
+  "dynrep": {
+    "frames": 301,
+    "pairs": 300,
+    "jobs": "$WORK/long_jobs/jobs_dynrep.tsv"
+  },
+  "panoptic": {
+    "frames": 301,
+    "pairs": 300,
+    "jobs": "$WORK/long_jobs/jobs_panoptic.tsv"
+  },
+  "droid": {
+    "frames": 301,
+    "pairs": 300,
+    "jobs": "$WORK/long_jobs/jobs_droid.tsv"
+  }
+}

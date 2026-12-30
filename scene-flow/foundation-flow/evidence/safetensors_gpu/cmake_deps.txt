@@ -1,0 +1,7 @@
+-- PyTorch: CUDA detected: 12.8
+-- PyTorch: CUDA nvcc is: $WORK/cuda/bin/nvcc
+-- PyTorch: CUDA toolkit directory: $WORK/cuda
+-- PyTorch: Header version is: 12.8
+-- Found Torch: $WORK/ffenv/lib/python3.10/site-packages/torch/lib/libtorch.so
+-- Torch:  ($WORK/ffenv/lib/python3.10/site-packages/torch/share/cmake/Torch)
+-- nlohmann_json: 3.10.5 (system package)

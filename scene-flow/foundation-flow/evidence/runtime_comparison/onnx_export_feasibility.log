@@ -1,0 +1,24 @@
+probe_date_utc=2026-12-29T00:19:30Z
+upstream_commit=62f8dfbddf5872aba05513385640edcb49d37aca
+checkpoint=$HOME/repos/FoundationFlow/checkpoints/foundationflow/foundationflow_v1.pth sha256=6e07176e01a659e5598d3b6a465dab65d247c2810aee8187c4d238a3d73f6389
+torch=2.8.0+cpu cuda_available=False
+onnx=1.24.0
+onnxruntime=1.32.0 providers=['AzureExecutionProvider', 'CPUExecutionProvider']
+tensorrt unavailable: ModuleNotFoundError: No module named 'tensorrt'
+=== tiny linalg.solve_ex export opset 17 ===
+FAILED tiny linalg.solve_ex export opset 17 in 0.08s: UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' to ONNX opset version 17 is not supported
+=== tiny linalg.solve_ex export opset 18 ===
+FAILED tiny linalg.solve_ex export opset 18 in 0.00s: UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' to ONNX opset version 18 is not supported
+=== tiny linalg.solve_ex export opset 20 ===
+FAILED tiny linalg.solve_ex export opset 20 in 0.00s: UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' to ONNX opset version 20 is not supported
+loaded model in 2.49s iterations=[4, 5, 5, 6]
+=== full model no-fusion export opset 17 ===
+FAILED full model no-fusion export opset 17 in 34.90s: UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' to ONNX opset version 17 is not supported
+=== full model no-fusion export opset 20 ===
+FAILED full model no-fusion export opset 20 in 34.79s: UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' to ONNX opset version 20 is not supported
+=== full model fusion-enabled export opset 20 ===
+FAILED full model fusion-enabled export opset 20 in 39.31s: UnsupportedOperatorError: Exporting the operator 'aten::linalg_solve_ex' to ONNX opset version 20 is not supported
+=== isolated backbone+pyramids subgraph export opset 20 ===
+SUCCESS isolated backbone+pyramids subgraph export opset 20 in 9.87s: ff_backbone_20.onnx size_bytes=1220142776
+probe files: /tmp/opencode/onnx_export_probe
+exit=0

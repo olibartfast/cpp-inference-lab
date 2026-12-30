@@ -1,0 +1,56 @@
+{
+  "kitti": {
+    "pairs": 300,
+    "shape": [
+      152,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "spring": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "adt": {
+    "pairs": 150,
+    "shape": [
+      512,
+      512,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "dynrep": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "panoptic": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "droid": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  }
+}

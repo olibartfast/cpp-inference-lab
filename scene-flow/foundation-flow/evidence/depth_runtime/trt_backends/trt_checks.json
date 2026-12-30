@@ -1,0 +1,22 @@
+{
+  "da2": {
+    "shape": [
+      720,
+      1280
+    ],
+    "finite": true,
+    "repeat_max_abs_diff": 0.0,
+    "min": 0.189874067902565,
+    "max": 3.588848114013672
+  },
+  "foundationstereo": {
+    "shape": [
+      540,
+      960
+    ],
+    "finite": true,
+    "repeat_max_abs_diff": 0.0,
+    "min": 0.3468104600906372,
+    "max": 1.1469484567642212
+  }
+}

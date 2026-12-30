@@ -1,0 +1,14 @@
+Tue Dec 29 11:52:55 AM UTC 2026
+Linux <temporary-host> 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 x86_64 x86_64 GNU/Linux
+12
+               total        used        free      shared  buff/cache   available
+Mem:            62Gi       3.1Gi        42Gi       5.0Mi        17Gi        58Gi
+Swap:          511Mi          0B       511Mi
+NVIDIA RTX A6000, 595.91.07, 49140 MiB
+cmake version 3.22.1
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Python 3.10.12
+torch 2.8.0+cu128 cuda 12.8 available True
+safetensors 0.8.0
+6e07176e01a659e5598d3b6a465dab65d247c2810aee8187c4d238a3d73f6389  $WORK/checkpoints/foundationflow/foundationflow_v1.pth
+c1ecd8561fdefa756bd9637c96970f591e10eed9dbc60ab58d5a9e89e6e31f99  $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors

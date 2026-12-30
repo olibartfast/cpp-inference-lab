@@ -1,0 +1,1 @@
+dynrep/pair_0000 {'median_ms': 754, 'runs_ms': [750, 751, 754, 759, 766], 'wall_s': 7.46, 'maxrss_mb': 1718.1, 'device': 'cuda', 'repeats': 5, 'fusion': False}

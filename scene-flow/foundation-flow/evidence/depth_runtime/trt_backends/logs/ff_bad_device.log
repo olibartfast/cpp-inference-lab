@@ -1,0 +1,2 @@
+depth backend: da2 model /home/shadeform/depth_anything_v2_metric_indoor_small.onnx (provider cpu)
+error: this build uses the native TensorRT depth backends; --depth-device must be tensorrt (got 'cpu')

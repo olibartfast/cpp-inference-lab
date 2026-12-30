@@ -1,0 +1,132 @@
+=== FoundationFlow C++ showcase validation log ===
+Mon Dec 28 02:37:29 PM UTC 2026
+
+--- host / GPU / tools ---
+<temporary-host>
+NVIDIA RTX A6000, 49140 MiB, 595.91.07
+cmake version 3.22.1
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Python 3.10.12
+ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers
+python torch 2.8.0+cpu transformers 5.20.2 numpy 2.2.6
+
+--- unit tests ---
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 11 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 6 tests from Preprocessing
+[ RUN      ] Preprocessing.PadsToMultipleOf16WithReplicatePadding
+[       OK ] Preprocessing.PadsToMultipleOf16WithReplicatePadding (0 ms)
+[ RUN      ] Preprocessing.NormalizesBgrToRgbImageNetOrderAndLayout
+[       OK ] Preprocessing.NormalizesBgrToRgbImageNetOrderAndLayout (0 ms)
+[ RUN      ] Preprocessing.ScalesDepthAndPreservesMissingValues
+[       OK ] Preprocessing.ScalesDepthAndPreservesMissingValues (0 ms)
+[ RUN      ] Preprocessing.SupportsFloat64Depth
+[       OK ] Preprocessing.SupportsFloat64Depth (0 ms)
+[ RUN      ] Preprocessing.RejectsInvalidInputs
+[       OK ] Preprocessing.RejectsInvalidInputs (0 ms)
+[ RUN      ] Preprocessing.CropsProjectiveFlowAndDepthWithoutScaling
+[       OK ] Preprocessing.CropsProjectiveFlowAndDepthWithoutScaling (0 ms)
+[----------] 6 tests from Preprocessing (0 ms total)
+
+[----------] 5 tests from Postprocessing
+[ RUN      ] Postprocessing.ZeroFlowBackprojectsToZeroMotion
+[       OK ] Postprocessing.ZeroFlowBackprojectsToZeroMotion (0 ms)
+[ RUN      ] Postprocessing.BackprojectsTranslationAlongOpticalAxis
+[       OK ] Postprocessing.BackprojectsTranslationAlongOpticalAxis (0 ms)
+[ RUN      ] Postprocessing.ClampsFrame2DepthToTenTimesFrame1Depth
+[       OK ] Postprocessing.ClampsFrame2DepthToTenTimesFrame1Depth (0 ms)
+[ RUN      ] Postprocessing.DecodeCropsAndAppliesMetricScaling
+[       OK ] Postprocessing.DecodeCropsAndAppliesMetricScaling (0 ms)
+[ RUN      ] Postprocessing.RejectsInvalidArguments
+[       OK ] Postprocessing.RejectsInvalidArguments (0 ms)
+[----------] 5 tests from Postprocessing (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 2 test suites ran. (0 ms total)
+[  PASSED  ] 11 tests.
+
+--- reference parity ---
+FoundationFlow C++ vs upstream PyTorch reference (demo_640_fp32, 640x352, FP32)
+flow2d: shape=(352, 640, 2) finite=True cpp_mean=0.330910 ref_mean=0.327780 MAE=0.037871 median=0.010145 p99=0.309627 max=10.976341
+inverse_depth_change: shape=(352, 640) finite=True cpp_mean=-0.108954 ref_mean=-0.107275 MAE=0.002422 median=0.000042 p99=0.026229 max=0.249305
+flow3d: shape=(352, 640, 3) finite=True cpp_mean=0.001071 ref_mean=0.001051 MAE=0.000097 median=0.000016 p99=0.000779 max=0.249310
+depth2: shape=(352, 640) finite=True cpp_mean=0.497908 ref_mean=0.497816 MAE=0.002304 median=0.000525 p99=0.037750 max=0.922357
+
+--- showcase inference log ---
+=== droid depth_scale=2.0
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
+running inference on 640x360 (BGR)
+inference_ms 43382
+saved outputs to $WORK/showcase_out/droid
+wall_s=45.17 maxrss_kb=3633772
+=== kitti_000000 depth_scale=0.19
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
+running inference on 640x152 (BGR)
+inference_ms 22229
+saved outputs to $WORK/showcase_out/kitti_000000
+wall_s=23.72 maxrss_kb=2975692
+=== spring depth_scale=2.31
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
+running inference on 640x360 (BGR)
+inference_ms 47070
+saved outputs to $WORK/showcase_out/spring
+wall_s=48.54 maxrss_kb=3634572
+=== dynrep depth_scale=2.0
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
+running inference on 640x360 (BGR)
+inference_ms 45510
+saved outputs to $WORK/showcase_out/dynrep
+wall_s=47.04 maxrss_kb=3634752
+=== panoptic depth_scale=2.0
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
+running inference on 640x360 (BGR)
+inference_ms 46931
+saved outputs to $WORK/showcase_out/panoptic
+wall_s=48.37 maxrss_kb=3538320
+=== adt depth_scale=2.0
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
+running inference on 512x512 (BGR)
+inference_ms 56327
+saved outputs to $WORK/showcase_out/adt
+wall_s=58.08 maxrss_kb=3832488
+ALL_DONE
+=== adt depth_scale=2.0 (rotated upright)
+loading weights: $WORK/checkpoints/foundationflow/foundationflow_v1.safetensors
+running inference on 512x512 (BGR)
+inference_ms 56533
+saved outputs to $WORK/showcase_out/adt
+wall_s=58.35 maxrss_kb=3833424
+
+--- ffprobe ---
+codec_name=h264
+width=1280
+height=720
+pix_fmt=yuv420p
+r_frame_rate=30/1
+nb_frames=1560
+format_name=mov,mp4,m4a,3gp,3g2,mj2
+duration=52.000000
+size=2227905
+
+--- sha256 ---
+e86789d1deeb43877051bb46c8822c06677cdad0cbde7bfca9b0b0f5b73fdbf3  $WORK/showcase_out/foundationflow_cpp_showcase.mp4
+f9f7b21de0d7c98de5507022e20c2797c71a161c74629d2a70609f43c3598646  $WORK/showcase_out/showcase_manifest.json
+
+--- output stats (all domains) ---
+frames 1560 fps 30 resolution 1280 720
+kitti_000000 size [640, 152] inference_ms 22229 flow2d_p98 107.254 depth2_range [4.509, 62.755] inv_range [-0.0072, 0.0603]
+spring size [640, 360] inference_ms 47070 flow2d_p98 0.305 depth2_range [4.242, 19.377] inv_range [-0.0006, 0.0017]
+adt size [512, 512] inference_ms 56533 flow2d_p98 9.242 depth2_range [1.096, 7.455] inv_range [-0.0278, 0.0207]
+dynrep size [640, 360] inference_ms 45510 flow2d_p98 9.565 depth2_range [1.677, 4.379] inv_range [-0.0093, 0.044]
+panoptic size [640, 360] inference_ms 46931 flow2d_p98 1.744 depth2_range [2.496, 6.06] inv_range [0.0001, 0.0307]
+droid size [640, 360] inference_ms 43382 flow2d_p98 18.725 depth2_range [0.085, 1.866] inv_range [-0.612, 0.0614]
+
+--- correction 2026-12-28 (fixture regeneration / RNG hardening) ---
+The tests/fixtures/demo_640_fp32 reference arrays were regenerated from the upstream
+commit (62f8dfb) and checkpoint (sha256 6e07176e...6389) on CPU with torch 2.8.0+cpu, because
+the previously committed manifest/arrays did not reproduce against the current upstream run
+(flow2d MAE 0.0379 px). The C++ engine matches the regenerated reference at
+flow2d MAE 1.97e-6 px, median 1.02e-6 px, max 1.45e-3 px; see parity_report.txt. The camera-
+motion fusion postprocess now uses a local cloned generator, and random-initialization upstream
+parity passes (evidence/showcase/random_weights_parity.json, max abs diff 1.07e-4).

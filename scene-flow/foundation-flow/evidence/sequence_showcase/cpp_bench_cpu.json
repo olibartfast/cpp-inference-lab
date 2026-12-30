@@ -1,0 +1,28 @@
+{
+  "kitti/pair_0000": {
+    "median_ms": 21222,
+    "runs_ms": [
+      20936,
+      21222,
+      21348
+    ],
+    "wall_s": 86.893,
+    "maxrss_mb": 3179.8,
+    "device": "cpu",
+    "repeats": 3,
+    "fusion": true
+  },
+  "droid/pair_0000": {
+    "median_ms": 45188,
+    "runs_ms": [
+      45040,
+      45188,
+      46507
+    ],
+    "wall_s": 182.492,
+    "maxrss_mb": 3776.1,
+    "device": "cpu",
+    "repeats": 3,
+    "fusion": true
+  }
+}

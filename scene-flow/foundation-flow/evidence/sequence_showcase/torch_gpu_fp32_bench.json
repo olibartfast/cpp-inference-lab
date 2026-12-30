@@ -1,0 +1,87 @@
+{
+  "device": "cuda",
+  "precision": "fp32",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA RTX A6000",
+  "jobs": {
+    "kitti/pair_0000": {
+      "times_ms": [
+        852.714,
+        846.067,
+        849.134,
+        847.48,
+        918.254
+      ],
+      "median_ms": 849.134,
+      "mean_ms": 862.73,
+      "peak_gpu_alloc_mb": 1954.83251953125,
+      "peak_gpu_reserved_mb": 2042.0
+    },
+    "spring/pair_0000": {
+      "times_ms": [
+        1085.942,
+        1177.374,
+        1039.72,
+        1044.754,
+        1037.644
+      ],
+      "median_ms": 1044.754,
+      "mean_ms": 1077.087,
+      "peak_gpu_alloc_mb": 2421.744140625,
+      "peak_gpu_reserved_mb": 2802.0
+    },
+    "adt/pair_0000": {
+      "times_ms": [
+        1052.605,
+        1044.653,
+        1051.052,
+        1061.388,
+        1057.428
+      ],
+      "median_ms": 1052.605,
+      "mean_ms": 1053.425,
+      "peak_gpu_alloc_mb": 2555.0751953125,
+      "peak_gpu_reserved_mb": 2922.0
+    },
+    "dynrep/pair_0000": {
+      "times_ms": [
+        1149.6,
+        1168.932,
+        1142.197,
+        1142.974,
+        1139.041
+      ],
+      "median_ms": 1142.974,
+      "mean_ms": 1148.549,
+      "peak_gpu_alloc_mb": 2421.626953125,
+      "peak_gpu_reserved_mb": 2984.0
+    },
+    "panoptic/pair_0000": {
+      "times_ms": [
+        1068.637,
+        1001.948,
+        1009.286,
+        1006.749,
+        1011.922
+      ],
+      "median_ms": 1009.286,
+      "mean_ms": 1019.709,
+      "peak_gpu_alloc_mb": 2418.4921875,
+      "peak_gpu_reserved_mb": 2922.0
+    },
+    "droid/pair_0000": {
+      "times_ms": [
+        1008.308,
+        1026.733,
+        999.686,
+        1000.023,
+        1015.949
+      ],
+      "median_ms": 1008.308,
+      "mean_ms": 1010.14,
+      "peak_gpu_alloc_mb": 2418.4921875,
+      "peak_gpu_reserved_mb": 2922.0
+    }
+  }
+}

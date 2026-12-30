@@ -1,0 +1,21 @@
+[1/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/core/postprocessing.cpp.o
+[2/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/core/preprocessing.cpp.o
+[3/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/depth/depth_frontend.cpp.o
+[4/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/models/dinov3.cpp.o
+[5/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/models/rigid_prior.cpp.o
+[6/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/models/pyramids.cpp.o
+[7/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/models/weights.cpp.o
+[8/21] Building CXX object tests/CMakeFiles/unit_tests.dir/unit/test_preprocessing.cpp.o
+[9/21] Building CXX object tests/CMakeFiles/unit_tests.dir/unit/test_postprocessing.cpp.o
+[10/21] Building CXX object tests/CMakeFiles/unit_tests.dir/unit/test_depth_frontend.cpp.o
+[11/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/models/fusion.cpp.o
+[12/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/models/engine.cpp.o
+[13/21] Building CXX object tests/CMakeFiles/unit_tests.dir/unit/test_demo_io.cpp.o
+[14/21] Building CXX object src/CMakeFiles/ff_inference_lib.dir/models/decoder.cpp.o
+[15/21] Linking CXX static library src/libff_inference_lib.a
+[16/21] Building CXX object apps/CMakeFiles/ff_demo.dir/ff_demo.cpp.o
+[17/21] Linking CXX executable ff_demo
+[18/21] Building CXX object apps/CMakeFiles/ff_batch.dir/ff_batch.cpp.o
+[19/21] Linking CXX executable ff_batch
+[20/21] Building CXX object tests/CMakeFiles/unit_tests.dir/unit/test_engine.cpp.o
+[21/21] Linking CXX executable tests/unit_tests

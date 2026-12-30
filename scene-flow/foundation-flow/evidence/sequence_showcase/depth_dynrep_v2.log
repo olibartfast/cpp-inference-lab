@@ -1,0 +1,11 @@
+loading depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf on cuda
+Loading weights:   0%|          | 0/287 [00:00<?, ?it/s]Loading weights: 100%|██████████| 287/287 [00:00<00:00, 4195.14it/s]
+dynrep: 4/301 frames (0.4s)
+dynrep: 44/301 frames (1.0s)
+dynrep: 84/301 frames (1.6s)
+dynrep: 124/301 frames (2.2s)
+dynrep: 164/301 frames (2.9s)
+dynrep: 204/301 frames (3.5s)
+dynrep: 244/301 frames (4.2s)
+dynrep: 284/301 frames (4.8s)
+dynrep: wrote 301 depth maps in 5.1s

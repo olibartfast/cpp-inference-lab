@@ -1,0 +1,28 @@
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenCV: /usr (found version "4.5.4") found components: core imgproc imgcodecs 
+-- OpenCV: 4.5.4 (/usr/include/opencv4)
+-- Configuring Depth Anything V2 TensorRT backend...
+-- Using pre-staged TensorRT at: /home/shadeform/TensorRT-11.2.1.2
+-- Looking for C++ include pthread.h
+-- Looking for C++ include pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- TensorRT include directory: /home/shadeform/TensorRT-11.2.1.2/include
+-- TensorRT library: /home/shadeform/TensorRT-11.2.1.2/lib/libnvinfer.so
+-- TensorRT ONNX parser: /home/shadeform/TensorRT-11.2.1.2/lib/libnvonnxparser.so
+-- CUDA runtime library: CUDA::cudart
+-- Configuring done
+-- Generating done
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CUDA_TOOLKIT_ROOT_DIR
+
+
+-- Build files have been written to: /home/shadeform/da2/build-trt

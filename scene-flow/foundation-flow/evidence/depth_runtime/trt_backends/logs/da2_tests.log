@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /home/shadeform/da2/build-trt
+Test project /home/shadeform/da2/build-trt
+    Start 1: DepthAnythingV2Tests
+1/1 Test #1: DepthAnythingV2Tests .............   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.07 sec

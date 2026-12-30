@@ -1,0 +1,8 @@
+depth backend: da3 model $WORK/da3metric-large-504.onnx (provider cuda)
+[0;93m2026-12-28 23:23:40.697419651 [W:onnxruntime:foundationflow_depth, device_discovery.cc:285 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:94 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[0;93m2026-12-28 23:23:45.861685138 [W:onnxruntime:, graph.cc:123 MergeShapeInfo] Error merging shape info for output. 'depth' source:{1,504,504} target:{1,-1}. Falling back to lenient merge.[m
+depth estimates ready in 479 ms
+loading weights: $WORK/foundationflow_v1.safetensors (device cuda)
+running inference on 1280x720 (BGR)
+inference_ms 2447
+saved outputs to $WORK/out/out_da3

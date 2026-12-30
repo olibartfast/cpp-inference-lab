@@ -1,0 +1,1 @@
+demo_pair $WORK/assets/inputs/image1.png $WORK/assets/inputs/image2.png $WORK/assets/inputs/depth1.npy $WORK/assets/inputs/depth2.npy $WORK/assets/inputs/intrinsics.txt 2.0

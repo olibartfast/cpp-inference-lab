@@ -1,0 +1,35 @@
+{
+  "backend": "foundationstereo",
+  "model": "foundation_stereo.onnx",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "cuda_requested": false,
+  "input_size": [
+    672,
+    448
+  ],
+  "image_size": [
+    960,
+    540
+  ],
+  "baseline_m": 0.063,
+  "min_disparity_px": 0.5,
+  "fx_model_px": 528.267663574,
+  "disparity_range_px": [
+    29.013681411743164,
+    95.96333312988281
+  ],
+  "reference_range_m": [
+    0.3468274474143982,
+    1.1468396186828613
+  ],
+  "cpp_range_m": [
+    0.3468138575553894,
+    1.1463072299957275
+  ],
+  "depth_nonzero_mismatch_pixels": 0,
+  "max_abs_diff_m": 0.33473557233810425,
+  "mean_abs_diff_m": 0.0002999698626808822,
+  "max_abs_diff_limit_m": 0.05
+}

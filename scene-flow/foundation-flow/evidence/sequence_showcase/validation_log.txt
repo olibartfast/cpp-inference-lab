@@ -1,0 +1,246 @@
+=== FoundationFlow 30 s real-sequence showcase validation log ===
+2026-12-28 · temporary cloud GPU instance, deleted after copy-back
+
+--- host / GPU / tools ---
+<temporary-host>
+NVIDIA RTX A6000, 49140 MiB, 595.91.07
+1 MiB, 49140 MiB
+cmake version 3.22.1
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Python 3.10.12
+torch 2.8.0+cu128 cuda 12.8 numpy 2.2.6 cv2 5.1.0
+ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers
+
+--- source sequences (all real consecutive frames, 30.0 s per task) ---
+kitti: 301 source frames at 10 Hz (10.0 fps native) -> 300 consecutive C++ pairs; frame_size [640, 152]; depth_scale 0.19; segment 32.27 s; C++ median 622 ms, total 187.5 s
+  source: KITTI raw 2011_09_26_drive_0014 sync image_02 frames 0..300 (cvlibs.net); crop top 80 rows, resize 640x152
+spring: 301 source frames at 10 Hz (24.0 fps native) -> 300 consecutive C++ pairs; frame_size [640, 360]; depth_scale 2.31; segment 32.27 s; C++ median 859 ms, total 262.8 s
+  source: Spring train scenes 0012, 0015, 0032, 0039, 0017 left camera concatenated (DaRUS doi:10.18419/darus-3376), 30.0 s at 10 Hz; resize 640x360
+adt: 151 source frames at 5 Hz (5.001 fps native) -> 150 consecutive C++ pairs; frame_size [512, 512]; depth_scale 2.0; segment 32.27 s; C++ median 920 ms, total 142.7 s
+  source: Project Aria MPS public sample.vrs, camera-rgb stream (214-1), first 30.0 s at native 5 Hz, rotated 90 deg CW upright, resize 512x512
+dynrep: 301 source frames at 10 Hz (30.0 fps native) -> 300 consecutive C++ pairs; frame_size [640, 360]; depth_scale 2.0; segment 32.27 s; C++ median 949 ms, total 285.1 s
+  source: Dynamic Replica valid left camera (dynamic-stereo.github.io; CC BY-NC 4.0), 3 sequences x 300 frames at 30 fps concatenated = 900 frames / 30.0 s: 06dcf6-3_obj_source_left, 0cde48-3_obj_source_left, 151c87-3_obj_source_left; 10 Hz sampling, resize 640x360, exact per-frame intrinsics scaled 0.5
+panoptic: 301 source frames at 10 Hz (30.0 fps native) -> 300 consecutive C++ pairs; frame_size [640, 360]; depth_scale 2.0; segment 32.27 s; C++ median 908 ms, total 270.4 s
+  source: Dynamic 3D Gaussians release of Panoptic Studio (6 activities x 150 frames at 30 fps = 900 frames / 30.0 s); sampled at 10 Hz (final sample clamped to frame 899)
+droid: 301 source frames at 10 Hz (60.0 fps native) -> 300 consecutive C++ pairs; frame_size [640, 360]; depth_scale 2.0; segment 32.27 s; C++ median 871 ms, total 265.2 s
+  source: DROID raw 1.0.1 concatenated left-eye stereo clips from 3 episodes (30.0 s): IRIS+85a5958f+2023-07-05-14h-49m-05s, AUTOLab+84bd5053+2023-10-07-19h-19m-26s, ILIAD+7ae1bcff+2023-06-04-19h-27m-24s; resize 640x360
+total: 1656 frames, 1650 C++ pair inferences, video 6048 frames / 201.6 s / 30 fps, 1280x720
+
+--- offline metric depth prep (Depth Anything V2 Metric Small, offline only) ---
+loading depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf on cuda
+
+Loading weights:   0%|          | 0/287 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 287/287 [00:00<00:00, 4195.14it/s]
+dynrep: 4/301 frames (0.4s)
+dynrep: 44/301 frames (1.0s)
+dynrep: 84/301 frames (1.6s)
+dynrep: 124/301 frames (2.2s)
+dynrep: 164/301 frames (2.9s)
+dynrep: 204/301 frames (3.5s)
+dynrep: 244/301 frames (4.2s)
+dynrep: 284/301 frames (4.8s)
+dynrep: wrote 301 depth maps in 5.1s
+  KITTI/Spring (Outdoor), ADT/Dynamic Replica/Panoptic/DROID (Indoor): 301 or 151 depth maps per task; see depth_long.log and depth_dynrep_v2.log
+
+--- finite-output sanity check ---
+{
+  "kitti": {
+    "pairs": 300,
+    "shape": [
+      152,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "spring": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "adt": {
+    "pairs": 150,
+    "shape": [
+      512,
+      512,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "dynrep": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "panoptic": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  },
+  "droid": {
+    "pairs": 300,
+    "shape": [
+      360,
+      640,
+      2
+    ],
+    "all_outputs_finite": true
+  }
+}
+
+--- C++ build and unit tests (cloud Release, -Werror, LibTorch 2.8.0+cu128) ---
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 28 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 6 tests from Preprocessing
+[ RUN      ] Preprocessing.PadsToMultipleOf16WithReplicatePadding
+[       OK ] Preprocessing.PadsToMultipleOf16WithReplicatePadding (0 ms)
+[ RUN      ] Preprocessing.NormalizesBgrToRgbImageNetOrderAndLayout
+[       OK ] Preprocessing.NormalizesBgrToRgbImageNetOrderAndLayout (0 ms)
+[ RUN      ] Preprocessing.ScalesDepthAndPreservesMissingValues
+[       OK ] Preprocessing.ScalesDepthAndPreservesMissingValues (0 ms)
+[ RUN      ] Preprocessing.SupportsFloat64Depth
+[       OK ] Preprocessing.SupportsFloat64Depth (0 ms)
+[ RUN      ] Preprocessing.RejectsInvalidInputs
+[       OK ] Preprocessing.RejectsInvalidInputs (0 ms)
+[ RUN      ] Preprocessing.CropsProjectiveFlowAndDepthWithoutScaling
+[       OK ] Preprocessing.CropsProjectiveFlowAndDepthWithoutScaling (0 ms)
+[----------] 6 tests from Preprocessing (0 ms total)
+
+[----------] 5 tests from Postprocessing
+[ RUN      ] Postprocessing.ZeroFlowBackprojectsToZeroMotion
+[       OK ] Postprocessing.ZeroFlowBackprojectsToZeroMotion (0 ms)
+[ RUN      ] Postprocessing.BackprojectsTranslationAlongOpticalAxis
+[       OK ] Postprocessing.BackprojectsTranslationAlongOpticalAxis (0 ms)
+[ RUN      ] Postprocessing.ClampsFrame2DepthToTenTimesFrame1Depth
+[       OK ] Postprocessing.ClampsFrame2DepthToTenTimesFrame1Depth (0 ms)
+[ RUN      ] Postprocessing.DecodeCropsAndAppliesMetricScaling
+[       OK ] Postprocessing.DecodeCropsAndAppliesMetricScaling (0 ms)
+[ RUN      ] Postprocessing.RejectsInvalidArguments
+[       OK ] Postprocessing.RejectsInvalidArguments (0 ms)
+[----------] 5 tests from Postprocessing (0 ms total)
+
+[----------] 9 tests from EngineWeights
+[ RUN      ] EngineWeights.LoadsCompleteSyntheticV2AndConfig
+[       OK ] EngineWeights.LoadsCompleteSyntheticV2AndConfig (1 ms)
+[ RUN      ] EngineWeights.RejectsIncompleteCheckpoint
+[       OK ] EngineWeights.RejectsIncompleteCheckpoint (0 ms)
+[ RUN      ] EngineWeights.RejectsUnexpectedTensor
+[       OK ] EngineWeights.RejectsUnexpectedTensor (0 ms)
+[ RUN      ] EngineWeights.RejectsOverflowingDimensions
+[       OK ] EngineWeights.RejectsOverflowingDimensions (0 ms)
+[ RUN      ] EngineWeights.RejectsOutOfBoundsOffsetWithoutWrapping
+[       OK ] EngineWeights.RejectsOutOfBoundsOffsetWithoutWrapping (0 ms)
+[ RUN      ] EngineWeights.RejectsMisalignedOffsets
+[       OK ] EngineWeights.RejectsMisalignedOffsets (0 ms)
+[ RUN      ] EngineWeights.RejectsInvalidConfig
+[       OK ] EngineWeights.RejectsInvalidConfig (0 ms)
+[ RUN      ] EngineWeights.RejectsDuplicateTensorName
+[       OK ] EngineWeights.RejectsDuplicateTensorName (0 ms)
+[ RUN      ] EngineWeights.RejectsOverlappingTensorRegions
+[       OK ] EngineWeights.RejectsOverlappingTensorRegions (0 ms)
+[----------] 9 tests from EngineWeights (6 ms total)
+
+[----------] 1 test from EngineFusion
+[ RUN      ] EngineFusion.DoesNotReseedGlobalRngAndIsDeterministic
+[       OK ] EngineFusion.DoesNotReseedGlobalRngAndIsDeterministic (87 ms)
+[----------] 1 test from EngineFusion (87 ms total)
+
+[----------] 2 tests from EngineApi
+[ RUN      ] EngineApi.RejectsTooSmallInputBeforeInference
+[       OK ] EngineApi.RejectsTooSmallInputBeforeInference (1 ms)
+[ RUN      ] EngineApi.RejectsInvalidIntrinsicsBeforeInference
+[       OK ] EngineApi.RejectsInvalidIntrinsicsBeforeInference (0 ms)
+[----------] 2 tests from EngineApi (2 ms total)
+
+[----------] 5 tests from DemoIo
+[ RUN      ] DemoIo.RejectsFortranOrderNpy
+[       OK ] DemoIo.RejectsFortranOrderNpy (0 ms)
+[ RUN      ] DemoIo.LoadsCFortranFalseNpy
+[       OK ] DemoIo.LoadsCFortranFalseNpy (0 ms)
+[ RUN      ] DemoIo.RejectsEightBitDepthPng
+[       OK ] DemoIo.RejectsEightBitDepthPng (1 ms)
+[ RUN      ] DemoIo.LoadsSixteenBitDepthPng
+[       OK ] DemoIo.LoadsSixteenBitDepthPng (0 ms)
+[ RUN      ] DemoIo.WriteNpyReportsFailure
+[       OK ] DemoIo.WriteNpyReportsFailure (0 ms)
+[----------] 5 tests from DemoIo (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 28 tests from 6 test suites ran. (98 ms total)
+[  PASSED  ] 28 tests.
+
+--- long-sequence parity vs upstream PyTorch CUDA FP32 (enforced thresholds) ---
+kitti/pair_0000 flow2d MAE 0.00071 EPE2D 0.00125 inv MAE 0.0 flow3d MAE 6e-05 depth2 MAE 0.0001
+spring/pair_0000 flow2d MAE 3e-05 EPE2D 5e-05 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+adt/pair_0000 flow2d MAE 7e-05 EPE2D 0.00011 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+dynrep/pair_0000 flow2d MAE 4e-05 EPE2D 6e-05 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+panoptic/pair_0000 flow2d MAE 9e-05 EPE2D 0.00015 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+droid/pair_0000 flow2d MAE 8e-05 EPE2D 0.00013 inv MAE 0.0 flow3d MAE 0.0 depth2 MAE 0.0
+SUMMARY {'pairs': 6, 'flow2d_mae_mean': 0.0001708411282598977, 'flow2d_mae_median': 7.497260238842479e-05, 'epe2d_mean_px': 0.0002913407490045248, 'inverse_depth_change_mae_mean': 3.4115288240112604e-07, 'flow3d_mae_mean': 1.150145709775101e-05, 'depth2_mae_mean': 1.830941824918002e-05}
+PARITY PASS
+passed=True failures=[]
+
+--- GPU timing (pair_0000, 5 warmed runs, RTX A6000 48 GB) ---
+kitti/pair_0000: C++ fusion 720 ms, C++ no-fusion 615 ms, PyTorch FP32 849.1 ms, PyTorch BF16 1310.2 ms, C++ host RSS 1716 MiB
+spring/pair_0000: C++ fusion 979 ms, C++ no-fusion 804 ms, PyTorch FP32 1044.8 ms, PyTorch BF16 1339.2 ms, C++ host RSS 1718 MiB
+adt/pair_0000: C++ fusion 942 ms, C++ no-fusion 812 ms, PyTorch FP32 1052.6 ms, PyTorch BF16 1277.9 ms, C++ host RSS 1718 MiB
+dynrep/pair_0000: C++ fusion 860 ms, C++ no-fusion 754 ms, PyTorch FP32 1143.0 ms, PyTorch BF16 970.8 ms, C++ host RSS 1718 MiB
+panoptic/pair_0000: C++ fusion 867 ms, C++ no-fusion 912 ms, PyTorch FP32 1009.3 ms, PyTorch BF16 1107.7 ms, C++ host RSS 1718 MiB
+droid/pair_0000: C++ fusion 855 ms, C++ no-fusion 805 ms, PyTorch FP32 1008.3 ms, PyTorch BF16 1081.2 ms, C++ host RSS 1718 MiB
+summary: {"speedup_vs_torch_gpu": 1.1700604331806008, "speedup_vs_torch_gpu_range": [1.067164453524004, 1.329039534883721], "cpp_cuda_ms": 870.5, "torch_gpu_fp32_ms": 1017.8435, "parity_flow2d_mae_px": 0.0001708411282598977, "parity_epe2d_px": 0.0002913407490045248, "parity_passed": true}
+
+--- fair CPU baseline (one warmup + 3 timed runs, same host) ---
+kitti/pair_0000: C++ CPU median 21222 ms runs=[20936, 21222, 21348] rss=3180 MiB; PyTorch CPU median 19104 ms runs=[19103.709, 18430.174, 19251.408]
+droid/pair_0000: C++ CPU median 45188 ms runs=[45040, 45188, 46507] rss=3776 MiB; PyTorch CPU median 42031 ms runs=[42031.354, 41799.699, 44086.165]
+
+--- video probe ---
+codec_name=h264
+width=1280
+height=720
+pix_fmt=yuv420p
+r_frame_rate=30/1
+nb_frames=6048
+duration=201.600000
+size=29528642
+--- sha256 (remote-rendered artifacts) ---
+7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4
+a9c774c4e4dc5100af8658e5a914719cb39830d2fe920367beb0e312753d817a  $WORK/long_out/sequence_showcase_manifest.json
+9510e25fb36841e1ba46d2db0e696c48066ac4a5fd17df1da95789722f789771  $WORK/long_out/preview_sequence_contact_sheet.jpg
+local sha256 video: 7252e59eabd0e7f0f0a8bddc9f72ef7fa657897bb0fae0ce850dac49f4f76fe6  evidence/sequence_showcase/foundationflow_cpp_long_sequence_showcase.mp4
+release archive sha256: 19e01b34f2a93d80206115a9fdf9118dc20d28452d6672261699dd317ede39ee  long_sequence_evidence_pack.tar.gz
+
+--- regenerated DROID fixture parity / random-weight parity ---
+FoundationFlow C++ vs upstream PyTorch reference (demo_640_fp32, 640x352, FP32)
+Fixture regenerated 2026-12-28 with upstream 62f8dfb and checkpoint sha256 6e0717...6389
+Environment: Python 3.11.15, torch 2.8.0+cpu, device cpu, CPU LibTorch 2.8.0, Release build.
+flow2d: shape=(352, 640, 2) finite=True cpp_mean=0.330910 ref_mean=0.330910 MAE=1.97355e-06 median=1.02073e-06 p99=1.33514e-05 max=0.00145245 epe_mean=3.15916e-06 max_epe=0.00146542
+inverse_depth_change: shape=(352, 640) finite=True cpp_mean=-0.108954 ref_mean=-0.108954 MAE=6.49338e-08 median=1.57161e-09 p99=7.15256e-07 max=3.17842e-05
+flow3d: shape=(352, 640, 3) finite=True cpp_mean=0.001071 ref_mean=0.001071 MAE=6.58034e-09 median=0 p99=8.9407e-08 max=2.89679e-05 epe_mean=1.45995e-08 max_epe=3.51326e-05
+depth2: shape=(352, 640) finite=True cpp_mean=0.497908 ref_mean=0.497908 MAE=7.35014e-09 median=0 p99=1.19209e-07 max=2.89679e-05
+random-weight parity: passed=True, threshold=0.001, seed=1234, max_abs_diff=1.068e-04, nan_mismatch=0
+
+--- review-hardening checks ---
+- CI workflow builds Torch engine with -Werror, runs 28 tests, and runs tests/parity/random_weights_parity.py against upstream.
+- Weight loader: strict safetensors config and 466-tensor key validation; malformed/truncated/duplicate/missing/unexpected input rejection; GPU host staging buffer released (C++ GPU RSS ~1718 MiB).
+- Demo I/O: rejects Fortran-order .npy and non-16-bit depth PNG; validates finite/nonzero intrinsics and >=4*coarsest_scale padded dimensions before inference; reports write failures.
+- Camera-motion fusion uses a local cloned generator (seed 0) without reseeding the global RNG; deterministic unit test added.
+- eval_parity.py enforces thresholds, missing refs, empty jobs, non-finite outputs, and exits nonzero on failure.
+- Large evidence archives are removed from Git HEAD and prepared for GitHub Release publication (pending owner release authorization); repo history bloat remains until owner-approved history rewrite.
+
+--- important limitations ---
+- Showcase outputs use offline Depth Anything V2 Metric Small depth and resized inputs; they are not the official paper Appendix C benchmark inputs/GT and no accuracy/leaderboard metric is claimed.
+- Time/memory table uses one warmed pair per domain (pair_0000); manifest and long_infer.log record all 1,650 per-pair timings.
+- The cloud host was temporary and was deleted after copy-back; remote state does not survive.

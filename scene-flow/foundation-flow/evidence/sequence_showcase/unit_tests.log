@@ -1,0 +1,80 @@
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 28 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 6 tests from Preprocessing
+[ RUN      ] Preprocessing.PadsToMultipleOf16WithReplicatePadding
+[       OK ] Preprocessing.PadsToMultipleOf16WithReplicatePadding (0 ms)
+[ RUN      ] Preprocessing.NormalizesBgrToRgbImageNetOrderAndLayout
+[       OK ] Preprocessing.NormalizesBgrToRgbImageNetOrderAndLayout (0 ms)
+[ RUN      ] Preprocessing.ScalesDepthAndPreservesMissingValues
+[       OK ] Preprocessing.ScalesDepthAndPreservesMissingValues (0 ms)
+[ RUN      ] Preprocessing.SupportsFloat64Depth
+[       OK ] Preprocessing.SupportsFloat64Depth (0 ms)
+[ RUN      ] Preprocessing.RejectsInvalidInputs
+[       OK ] Preprocessing.RejectsInvalidInputs (0 ms)
+[ RUN      ] Preprocessing.CropsProjectiveFlowAndDepthWithoutScaling
+[       OK ] Preprocessing.CropsProjectiveFlowAndDepthWithoutScaling (0 ms)
+[----------] 6 tests from Preprocessing (0 ms total)
+
+[----------] 5 tests from Postprocessing
+[ RUN      ] Postprocessing.ZeroFlowBackprojectsToZeroMotion
+[       OK ] Postprocessing.ZeroFlowBackprojectsToZeroMotion (0 ms)
+[ RUN      ] Postprocessing.BackprojectsTranslationAlongOpticalAxis
+[       OK ] Postprocessing.BackprojectsTranslationAlongOpticalAxis (0 ms)
+[ RUN      ] Postprocessing.ClampsFrame2DepthToTenTimesFrame1Depth
+[       OK ] Postprocessing.ClampsFrame2DepthToTenTimesFrame1Depth (0 ms)
+[ RUN      ] Postprocessing.DecodeCropsAndAppliesMetricScaling
+[       OK ] Postprocessing.DecodeCropsAndAppliesMetricScaling (0 ms)
+[ RUN      ] Postprocessing.RejectsInvalidArguments
+[       OK ] Postprocessing.RejectsInvalidArguments (0 ms)
+[----------] 5 tests from Postprocessing (0 ms total)
+
+[----------] 9 tests from EngineWeights
+[ RUN      ] EngineWeights.LoadsCompleteSyntheticV2AndConfig
+[       OK ] EngineWeights.LoadsCompleteSyntheticV2AndConfig (1 ms)
+[ RUN      ] EngineWeights.RejectsIncompleteCheckpoint
+[       OK ] EngineWeights.RejectsIncompleteCheckpoint (0 ms)
+[ RUN      ] EngineWeights.RejectsUnexpectedTensor
+[       OK ] EngineWeights.RejectsUnexpectedTensor (0 ms)
+[ RUN      ] EngineWeights.RejectsOverflowingDimensions
+[       OK ] EngineWeights.RejectsOverflowingDimensions (0 ms)
+[ RUN      ] EngineWeights.RejectsOutOfBoundsOffsetWithoutWrapping
+[       OK ] EngineWeights.RejectsOutOfBoundsOffsetWithoutWrapping (0 ms)
+[ RUN      ] EngineWeights.RejectsMisalignedOffsets
+[       OK ] EngineWeights.RejectsMisalignedOffsets (0 ms)
+[ RUN      ] EngineWeights.RejectsInvalidConfig
+[       OK ] EngineWeights.RejectsInvalidConfig (0 ms)
+[ RUN      ] EngineWeights.RejectsDuplicateTensorName
+[       OK ] EngineWeights.RejectsDuplicateTensorName (0 ms)
+[ RUN      ] EngineWeights.RejectsOverlappingTensorRegions
+[       OK ] EngineWeights.RejectsOverlappingTensorRegions (0 ms)
+[----------] 9 tests from EngineWeights (6 ms total)
+
+[----------] 1 test from EngineFusion
+[ RUN      ] EngineFusion.DoesNotReseedGlobalRngAndIsDeterministic
+[       OK ] EngineFusion.DoesNotReseedGlobalRngAndIsDeterministic (87 ms)
+[----------] 1 test from EngineFusion (87 ms total)
+
+[----------] 2 tests from EngineApi
+[ RUN      ] EngineApi.RejectsTooSmallInputBeforeInference
+[       OK ] EngineApi.RejectsTooSmallInputBeforeInference (1 ms)
+[ RUN      ] EngineApi.RejectsInvalidIntrinsicsBeforeInference
+[       OK ] EngineApi.RejectsInvalidIntrinsicsBeforeInference (0 ms)
+[----------] 2 tests from EngineApi (2 ms total)
+
+[----------] 5 tests from DemoIo
+[ RUN      ] DemoIo.RejectsFortranOrderNpy
+[       OK ] DemoIo.RejectsFortranOrderNpy (0 ms)
+[ RUN      ] DemoIo.LoadsCFortranFalseNpy
+[       OK ] DemoIo.LoadsCFortranFalseNpy (0 ms)
+[ RUN      ] DemoIo.RejectsEightBitDepthPng
+[       OK ] DemoIo.RejectsEightBitDepthPng (1 ms)
+[ RUN      ] DemoIo.LoadsSixteenBitDepthPng
+[       OK ] DemoIo.LoadsSixteenBitDepthPng (0 ms)
+[ RUN      ] DemoIo.WriteNpyReportsFailure
+[       OK ] DemoIo.WriteNpyReportsFailure (0 ms)
+[----------] 5 tests from DemoIo (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 28 tests from 6 test suites ran. (98 ms total)
+[  PASSED  ] 28 tests.

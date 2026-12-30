@@ -1,0 +1,281 @@
+/home/shadeform/cppenv/lib/python3.10/site-packages/torch/_subclasses/functional_tensor.py:279: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:81.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+TORCH_CMAKE=/home/shadeform/cppenv/lib/python3.10/site-packages/torch/share/cmake
+=== configure/build FoundationFlow external TRT ===
+Internal ctest changing into directory: /home/shadeform/ff/build-ext-trt
+Test project /home/shadeform/ff/build-ext-trt
+    Start 1: UnitTests
+1/1 Test #1: UnitTests ........................   Passed    1.51 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.52 sec
+=== ff_demo DA2 TRT depth (320x180 pair, CPU core) ===
+=== ff_demo DA3 TRT depth (320x180 pair, CPU core) ===
+=== ff_demo FoundationStereo TRT depth (CPU core) ===
+=== ff_demo rejects non-TensorRT depth device in TRT build ===
+=== ff_demo output sanity + parity ===
+{
+  "ff_da2": {
+    "flow2d": {
+      "shape": [
+        180,
+        320,
+        2
+      ],
+      "finite": true,
+      "min": -9.323610305786133,
+      "max": 7.180533409118652
+    },
+    "inverse_depth_change": {
+      "shape": [
+        180,
+        320
+      ],
+      "finite": true,
+      "min": -0.3661707639694214,
+      "max": 0.011433228850364685
+    },
+    "flow3d": {
+      "shape": [
+        180,
+        320,
+        3
+      ],
+      "finite": true,
+      "min": -0.021953344345092773,
+      "max": 0.047642409801483154
+    },
+    "depth2": {
+      "shape": [
+        180,
+        320
+      ],
+      "finite": true,
+      "min": 0.3241153359413147,
+      "max": 2.8862464427948
+    }
+  },
+  "ff_da3": {
+    "flow2d": {
+      "shape": [
+        180,
+        320,
+        2
+      ],
+      "finite": true,
+      "min": -7.683126926422119,
+      "max": 7.141989231109619
+    },
+    "inverse_depth_change": {
+      "shape": [
+        180,
+        320
+      ],
+      "finite": true,
+      "min": -0.0603361502289772,
+      "max": 0.24401631951332092
+    },
+    "flow3d": {
+      "shape": [
+        180,
+        320,
+        3
+      ],
+      "finite": true,
+      "min": -0.05342435836791992,
+      "max": 0.01841755211353302
+    },
+    "depth2": {
+      "shape": [
+        180,
+        320
+      ],
+      "finite": true,
+      "min": 0.17328307032585144,
+      "max": 1.0904632806777954
+    }
+  },
+  "ff_fs": {
+    "flow2d": {
+      "shape": [
+        540,
+        960,
+        2
+      ],
+      "finite": true,
+      "min": -0.05841834843158722,
+      "max": 0.060693319886922836
+    },
+    "inverse_depth_change": {
+      "shape": [
+        540,
+        960
+      ],
+      "finite": true,
+      "min": -0.07708315551280975,
+      "max": 0.11929450929164886
+    },
+    "flow3d": {
+      "shape": [
+        540,
+        960,
+        3
+      ],
+      "finite": true,
+      "min": -0.032212793827056885,
+      "max": 0.025788486003875732
+    },
+    "depth2": {
+      "shape": [
+        540,
+        960
+      ],
+      "finite": true,
+      "min": 0.346810907125473,
+      "max": 1.1469496488571167
+    }
+  }
+}
+[0;93m2026-12-29 13:26:02.533731488 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "da2",
+  "model": "depth_anything_v2_metric_indoor_small.onnx",
+  "input_name": "pixel_values",
+  "input_size": [
+    518,
+    518
+  ],
+  "image_size": [
+    320,
+    180
+  ],
+  "cuda": false,
+  "reference_range_m": [
+    0.29724931716918945,
+    2.888512372970581
+  ],
+  "cpp_range_m": [
+    0.29730117321014404,
+    2.888641119003296
+  ],
+  "max_abs_diff_m": 0.006921291351318359,
+  "mean_abs_diff_m": 0.00032898865174502134,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real Depth Anything V2 Metric C++ runtime depth matches Python ONNX Runtime reference
+[0;93m2026-12-29 13:26:03.450545842 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "da2",
+  "model": "depth_anything_v2_metric_indoor_small.onnx",
+  "input_name": "pixel_values",
+  "input_size": [
+    518,
+    518
+  ],
+  "image_size": [
+    320,
+    180
+  ],
+  "cuda": false,
+  "reference_range_m": [
+    0.3427123725414276,
+    2.855639934539795
+  ],
+  "cpp_range_m": [
+    0.3426842987537384,
+    2.8567230701446533
+  ],
+  "max_abs_diff_m": 0.0036580562591552734,
+  "mean_abs_diff_m": 0.00029935018392279744,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real Depth Anything V2 Metric C++ runtime depth matches Python ONNX Runtime reference
+[0;93m2026-12-29 13:26:04.492109325 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "da3",
+  "model": "da3metric-large-504-trt.onnx",
+  "image_size": [
+    320,
+    180
+  ],
+  "process_res": 504,
+  "focal_px_at_model_input": 285.88838578125,
+  "metric_scale": 0.9529612859375001,
+  "cuda": false,
+  "reference_range_m": [
+    0.17809931933879852,
+    1.090796947479248
+  ],
+  "cpp_range_m": [
+    0.17805689573287964,
+    1.0907179117202759
+  ],
+  "max_abs_diff_m": 0.0061852335929870605,
+  "mean_abs_diff_m": 0.00011019913654308766,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real DA3Metric C++ runtime depth matches Python ONNX Runtime reference
+[0;93m2026-12-29 13:26:11.068531780 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "da3",
+  "model": "da3metric-large-504-trt.onnx",
+  "image_size": [
+    320,
+    180
+  ],
+  "process_res": 504,
+  "focal_px_at_model_input": 285.88838578125,
+  "metric_scale": 0.9529612859375001,
+  "cuda": false,
+  "reference_range_m": [
+    0.17259865999221802,
+    1.0420078039169312
+  ],
+  "cpp_range_m": [
+    0.17267853021621704,
+    1.042014479637146
+  ],
+  "max_abs_diff_m": 0.00629115104675293,
+  "mean_abs_diff_m": 0.00011369122512405738,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real DA3Metric C++ runtime depth matches Python ONNX Runtime reference
+[0;93m2026-12-29 13:26:19.017491139 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+{
+  "backend": "foundationstereo",
+  "model": "foundation_stereo_fp32.onnx",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "cuda_requested": false,
+  "input_size": [
+    672,
+    448
+  ],
+  "image_size": [
+    960,
+    540
+  ],
+  "baseline_m": 0.063,
+  "min_disparity_px": 0.5,
+  "fx_model_px": 528.267663574,
+  "disparity_range_px": [
+    29.01376724243164,
+    95.96221923828125
+  ],
+  "reference_range_m": [
+    0.3468315601348877,
+    1.1468384265899658
+  ],
+  "cpp_range_m": [
+    0.3468104600906372,
+    1.1469484567642212
+  ],
+  "depth_nonzero_mismatch_pixels": 0,
+  "max_abs_diff_m": 0.010063767433166504,
+  "mean_abs_diff_m": 3.0499697459163144e-05,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real FoundationStereo C++ runtime depth matches Python ONNX Runtime reference
+FF_BUILD_DONE

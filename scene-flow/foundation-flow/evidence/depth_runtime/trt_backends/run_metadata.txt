@@ -1,0 +1,16 @@
+=== metadata ===
+Tue Dec 29 12:55:10 PM UTC 2026
+NVIDIA RTX A6000, 595.91.07, 49140 MiB
+Cuda compilation tools, release 13.3, V13.3.73
+Build cuda_13.3.r13.3/compiler.38244171_0
+[0;93m2026-12-29 12:55:10.328510323 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+python onnxruntime 1.23.2 ['AzureExecutionProvider', 'CPUExecutionProvider']
+python torch 2.8.0+cu128 cuda True
+numpy 2.2.6
+e994951688ccb2ba6b5a87155bdab2cc7905b01e2d51f46acb29aba56f95c3bd  /home/shadeform/depth_anything_v2_metric_indoor_small.onnx
+6a4f576cfae3c2fafee1f371c2f46d42d621a412a961c76f95fc3f6cc06ab983  /home/shadeform/out/foundation_stereo_fp32.onnx
+941dd7d4ba18c5d29f532c440732743e003db333dc91a8b49f5955517bfc1b47  /home/shadeform/foundationflow_v1.ffweights
+-rw-r--r-- 1 shadeform shadeform  103100586 Dec 29 11:39 /home/shadeform/depth_anything_v2_metric_indoor_small.onnx
+-rw-r--r-- 1 shadeform shadeform 1492213532 Dec 29 12:44 /home/shadeform/out/foundation_stereo_fp32.onnx
+-rw-r--r-- 1 shadeform shadeform 154M Dec 29 12:55 /home/shadeform/depth_anything_v2_metric_indoor_small.engine
+-rw-r--r-- 1 shadeform shadeform 2.2G Dec 29 12:53 /home/shadeform/out/foundation_stereo_fp32.engine

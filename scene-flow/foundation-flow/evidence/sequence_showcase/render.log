@@ -1,0 +1,13 @@
+prepared domain kitti frames 301 source KITTI raw 2011_09_26_drive_0014 sync image_02 frames 0..300 (cvlibs.net); crop t
+prepared domain spring frames 301 source Spring train scenes 0012, 0015, 0032, 0039, 0017 left camera concatenated (DaRUS
+prepared domain adt frames 151 source Project Aria MPS public sample.vrs, camera-rgb stream (214-1), first 30.0 s at n
+prepared domain dynrep frames 301 source Dynamic Replica valid left camera (dynamic-stereo.github.io; CC BY-NC 4.0), 3 se
+prepared domain panoptic frames 301 source Dynamic 3D Gaussians release of Panoptic Studio (6 activities x 150 frames at 30
+prepared domain droid frames 301 source DROID raw 1.0.1 concatenated left-eye stereo clips from 3 episodes (30.0 s): IRI
+encoding domain kitti pairs 300
+encoding domain spring pairs 300
+encoding domain adt pairs 150
+encoding domain dynrep pairs 300
+encoding domain panoptic pairs 300
+encoding domain droid pairs 300
+wrote $WORK/long_video/foundationflow_cpp_long_sequence_showcase.mp4 frames 6048 duration_s 201.6

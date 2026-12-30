@@ -1,0 +1,92 @@
+{
+  "kitti/pair_0000": {
+    "median_ms": 720,
+    "runs_ms": [
+      700,
+      701,
+      720,
+      724,
+      727
+    ],
+    "wall_s": 7.716,
+    "maxrss_mb": 1716.4,
+    "device": "cuda",
+    "repeats": 5,
+    "fusion": true
+  },
+  "spring/pair_0000": {
+    "median_ms": 979,
+    "runs_ms": [
+      933,
+      951,
+      979,
+      983,
+      999
+    ],
+    "wall_s": 9.032,
+    "maxrss_mb": 1718.3,
+    "device": "cuda",
+    "repeats": 5,
+    "fusion": true
+  },
+  "adt/pair_0000": {
+    "median_ms": 942,
+    "runs_ms": [
+      937,
+      941,
+      942,
+      962,
+      969
+    ],
+    "wall_s": 8.698,
+    "maxrss_mb": 1718.4,
+    "device": "cuda",
+    "repeats": 5,
+    "fusion": true
+  },
+  "dynrep/pair_0000": {
+    "median_ms": 860,
+    "runs_ms": [
+      851,
+      859,
+      860,
+      866,
+      877
+    ],
+    "wall_s": 8.226,
+    "maxrss_mb": 1718.3,
+    "device": "cuda",
+    "repeats": 5,
+    "fusion": true
+  },
+  "panoptic/pair_0000": {
+    "median_ms": 867,
+    "runs_ms": [
+      859,
+      862,
+      867,
+      867,
+      911
+    ],
+    "wall_s": 8.257,
+    "maxrss_mb": 1718.2,
+    "device": "cuda",
+    "repeats": 5,
+    "fusion": true
+  },
+  "droid/pair_0000": {
+    "median_ms": 855,
+    "runs_ms": [
+      848,
+      852,
+      855,
+      859,
+      890
+    ],
+    "wall_s": 8.223,
+    "maxrss_mb": 1718.1,
+    "device": "cuda",
+    "repeats": 5,
+    "fusion": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "backend": "da2",
+  "model": "depth_anything_v2_metric_indoor_small.onnx",
+  "input_name": "pixel_values",
+  "input_size": [
+    518,
+    518
+  ],
+  "image_size": [
+    1280,
+    720
+  ],
+  "cuda": false,
+  "reference_range_m": [
+    0.18959258496761322,
+    3.5864195823669434
+  ],
+  "cpp_range_m": [
+    0.189874067902565,
+    3.588848114013672
+  ],
+  "max_abs_diff_m": 0.008427619934082031,
+  "mean_abs_diff_m": 0.00035163178108632565,
+  "max_abs_diff_limit_m": 1.0
+}
+PASS: real Depth Anything V2 Metric C++ runtime depth matches Python ONNX Runtime reference
