@@ -1,0 +1,37 @@
+repos:
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v18.1.8
+    hooks:
+      - id: clang-format
+        name: clang-format (EdgeCrafter)
+        types_or: [c++, c]
+        files: ^case-studies/edgecrafter/.*\.(c|cc|cpp|cxx|h|hh|hpp|hxx)$
+      - id: clang-format
+        name: clang-format (FoundationPose)
+        types_or: [c++, c]
+        files: ^case-studies/foundation-pose/.*\.(c|cc|cpp|cxx|h|hh|hpp|hxx)$
+
+  - repo: https://github.com/pocc/pre-commit-hooks
+    rev: v1.3.5
+    hooks:
+      - id: cppcheck
+        name: cppcheck (EdgeCrafter)
+        files: ^case-studies/edgecrafter/.*\.(c|cc|cpp|cxx|h|hh|hpp|hxx)$
+        args:
+          - --enable=all
+          - --std=c++20
+          - --suppress=missingIncludeSystem
+          - --suppress=unmatchedSuppression
+          - --error-exitcode=1
+          - -Icase-studies/edgecrafter/src
+      - id: cppcheck
+        name: cppcheck (FoundationPose)
+        files: ^case-studies/foundation-pose/.*\.(c|cc|cpp|cxx|h|hh|hpp|hxx)$
+        args:
+          - --enable=all
+          - --std=c++20
+          - --suppress=missingIncludeSystem
+          - --suppress=unmatchedSuppression
+          - --error-exitcode=1
+          - -Icase-studies/foundation-pose/include
+          - -Icase-studies/foundation-pose/src

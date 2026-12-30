@@ -3,11 +3,11 @@ name: Foundation-Pose CI
 on:
   push:
     paths:
-      - 'foundation-pose/**'
+      - 'case-studies/foundation-pose/**'
       - '.github/workflows/model-foundation-pose.yml'
   pull_request:
     paths:
-      - 'foundation-pose/**'
+      - 'case-studies/foundation-pose/**'
       - '.github/workflows/model-foundation-pose.yml'
   workflow_dispatch:
 
@@ -18,7 +18,7 @@ jobs:
   build-test:
     defaults:
       run:
-        working-directory: foundation-pose
+        working-directory: case-studies/foundation-pose
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

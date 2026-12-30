@@ -3,11 +3,11 @@ name: Foundation-Stereo CI
 on:
   push:
     paths:
-      - 'foundation-stereo/**'
+      - 'case-studies/foundation-stereo/**'
       - '.github/workflows/model-foundation-stereo.yml'
   pull_request:
     paths:
-      - 'foundation-stereo/**'
+      - 'case-studies/foundation-stereo/**'
       - '.github/workflows/model-foundation-stereo.yml'
   workflow_dispatch:
 
@@ -18,7 +18,7 @@ jobs:
   build-test:
     defaults:
       run:
-        working-directory: foundation-stereo
+        working-directory: case-studies/foundation-stereo
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

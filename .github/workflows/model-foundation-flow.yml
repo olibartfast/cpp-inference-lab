@@ -3,11 +3,11 @@ name: Foundation-Flow CI
 on:
   push:
     paths:
-      - 'foundation-flow/**'
+      - 'case-studies/foundation-flow/**'
       - '.github/workflows/model-foundation-flow.yml'
   pull_request:
     paths:
-      - 'foundation-flow/**'
+      - 'case-studies/foundation-flow/**'
       - '.github/workflows/model-foundation-flow.yml'
   workflow_dispatch:
 
@@ -18,7 +18,7 @@ jobs:
   build-test:
     defaults:
       run:
-        working-directory: foundation-flow
+        working-directory: case-studies/foundation-flow
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
   depth-frontend-build-test:
     defaults:
       run:
-        working-directory: foundation-flow
+        working-directory: case-studies/foundation-flow
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -89,7 +89,7 @@ jobs:
   engine-build-test:
     defaults:
       run:
-        working-directory: foundation-flow
+        working-directory: case-studies/foundation-flow
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

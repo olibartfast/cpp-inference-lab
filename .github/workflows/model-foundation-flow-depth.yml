@@ -1,0 +1,58 @@
+name: Foundation-Flow depth case-study checks
+
+on:
+  push:
+    paths:
+      - 'case-studies/foundation-flow/**'
+      - 'case-studies/depth-anything-v2/**'
+      - 'case-studies/depth-anything-3/**'
+      - 'case-studies/foundation-stereo/**'
+      - '.github/workflows/model-foundation-flow-depth.yml'
+  pull_request:
+    paths:
+      - 'case-studies/foundation-flow/**'
+      - 'case-studies/depth-anything-v2/**'
+      - 'case-studies/depth-anything-3/**'
+      - 'case-studies/foundation-stereo/**'
+      - '.github/workflows/model-foundation-flow-depth.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sibling-depth-build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: case-studies/foundation-flow
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopencv-dev libgtest-dev ninja-build
+
+      - name: Install ONNX Runtime 1.21.0 (CPU)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/microsoft/onnxruntime/releases/download/v1.21.0/onnxruntime-linux-x64-1.21.0.tgz
+          tar -xzf onnxruntime-linux-x64-1.21.0.tgz
+          echo "ONNX_RUNTIME_ROOT=$RUNNER_TEMP/onnxruntime-linux-x64-1.21.0" >> "$GITHUB_ENV"
+
+      - name: Configure with the local sibling case studies
+        run: |
+          cmake -S . -B build-depth-siblings -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DFOUNDATIONFLOW_WITH_TORCH=OFF -DFOUNDATIONFLOW_BUILD_TESTS=ON \
+            -DFOUNDATIONFLOW_WERROR=ON -DFOUNDATIONFLOW_WITH_ONNX_RUNTIME=ON \
+            -DFOUNDATIONFLOW_ONNXRUNTIME_ROOT="$ONNX_RUNTIME_ROOT" \
+            -DFOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON \
+            -DFETCHCONTENT_SOURCE_DIR_DEPTHANYTHINGV2_INFERENCE="$GITHUB_WORKSPACE/case-studies/depth-anything-v2" \
+            -DFETCHCONTENT_SOURCE_DIR_DA3_INFERENCE="$GITHUB_WORKSPACE/case-studies/depth-anything-3" \
+            -DFETCHCONTENT_SOURCE_DIR_FOUNDATIONSTEREO_INFERENCE="$GITHUB_WORKSPACE/case-studies/foundation-stereo"
+
+      - name: Build and test
+        run: |
+          cmake --build build-depth-siblings
+          ctest --test-dir build-depth-siblings --output-on-failure

@@ -3,11 +3,11 @@ name: Video-Classification CI
 on:
   push:
     paths:
-      - 'video-classification/**'
+      - 'case-studies/video-classification/**'
       - '.github/workflows/model-video-classification.yml'
   pull_request:
     paths:
-      - 'video-classification/**'
+      - 'case-studies/video-classification/**'
       - '.github/workflows/model-video-classification.yml'
   workflow_dispatch:
 
@@ -18,7 +18,7 @@ jobs:
   cpu:
     defaults:
       run:
-        working-directory: video-classification
+        working-directory: case-studies/video-classification
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -27,10 +27,11 @@ jobs:
       - run: cmake --preset release
       - run: cmake --build --preset release --parallel 2
       - run: ctest --preset release
+      - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
   core:
     defaults:
       run:
-        working-directory: video-classification
+        working-directory: case-studies/video-classification
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

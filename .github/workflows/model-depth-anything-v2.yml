@@ -3,11 +3,11 @@ name: Depth-Anything-V2 CI
 on:
   push:
     paths:
-      - 'depth-anything-v2/**'
+      - 'case-studies/depth-anything-v2/**'
       - '.github/workflows/model-depth-anything-v2.yml'
   pull_request:
     paths:
-      - 'depth-anything-v2/**'
+      - 'case-studies/depth-anything-v2/**'
       - '.github/workflows/model-depth-anything-v2.yml'
   workflow_dispatch:
 
@@ -18,7 +18,7 @@ jobs:
   build-test:
     defaults:
       run:
-        working-directory: depth-anything-v2
+        working-directory: case-studies/depth-anything-v2
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

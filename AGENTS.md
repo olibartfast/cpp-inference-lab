@@ -19,8 +19,9 @@ The root README explains the lab lifecycle. `registry.yaml` indexes checked-in p
 
 ## Shared files
 
+- Keep all model projects as direct children of `case-studies/`. Root catalog, CI and registry paths point into those project directories. The registry check rejects unregistered case studies and model projects left at the repository root.
 - `registry.yaml` points to evidence paths relative to the repository root. Update it when project evidence or status materially changes.
 - `workflows/` contains concise procedures. Add only steps that catch a concrete failure or make an experiment reproducible.
-- Root CI runs the registry check and dispatches model checks in their own working directories. A model's own instructions remain authoritative for its build.
+- Root CI runs the registry check and dispatches model checks from their own `case-studies/<name>/` working directories. A model's own instructions remain authoritative for its build.
 
 No new tool, agent role or common build system is required for work in this repository.

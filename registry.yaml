@@ -4,50 +4,50 @@
   "models": [
     {
       "id": "depth-anything-3",
-      "path": "depth-anything-3",
+      "path": "case-studies/depth-anything-3",
       "task": "Monocular and multi-view depth, reconstruction",
       "correctness": {
         "status": "recorded",
         "evidence": [
-          "depth-anything-3/specs/2026-10-11-da3-gpu-gate/validation.md",
-          "depth-anything-3/specs/2026-10-11-da3-upstream-alignment/validation.md"
+          "case-studies/depth-anything-3/specs/2026-10-11-da3-gpu-gate/validation.md",
+          "case-studies/depth-anything-3/specs/2026-10-11-da3-upstream-alignment/validation.md"
         ]
       },
       "performance": {
         "status": "recorded",
         "evidence": [
-          "depth-anything-3/specs/2026-10-11-da3-gpu-gate/validation.md"
+          "case-studies/depth-anything-3/specs/2026-10-11-da3-gpu-gate/validation.md"
         ]
       },
       "integration": {
         "status": "subset-present",
         "evidence": [
-          "depth-anything-3/specs/roadmap.md"
+          "specs/integrations/depth-anything-3.md"
         ]
       },
       "contract": {
         "status": "documented",
         "evidence": [
-          "depth-anything-3/README.md"
+          "case-studies/depth-anything-3/README.md"
         ]
       },
       "notes": "Neuriplo has a recipe for exported relative/metric-depth inference. Nested-view and camera-depth paths are outside that recipe."
     },
     {
       "id": "depth-anything-v2",
-      "path": "depth-anything-v2",
+      "path": "case-studies/depth-anything-v2",
       "task": "Monocular metric depth",
       "correctness": {
         "status": "backend-parity-recorded",
         "evidence": [
-          "foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md",
-          "foundation-flow/evidence/depth_runtime/trt_backends/trt_da2/da2_check1.json"
+          "case-studies/foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md",
+          "case-studies/foundation-flow/evidence/depth_runtime/trt_backends/trt_da2/da2_check1.json"
         ]
       },
       "performance": {
         "status": "smoke-only",
         "evidence": [
-          "foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md"
+          "case-studies/foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md"
         ]
       },
       "integration": {
@@ -58,19 +58,19 @@
       "contract": {
         "status": "documented",
         "evidence": [
-          "depth-anything-v2/README.md"
+          "case-studies/depth-anything-v2/README.md"
         ]
       }
     },
     {
       "id": "edgecrafter",
-      "path": "edgecrafter",
+      "path": "case-studies/edgecrafter",
       "task": "Object detection, instance segmentation and human pose",
       "correctness": {
         "status": "manual-only",
         "evidence": [
-          "edgecrafter/AGENTS.md",
-          "edgecrafter/README.md"
+          "case-studies/edgecrafter/AGENTS.md",
+          "case-studies/edgecrafter/README.md"
         ]
       },
       "performance": {
@@ -84,88 +84,88 @@
       "contract": {
         "status": "documented",
         "evidence": [
-          "edgecrafter/README.md"
+          "case-studies/edgecrafter/README.md"
         ]
       }
     },
     {
       "id": "foundation-flow",
-      "path": "foundation-flow",
+      "path": "case-studies/foundation-flow",
       "task": "3D scene flow from RGB-D frames",
       "correctness": {
         "status": "recorded",
         "evidence": [
-          "foundation-flow/specs/2026-12-28-runtime-evaluation/validation.md",
-          "foundation-flow/evidence/runtime_comparison/hybrid_comparison/parity.json",
-          "foundation-flow/evidence/showcase/parity_report.txt"
+          "case-studies/foundation-flow/specs/2026-12-28-runtime-evaluation/validation.md",
+          "case-studies/foundation-flow/evidence/runtime_comparison/hybrid_comparison/parity.json",
+          "case-studies/foundation-flow/evidence/showcase/parity_report.txt"
         ]
       },
       "performance": {
         "status": "recorded",
         "evidence": [
-          "foundation-flow/specs/2026-12-28-runtime-evaluation/validation.md",
-          "foundation-flow/evidence/runtime_comparison/hybrid_comparison/metadata.txt"
+          "case-studies/foundation-flow/specs/2026-12-28-runtime-evaluation/validation.md",
+          "case-studies/foundation-flow/evidence/runtime_comparison/hybrid_comparison/metadata.txt"
         ]
       },
       "integration": {
         "status": "candidate-work-remains",
         "evidence": [
-          "foundation-flow/specs/roadmap.md"
+          "case-studies/foundation-flow/specs/roadmap.md"
         ]
       },
-      "notes": "Includes runtime/export study and later showcase evidence. Results are scoped to their recorded inputs and environments.",
+      "notes": "The showcase parity report is a CPU result included in the runtime evaluation validation. Results are scoped to their recorded inputs and environments.",
       "contract": {
         "status": "documented",
         "evidence": [
-          "foundation-flow/README.md"
+          "case-studies/foundation-flow/README.md"
         ]
       }
     },
     {
       "id": "foundation-pose",
-      "path": "foundation-pose",
+      "path": "case-studies/foundation-pose",
       "task": "6DoF object pose and tracking",
       "correctness": {
         "status": "recorded",
         "evidence": [
-          "foundation-pose/specs/2026-12-25-demo-parity/validation.md"
+          "case-studies/foundation-pose/specs/2026-12-25-demo-parity/validation.md"
         ]
       },
       "performance": {
         "status": "recorded-with-limit",
         "evidence": [
-          "foundation-pose/specs/2026-12-25-demo-parity/validation.md"
+          "case-studies/foundation-pose/specs/2026-12-25-demo-parity/validation.md"
         ]
       },
       "integration": {
         "status": "candidate-work-remains",
         "evidence": [
-          "foundation-pose/specs/roadmap.md"
+          "case-studies/foundation-pose/specs/roadmap.md"
         ]
       },
       "notes": "Recorded Jetson Orin Nano TensorRT tracking is 9.2 FPS at two refinement iterations. The full 240-hypothesis registration profile remains untested.",
       "contract": {
         "status": "documented",
         "evidence": [
-          "foundation-pose/README.md"
+          "case-studies/foundation-pose/README.md"
         ]
       }
     },
     {
       "id": "foundation-stereo",
-      "path": "foundation-stereo",
+      "path": "case-studies/foundation-stereo",
       "task": "Stereo disparity and depth estimation",
       "correctness": {
         "status": "backend-parity-recorded",
         "evidence": [
-          "foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md",
-          "foundation-flow/evidence/depth_runtime/trt_backends/trt_fs/fs_check.json"
+          "case-studies/foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md",
+          "case-studies/foundation-flow/evidence/depth_runtime/trt_backends/trt_fs/fs_check.json"
         ]
       },
       "performance": {
         "status": "smoke-only",
         "evidence": [
-          "foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md"
+          "case-studies/foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md"
         ]
       },
       "integration": {
@@ -176,37 +176,37 @@
       "contract": {
         "status": "documented",
         "evidence": [
-          "foundation-stereo/README.md"
+          "case-studies/foundation-stereo/README.md"
         ]
       }
     },
     {
       "id": "video-classification",
-      "path": "video-classification",
+      "path": "case-studies/video-classification",
       "task": "Action classification from video clips",
       "correctness": {
         "status": "recorded-one-clip",
         "evidence": [
-          "video-classification/specs/2026-11-12-model-validation/validation.md"
+          "case-studies/video-classification/specs/2026-11-12-model-validation/validation.md"
         ]
       },
       "performance": {
         "status": "smoke-only",
         "evidence": [
-          "video-classification/specs/2026-11-12-colab-gpu-smoke/validation.md"
+          "case-studies/video-classification/specs/2026-11-12-colab-gpu-smoke/validation.md"
         ]
       },
       "integration": {
         "status": "admission-open",
         "evidence": [
-          "video-classification/specs/2026-11-12-model-validation/validation.md"
+          "case-studies/video-classification/specs/2026-11-12-model-validation/validation.md"
         ]
       },
       "notes": "One-clip processor/logit parity is recorded. Raw run artifacts are ignored/local. HMDB accuracy and complete artifact provenance remain open.",
       "contract": {
         "status": "documented",
         "evidence": [
-          "video-classification/README.md"
+          "case-studies/video-classification/README.md"
         ]
       }
     }

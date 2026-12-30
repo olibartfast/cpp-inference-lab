@@ -1,11 +1,14 @@
 # Evidence gaps
 
-The [registry](../registry.yaml) links to dated results. It indexes what files say, it does not prove a fresh run on today's commit.
+The [registry](../registry.yaml) links to recorded results and keeps the open validation questions visible. Existing records remain scoped to their listed inputs, revisions, runtimes and hardware.
 
-| Project | Evidence already recorded | Next useful check |
-| --- | --- | --- |
-| Depth Anything V2 | [A6000 ONNX/TensorRT validation](../foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md), [DA2 parity JSON](../foundation-flow/evidence/depth_runtime/trt_backends/trt_da2/da2_check1.json): max depth error 0.008428 m, mean 0.0003516 m. The recorded CLI wall times include model load. | Compare C++ preprocessing, graph outputs and final depth to the pinned upstream PyTorch path across more than one input and target shape. The backend packet's provider comparisons do not substitute for upstream-model parity. |
-| FoundationStereo | [A6000 ONNX/TensorRT validation](../foundation-flow/specs/2026-12-29-tensorrt-depth-backends/validation.md), [stereo parity JSON](../foundation-flow/evidence/depth_runtime/trt_backends/trt_fs/fs_check.json): max depth error 0.01006 m, mean 0.0000305 m. The recorded CLI wall times include model load. | Compare C++ disparity and depth to the pinned upstream PyTorch path on more than one stereo pair. Record camera calibration and units with each pair. |
-| EdgeCrafter | [README](../edgecrafter/README.md) specifies preprocess and detection, segmentation and pose graph outputs. [Agent instructions](../edgecrafter/AGENTS.md) say no tests exist. | Add model-free coverage for preprocess and each output decoder, then compare each task's C++ result to the upstream export on a pinned image. |
-| FoundationFlow | [Runtime packet](../foundation-flow/specs/2026-12-28-runtime-evaluation/validation.md) records CPU FP32 MAE `1.97e-6 px`, A6000 six-pair FP32 parity MAE `1.71e-4 px`, and one demo-pair runtime comparison. [Showcase evidence](../foundation-flow/evidence/showcase/parity_report.txt) is later and has a separate scope. | Use the current model roadmap/packets to choose the next slice; don't present the original runtime spike as the latest complete scope. |
-| Video classification | [Validation](../video-classification/specs/2026-11-12-model-validation/validation.md) records one-clip processing/logit parity. | Keep that result scoped to a one-clip check. HMDB accuracy and full candidate admission remain open. |
+| Case study | Next useful check |
+| --- | --- |
+| [Depth Anything V2](../case-studies/depth-anything-v2/) | Compare C++ preprocessing, graph outputs and final depth to the pinned upstream PyTorch path across more than one input and target shape. The recorded ONNX Runtime and TensorRT comparison is backend parity. |
+| [EdgeCrafter](../case-studies/edgecrafter/) | Add model-free coverage for preprocessing and each output decoder, then compare each task's C++ result to the upstream export on a pinned image. |
+| [FoundationFlow](../case-studies/foundation-flow/) | Independently verify the LibTorch pipeline stage by stage and end to end against the upstream reference, as planned in [Phase 3](../case-studies/foundation-flow/specs/roadmap.md). |
+| [FoundationPose](../case-studies/foundation-pose/) | Measure the full 240-hypothesis registration profile on target hardware. The recorded 9.2 FPS result covers tracking at two refinement iterations. |
+| [FoundationStereo](../case-studies/foundation-stereo/) | Compare C++ disparity and depth to the pinned upstream PyTorch path on more than one stereo pair. Record camera calibration and units with each pair. |
+| [Video classification](../case-studies/video-classification/) | Keep parity scoped to the recorded one-clip check. Evaluate HMDB accuracy and complete artifact provenance before candidate admission. |
+
+Depth Anything 3's recorded integration scope and source revision are in the [integration record](integrations/depth-anything-3.md). Its broader nested-view and camera-depth paths remain outside that recipe.

@@ -11,20 +11,20 @@ class RegistryCheckTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
-        (root / "model").mkdir()
-        (root / "model" / "proof.md").write_text("recorded", encoding="utf-8")
-        (root / "model" / "CMakeLists.txt").write_text("project(model)", encoding="utf-8")
+        (root / "case-studies" / "model").mkdir(parents=True)
+        (root / "case-studies" / "model" / "proof.md").write_text("recorded", encoding="utf-8")
+        (root / "case-studies" / "model" / "CMakeLists.txt").write_text("project(model)", encoding="utf-8")
         registry = {"version": 1, "models": models}
         (root / "registry.yaml").write_text(json.dumps(registry), encoding="utf-8")
         return root
 
     @staticmethod
-    def model(model_id="example", evidence="model/proof.md"):
+    def model(model_id="example", evidence="case-studies/model/proof.md"):
         return {
             "id": model_id,
-            "path": "model",
+            "path": "case-studies/model",
             "task": "example task",
-            "contract": {"status": "documented", "evidence": ["model/proof.md"]},
+            "contract": {"status": "documented", "evidence": ["case-studies/model/proof.md"]},
             "correctness": {"status": "recorded", "evidence": [evidence]},
             "performance": {"status": "not-recorded", "evidence": []},
             "integration": {"status": "not-assessed", "evidence": []},
@@ -41,12 +41,25 @@ class RegistryCheckTests(unittest.TestCase):
         errors = check_registry(self.make_root([self.model(), self.model()]))
         self.assertTrue(any("duplicate id" in error for error in errors))
 
-    def test_unregistered_model_directory_is_reported(self):
+    def test_unregistered_case_study_is_reported(self):
         root = self.make_root([self.model()])
-        (root / "another-model").mkdir()
-        (root / "another-model" / "CMakeLists.txt").write_text("project(test)", encoding="utf-8")
+        (root / "case-studies" / "another-model").mkdir()
+        (root / "case-studies" / "another-model" / "CMakeLists.txt").write_text("project(test)", encoding="utf-8")
         errors = check_registry(root)
-        self.assertTrue(any("unregistered model directory" in error for error in errors))
+        self.assertTrue(any("unregistered case study" in error for error in errors))
+
+    def test_project_left_at_repository_root_is_reported(self):
+        root = self.make_root([self.model()])
+        (root / "stray-project").mkdir()
+        (root / "stray-project" / "CMakeLists.txt").write_text("project(test)", encoding="utf-8")
+        errors = check_registry(root)
+        self.assertTrue(any("remains outside case-studies" in error for error in errors))
+
+    def test_model_path_must_be_direct_child_of_case_studies(self):
+        model = self.model()
+        model["path"] = "case-studies/../model"
+        errors = check_registry(self.make_root([model]))
+        self.assertTrue(any("direct child of case-studies" in error for error in errors))
 
     def test_non_object_registry_is_reported(self):
         root = self.make_root([self.model()])

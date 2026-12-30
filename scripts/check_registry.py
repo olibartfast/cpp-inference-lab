@@ -48,11 +48,16 @@ def check_registry(root: Path) -> list[str]:
             errors.append(f"{model_id}: duplicate project path {rel_dir!r}")
         seen_paths.add(rel_dir)
         registered_paths.add(rel_dir)
+        rel_parts = Path(rel_dir).parts
+        if len(rel_parts) != 2 or rel_parts[0] != "case-studies":
+            errors.append(f"{model_id}: path must name a direct child of case-studies/: {rel_dir}")
         project_path = (root / rel_dir).resolve()
         if Path(rel_dir).is_absolute() or not project_path.is_relative_to(root.resolve()):
             errors.append(f"{model_id}: project path must stay inside the repository")
         elif not project_path.is_dir():
             errors.append(f"{model_id}: project directory does not exist: {rel_dir}")
+        elif project_path.parent != (root / "case-studies").resolve():
+            errors.append(f"{model_id}: project path must be a direct child of case-studies/: {rel_dir}")
         elif not (project_path / "CMakeLists.txt").is_file():
             errors.append(f"{model_id}: project has no top-level CMakeLists.txt: {rel_dir}")
         if not isinstance(model.get("task"), str) or not model["task"].strip():
@@ -78,10 +83,18 @@ def check_registry(root: Path) -> list[str]:
                     errors.append(f"{model_id}: evidence path escapes repository: {item}")
                 elif not resolved.is_file():
                     errors.append(f"{model_id}: evidence file does not exist: {item}")
+    case_studies = root / "case-studies"
+    if not case_studies.is_dir():
+        errors.append("case-studies/: directory does not exist")
+    else:
+        for candidate in case_studies.iterdir():
+            if candidate.is_dir() and (candidate / "CMakeLists.txt").is_file():
+                rel_path = candidate.relative_to(root).as_posix()
+                if rel_path not in registered_paths:
+                    errors.append(f"unregistered case study with CMakeLists.txt: {rel_path}")
     for candidate in root.iterdir():
-        if candidate.is_dir() and (candidate / "CMakeLists.txt").is_file():
-            if candidate.name not in registered_paths:
-                errors.append(f"unregistered model directory with CMakeLists.txt: {candidate.name}")
+        if candidate.name != "case-studies" and candidate.is_dir() and (candidate / "CMakeLists.txt").is_file():
+            errors.append(f"case study project remains outside case-studies/: {candidate.name}")
     return errors
 
 

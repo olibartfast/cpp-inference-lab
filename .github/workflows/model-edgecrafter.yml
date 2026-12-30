@@ -3,11 +3,11 @@ name: EdgeCrafter CI
 on:
   push:
     paths:
-      - 'edgecrafter/**'
+      - 'case-studies/edgecrafter/**'
       - '.github/workflows/model-edgecrafter.yml'
   pull_request:
     paths:
-      - 'edgecrafter/**'
+      - 'case-studies/edgecrafter/**'
       - '.github/workflows/model-edgecrafter.yml'
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: edgecrafter
+        working-directory: case-studies/edgecrafter
     steps:
       - uses: actions/checkout@v4
 
