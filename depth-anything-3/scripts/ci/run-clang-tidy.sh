@@ -11,7 +11,7 @@
 # -DUSE_REALSENSE=ON, which the tidy job does not set.
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 BUILD_DIR="${BUILD_DIR:-build}"
 LOG="$BUILD_DIR/clang-tidy.log"

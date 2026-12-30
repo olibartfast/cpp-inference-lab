@@ -6,16 +6,17 @@
 # main.cpp is reported but not gated until CLI tests exist (follow-up).
 #
 # Environment:
-#   BASE_REF             git revision for diff coverage (default origin/master)
+#   BASE_REF             git revision for diff coverage (default origin/main)
 #   COVERAGE_MIN_LINES   minimum line coverage for the gated surface (default 80)
 #   DIFF_COVERAGE_MIN    minimum coverage of changed lines (default 70)
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+GIT_ROOT="$(git -C "$ROOT" rev-parse --show-toplevel)"
 cd "$ROOT"
 
 BUILD_DIR="${BUILD_DIR:-build-coverage}"
-BASE_REF="${BASE_REF:-origin/master}"
+BASE_REF="${BASE_REF:-origin/main}"
 COVERAGE_MIN_LINES="${COVERAGE_MIN_LINES:-80}"
 DIFF_COVERAGE_MIN="${DIFF_COVERAGE_MIN:-70}"
 
@@ -66,11 +67,11 @@ DIFF_LOG="$BUILD_DIR/diff-cover.log"
 
 echo "==> Line coverage (gated library surface)"
 set +e
-gcovr -r . \
-    --filter 'src/depth_anything3_inference' \
-    --filter 'src/processing_utils' \
-    --filter 'src/backends/inference_backend' \
-    --filter 'src/backends/onnx_runtime_backend' \
+gcovr -r "$GIT_ROOT" \
+    --filter "$ROOT/src/depth_anything3_inference" \
+    --filter "$ROOT/src/processing_utils" \
+    --filter "$ROOT/src/backends/inference_backend" \
+    --filter "$ROOT/src/backends/onnx_runtime_backend" \
     --xml "$BUILD_DIR/coverage.xml" \
     --txt "$BUILD_DIR/coverage.txt" \
     --print-summary \
@@ -80,9 +81,9 @@ set -e
 cat "$GATED_LOG"
 
 echo "==> Full source coverage report (visibility only)"
-gcovr -r . \
-    --filter 'src/' \
-    --exclude 'src/backends/tensorrt_backend.cpp' \
+gcovr -r "$GIT_ROOT" \
+    --filter "$ROOT/src/" \
+    --exclude "$ROOT/src/backends/tensorrt_backend.cpp" \
     --txt "$BUILD_DIR/coverage-full.txt" \
     --html-details "$BUILD_DIR/coverage-full.html" \
     --print-summary >"$FULL_LOG" 2>&1 || true

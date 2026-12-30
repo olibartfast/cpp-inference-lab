@@ -73,16 +73,16 @@ FoundationStereo depth and benchmark construction details are from NVIDIA Founda
 | FoundationStereo (`23-51-11`) | NVIDIA License (non-commercial) | Optional runtime stereo-depth ONNX / native TensorRT 11 frontend for rectified stereo inputs (external export/weights not bundled) |
 | ONNX Runtime | MIT | Optional C++ runtime inference for switchable depth backends |
 | NVIDIA TensorRT | TensorRT Software License Agreement (NVIDIA; not bundled) | Optional native TensorRT 11 engine backends for the fetched depth libraries (`FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON` in external mode); pre-staged by the user |
-| [olibartfast/depth-anything-v2-cpp-inference](https://github.com/olibartfast/depth-anything-v2-cpp-inference) @ `db01b58` | MIT | Optional FetchContent library for the DA V2 metric ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
-| [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference) @ `d9f8b3f` | MIT | Optional FetchContent library for the DA3 metric ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
-| [olibartfast/foundation-stereo-cpp-inference](https://github.com/olibartfast/foundation-stereo-cpp-inference) @ `fe39e25` | MIT | Optional FetchContent library for the FoundationStereo ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
+| [olibartfast/depth-anything-v2-cpp-inference](https://github.com/olibartfast/cpp-inference-lab/tree/db01b58e06b05e9c30c937b0055331eed7eda5ee) @ `db01b58` | MIT | Optional FetchContent library for the DA V2 metric ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
+| [olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/cpp-inference-lab/tree/d9f8b3fd4fd15372774f555d25fb86ce8bc257c3) @ `d9f8b3f` | MIT | Optional FetchContent library for the DA3 metric ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
+| [olibartfast/foundation-stereo-cpp-inference](https://github.com/olibartfast/cpp-inference-lab/tree/fe39e25d34285d707126f4e6dc130d5b8a4eac06) @ `fe39e25` | MIT | Optional FetchContent library for the FoundationStereo ONNX Runtime or native TensorRT 11 backend (`FOUNDATIONFLOW_USE_EXTERNAL_DEPTH_REPOS=ON`, optionally `FOUNDATIONFLOW_DEPTH_USE_TENSORRT=ON`) |
 
 The runtime depth frontend follows the documented model I/O contracts of
-[olibartfast/depth-anything-3-cpp-inference](https://github.com/olibartfast/depth-anything-3-cpp-inference)
+[Depth Anything 3 in cpp-inference-lab](https://github.com/olibartfast/cpp-inference-lab/tree/main/depth-anything-3)
 and [neuriplo/neuriplo-tasks](https://github.com/neuriplo/neuriplo-tasks/tree/main/include/neuriplo/tasks/depth_estimation)
 without vendoring their code or weights. The opt-in external FetchContent mode fetches fixed
-commits of the three MIT-licensed C++ wrapper repositories above; their `LICENSE` files remain
-in those repositories. Benchmark data sources and optional tools
+commits of the three MIT-licensed C++ wrapper projects above; their `LICENSE` files remain in
+the corresponding project directories in the lab. Benchmark data sources and optional tools
 (FoundationStereo, MegaSaM/TAPIP3D, SAM 2, MuJoCo, Open3D, trimesh, OmegaConf, Abseil) are
 installed separately under their own licenses and are not bundled here. Dataset samples are
 subject to the license of each source dataset.

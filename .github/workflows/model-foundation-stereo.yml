@@ -1,12 +1,24 @@
-name: CI
+name: Foundation-Stereo CI
 
 on:
   push:
-    branches: [main]
+    paths:
+      - 'foundation-stereo/**'
+      - '.github/workflows/model-foundation-stereo.yml'
   pull_request:
+    paths:
+      - 'foundation-stereo/**'
+      - '.github/workflows/model-foundation-stereo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-test:
+    defaults:
+      run:
+        working-directory: foundation-stereo
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

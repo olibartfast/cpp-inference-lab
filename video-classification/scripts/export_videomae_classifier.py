@@ -211,7 +211,7 @@ def _run() -> int:
         "candidate_id": "videomae-base-finetuned-kinetics400",
         "evaluation_mode": "pretrained_classifier",
         "checkpoint": {"id": MODEL_ID, "revision": MODEL_REVISION},
-        "source_code": {"repository": "https://github.com/olibartfast/video-classification-cpp-inference", "revision": git_revision(Path(__file__).resolve().parents[1])},
+        "source_code": {"repository": "https://github.com/olibartfast/cpp-inference-lab", "revision": git_revision(Path(__file__).resolve().parents[1])},
         "processor": {
             "name": "VideoMAEImageProcessor",
             "source": MODEL_ID,

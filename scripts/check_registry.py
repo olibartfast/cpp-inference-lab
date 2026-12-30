@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Check the JSON-compatible YAML model registry and its local evidence links."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+CATEGORIES = ("contract", "correctness", "performance", "integration")
+EMPTY_STATUSES = {"not-recorded", "not-assessed"}
+
+
+def check_registry(root: Path) -> list[str]:
+    errors: list[str] = []
+    registry_path = root / "registry.yaml"
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"registry.yaml: cannot parse JSON-compatible YAML: {exc}"]
+
+    if not isinstance(data, dict):
+        return ["registry.yaml: top-level value must be an object"]
+    if data.get("version") != 1:
+        errors.append("registry.yaml: version must be 1")
+    models = data.get("models")
+    if not isinstance(models, list) or not models:
+        return errors + ["registry.yaml: models must be a non-empty list"]
+
+    registered_paths: set[str] = set()
+    seen_ids: set[str] = set()
+    seen_paths: set[str] = set()
+    for index, model in enumerate(models):
+        label = f"models[{index}]"
+        if not isinstance(model, dict):
+            errors.append(f"{label}: expected an object")
+            continue
+        model_id, rel_dir = model.get("id"), model.get("path")
+        if not isinstance(model_id, str) or not model_id:
+            errors.append(f"{label}: id must be a non-empty string")
+            model_id = label
+        if model_id in seen_ids:
+            errors.append(f"{label}: duplicate id {model_id!r}")
+        seen_ids.add(model_id)
+        if not isinstance(rel_dir, str) or not rel_dir:
+            errors.append(f"{model_id}: path must be a non-empty relative path")
+            rel_dir = ""
+        if rel_dir in seen_paths:
+            errors.append(f"{model_id}: duplicate project path {rel_dir!r}")
+        seen_paths.add(rel_dir)
+        registered_paths.add(rel_dir)
+        project_path = (root / rel_dir).resolve()
+        if Path(rel_dir).is_absolute() or not project_path.is_relative_to(root.resolve()):
+            errors.append(f"{model_id}: project path must stay inside the repository")
+        elif not project_path.is_dir():
+            errors.append(f"{model_id}: project directory does not exist: {rel_dir}")
+        elif not (project_path / "CMakeLists.txt").is_file():
+            errors.append(f"{model_id}: project has no top-level CMakeLists.txt: {rel_dir}")
+        if not isinstance(model.get("task"), str) or not model["task"].strip():
+            errors.append(f"{model_id}: task must be a non-empty string")
+
+        for category in CATEGORIES:
+            entry = model.get(category)
+            if not isinstance(entry, dict):
+                errors.append(f"{model_id}: {category} must have status and evidence")
+                continue
+            status, evidence = entry.get("status"), entry.get("evidence")
+            if not isinstance(status, str) or not status.strip():
+                errors.append(f"{model_id}: {category}.status must be a non-empty string")
+            if not isinstance(evidence, list) or any(not isinstance(item, str) for item in evidence):
+                errors.append(f"{model_id}: {category}.evidence must be a list of paths")
+                continue
+            if not evidence and status not in EMPTY_STATUSES:
+                errors.append(f"{model_id}: {category} needs evidence for status {status!r}")
+            for item in evidence:
+                path = Path(item)
+                resolved = (root / path).resolve()
+                if path.is_absolute() or not resolved.is_relative_to(root.resolve()):
+                    errors.append(f"{model_id}: evidence path escapes repository: {item}")
+                elif not resolved.is_file():
+                    errors.append(f"{model_id}: evidence file does not exist: {item}")
+    for candidate in root.iterdir():
+        if candidate.is_dir() and (candidate / "CMakeLists.txt").is_file():
+            if candidate.name not in registered_paths:
+                errors.append(f"unregistered model directory with CMakeLists.txt: {candidate.name}")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args()
+    errors = check_registry(args.root.resolve())
+    if errors:
+        print("Registry check failed:", file=sys.stderr)
+        for error in errors:
+            print(f"- {error}", file=sys.stderr)
+        return 1
+    count = len(json.loads((args.root / "registry.yaml").read_text(encoding="utf-8"))["models"])
+    print(f"Registry check passed: {count} models and all local evidence links resolve.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -5,7 +5,7 @@
 # this codebase and are covered by clang-tidy and clang-format instead.
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 BUILD_DIR="${BUILD_DIR:-build}"
 LOG="$BUILD_DIR/cppcheck.log"

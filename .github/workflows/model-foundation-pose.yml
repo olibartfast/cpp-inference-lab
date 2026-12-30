@@ -1,12 +1,24 @@
-name: CI
+name: Foundation-Pose CI
 
 on:
   push:
-    branches: [main]
+    paths:
+      - 'foundation-pose/**'
+      - '.github/workflows/model-foundation-pose.yml'
   pull_request:
+    paths:
+      - 'foundation-pose/**'
+      - '.github/workflows/model-foundation-pose.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-test:
+    defaults:
+      run:
+        working-directory: foundation-pose
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

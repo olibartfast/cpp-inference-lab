@@ -1,12 +1,24 @@
-name: CI
+name: Foundation-Flow CI
 
 on:
   push:
-    branches: [main]
+    paths:
+      - 'foundation-flow/**'
+      - '.github/workflows/model-foundation-flow.yml'
   pull_request:
+    paths:
+      - 'foundation-flow/**'
+      - '.github/workflows/model-foundation-flow.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-test:
+    defaults:
+      run:
+        working-directory: foundation-flow
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +48,9 @@ jobs:
         run: python3 -m py_compile reference/*.py scripts/*.py tests/parity/*.py deploy/*.py
 
   depth-frontend-build-test:
+    defaults:
+      run:
+        working-directory: foundation-flow
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,6 +87,9 @@ jobs:
           ctest --test-dir build-depth-external --output-on-failure
 
   engine-build-test:
+    defaults:
+      run:
+        working-directory: foundation-flow
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

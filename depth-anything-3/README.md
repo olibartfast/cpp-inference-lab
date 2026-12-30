@@ -295,8 +295,9 @@ When consumed via `FetchContent`, `DA3_BUILD_APPS`, `DA3_BUILD_TESTS`, and `DA3_
 ```cmake
 include(FetchContent)
 FetchContent_Declare(da3_inference
-    GIT_REPOSITORY https://github.com/olibartfast/depth-anything-3-cpp-inference.git
-    GIT_TAG master # pin to a commit SHA or release tag for reproducible builds
+    GIT_REPOSITORY https://github.com/olibartfast/cpp-inference-lab.git
+    GIT_TAG main  # replace with an immutable tag or commit SHA for reproducible builds
+    SOURCE_SUBDIR depth-anything-3
 )
 set(DA3_ONNXRUNTIME_ROOT "${ONNXRUNTIME_ROOT}" CACHE PATH "" FORCE)
 FetchContent_MakeAvailable(da3_inference)
@@ -623,7 +624,7 @@ docker run --rm -v "$(pwd)/data:/data" da3-onnx /data/model.onnx /data/image.jpg
 
 ## Continuous Integration
 
-GitHub Actions runs `.github/workflows/ci.yml` on pushes and pull requests to `master` (plus manual `workflow_dispatch`). Every job is blocking and rolls up into a fail-closed `Quality Gate` status check.
+GitHub Actions runs the root workflow [`.github/workflows/model-depth-anything-3.yml`](../.github/workflows/model-depth-anything-3.yml) when this project changes (plus manual `workflow_dispatch`). Every job is blocking and rolls up into a fail-closed `Quality Gate` status check.
 
 | Job | What it enforces |
 |-----|------------------|

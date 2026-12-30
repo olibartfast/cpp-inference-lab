@@ -135,6 +135,6 @@ These follow the sibling C++ inference repositories and are confirmed in Wave 0:
 
 - Upstream code: <https://github.com/nvidia-isaac/FoundationFlow>
 - Paper: <https://arxiv.org/abs/2612.02196>
-- Reference scaffold: <https://github.com/olibartfast/foundation-pose-cpp-inference>
-- Reference export/parity patterns: <https://github.com/olibartfast/depth-anything-3-cpp-inference>
+- Reference scaffold: <https://github.com/olibartfast/cpp-inference-lab/tree/main/foundation-pose>
+- Reference export/parity patterns: <https://github.com/olibartfast/cpp-inference-lab/tree/main/depth-anything-3>
 - Harness skill used: `launch-subagents` from <https://github.com/olibartfast/skills>

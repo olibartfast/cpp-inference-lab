@@ -1,7 +1,24 @@
-name: C++ inference
-on: [push, pull_request]
+name: Video-Classification CI
+
+on:
+  push:
+    paths:
+      - 'video-classification/**'
+      - '.github/workflows/model-video-classification.yml'
+  pull_request:
+    paths:
+      - 'video-classification/**'
+      - '.github/workflows/model-video-classification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   cpu:
+    defaults:
+      run:
+        working-directory: video-classification
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -11,6 +28,9 @@ jobs:
       - run: cmake --build --preset release --parallel 2
       - run: ctest --preset release
   core:
+    defaults:
+      run:
+        working-directory: video-classification
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

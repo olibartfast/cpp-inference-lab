@@ -6,10 +6,10 @@ models
 ([`Depth-Anything-V2-Metric-Indoor-Small-hf`](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf),
 [`Depth-Anything-V2-Metric-Outdoor-Small-hf`](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf)).
 This repository intentionally contains only the Depth Anything V2 metric frontend
-(separate from the [DA3 repository](https://github.com/olibartfast/depth-anything-3-cpp-inference)).
+(separate from [Depth Anything 3](../depth-anything-3/)).
 
 The library implements the ONNX contract used by
-[FoundationFlow](https://github.com/olibartfast/foundation-flow-cpp-inference) and
+[FoundationFlow](../foundation-flow/) and
 [neuriplo-tasks](https://github.com/neuriplo/neuriplo-tasks):
 
 - **Input `pixel_values`**: `[1, 3, H, W]` `float32` (batch `1` or dynamic), direct bilinear
@@ -185,8 +185,9 @@ cv::Mat depth_m = model->estimate_depth(frame_bgr);
 ```cmake
 include(FetchContent)
 FetchContent_Declare(depthanythingv2_inference
-    GIT_REPOSITORY https://github.com/olibartfast/depth-anything-v2-cpp-inference.git
-    GIT_TAG main  # pin to a release tag or commit SHA for reproducible builds
+    GIT_REPOSITORY https://github.com/olibartfast/cpp-inference-lab.git
+    GIT_TAG main  # replace with an immutable tag or commit SHA for reproducible builds
+    SOURCE_SUBDIR depth-anything-v2
 )
 FetchContent_MakeAvailable(depthanythingv2_inference)
 

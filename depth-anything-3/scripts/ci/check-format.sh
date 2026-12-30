@@ -10,7 +10,7 @@
 # historical formatting drift.
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 FORMAT_BIN="${CLANG_FORMAT_BINARY:-clang-format-18}"

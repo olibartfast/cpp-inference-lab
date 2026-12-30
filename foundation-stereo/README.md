@@ -211,8 +211,9 @@ commit SHA or tag for reproducible builds:
 ```cmake
 include(FetchContent)
 FetchContent_Declare(foundationstereo_inference
-    GIT_REPOSITORY https://github.com/olibartfast/foundation-stereo-cpp-inference.git
-    GIT_TAG <commit-or-tag>
+    GIT_REPOSITORY https://github.com/olibartfast/cpp-inference-lab.git
+    GIT_TAG main  # replace with an immutable tag or commit SHA for reproducible builds
+    SOURCE_SUBDIR foundation-stereo
 )
 # Optional if ONNXRUNTIME_ROOT is set in the environment or installed under /usr or /usr/local:
 set(FOUNDATIONSTEREO_ONNXRUNTIME_ROOT "/path/to/onnxruntime" CACHE PATH "")

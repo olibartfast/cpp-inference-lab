@@ -1,12 +1,24 @@
-name: CI
+name: Depth-Anything-V2 CI
 
 on:
   push:
-    branches: [main]
+    paths:
+      - 'depth-anything-v2/**'
+      - '.github/workflows/model-depth-anything-v2.yml'
   pull_request:
+    paths:
+      - 'depth-anything-v2/**'
+      - '.github/workflows/model-depth-anything-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-test:
+    defaults:
+      run:
+        working-directory: depth-anything-v2
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

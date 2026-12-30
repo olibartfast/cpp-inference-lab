@@ -86,9 +86,9 @@ disabled. `DepthFrontend` keeps the same public API and behavior while delegatin
 
 | Backend | Fixed commit | Library target |
 |---|---|---|
-| `da2` | `olibartfast/depth-anything-v2-cpp-inference` @ `db01b58` | `depthanythingv2::depth_anything_v2` |
-| `da3` | `olibartfast/depth-anything-3-cpp-inference` @ `d9f8b3f` | `da3::inference` |
-| `foundationstereo` | `olibartfast/foundation-stereo-cpp-inference` @ `fe39e25` | `foundationstereo::foundation_stereo` |
+| `da2` | [`cpp-inference-lab` @ `db01b58`](https://github.com/olibartfast/cpp-inference-lab/tree/db01b58e06b05e9c30c937b0055331eed7eda5ee) | `depthanythingv2::depth_anything_v2` |
+| `da3` | [`cpp-inference-lab` @ `d9f8b3f`](https://github.com/olibartfast/cpp-inference-lab/tree/d9f8b3fd4fd15372774f555d25fb86ce8bc257c3) | `da3::inference` |
+| `foundationstereo` | [`cpp-inference-lab` @ `fe39e25`](https://github.com/olibartfast/cpp-inference-lab/tree/fe39e25d34285d707126f4e6dc130d5b8a4eac06) | `foundationstereo::foundation_stereo` |
 
 For offline/local testing, override any source with
 `FETCHCONTENT_SOURCE_DIR_DA3_INFERENCE`,
@@ -159,7 +159,7 @@ Pass local model paths with `--depth-model`.
 ### Depth Anything V3 (`da3`)
 
 - Export contract: `DA3Metric-Large` (`depth-anything/DA3METRIC-LARGE`, Apache-2.0) exported
-  with the [Depth Anything 3 C++ repo's exporter](https://github.com/olibartfast/depth-anything-3-cpp-inference)
+  with the [Depth Anything 3 C++ export tool](https://github.com/olibartfast/cpp-inference-lab/tree/main/depth-anything-3)
   as a single-input `image` ONNX graph and raw canonical depth output `depth`; the same
   pre/postprocessing contract is implemented by
   [neuriplo-tasks depth_estimation](https://github.com/neuriplo/neuriplo-tasks/tree/main/include/neuriplo/tasks/depth_estimation).

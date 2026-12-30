@@ -28,7 +28,7 @@ This repository uses trunk-based development (TBD): `main` is the single trunk a
    cmake --build build --target run_tests
    pre-commit run --all-files   # clang-format + cppcheck
    ```
-   Run `clang-tidy` where configured and include both disabled and enabled paths when changing flagged behavior. The GitHub Actions workflow (`.github/workflows/ci.yml`) runs configure/build/`ctest` and Python syntax checks, but local verification remains the quality gate; do not bypass failing checks or hooks.
+   Run `clang-tidy` where configured and include both disabled and enabled paths when changing flagged behavior. The [GitHub Actions workflow](../.github/workflows/model-foundation-pose.yml) runs configure/build/`ctest` and Python syntax checks, but local verification remains the quality gate; do not bypass failing checks or hooks.
 
 4. **Re-sync if the branch lives beyond a day.** Bring in the current `origin/main`, resolve conflicts file by file, and rerun affected checks. Do not merge another in-progress branch to pick up its work.
 
