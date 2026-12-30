@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ libopencv-dev libgtest-dev
+
+      - name: Configure (helpers only; no ONNX Runtime download)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DFOUNDATIONSTEREO_WITH_ONNX_RUNTIME=OFF \
+            -DFOUNDATIONSTEREO_WERROR=ON \
+            -DFOUNDATIONSTEREO_BUILD_APPS=OFF
+
+      - name: Build
+        run: cmake --build build -j2
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check Python syntax
+        run: python3 -m py_compile scripts/export_onnx.py
