@@ -4,6 +4,7 @@ The [registry](../registry.yaml) links to recorded results and keeps the open va
 
 | Case study | Next useful check |
 | --- | --- |
+| [CoWTracker2](../case-studies/cowtracker2/) | Resolve the FAIR Noncommercial Research License boundary, choose a bounded short-clip sparse-tracking slice, and prove an export/runtime path for the VGGT-Omega backbone, DPT/ResNet features and point-time refiner before C++ implementation. |
 | [Depth Anything V2](../case-studies/depth-anything-v2/) | Compare C++ preprocessing, graph outputs and final depth to the pinned upstream PyTorch path across more than one input and target shape. The recorded ONNX Runtime and TensorRT comparison is backend parity. |
 | [EdgeCrafter](../case-studies/edgecrafter/) | Add model-free coverage for preprocessing and each output decoder, then compare each task's C++ result to the upstream export on a pinned image. |
 | [FoundationFlow](../case-studies/foundation-flow/) | Independently verify the LibTorch pipeline stage by stage and end to end against the upstream reference, as planned in [Phase 3](../case-studies/foundation-flow/specs/roadmap.md). |

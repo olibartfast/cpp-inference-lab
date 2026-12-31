@@ -3,6 +3,33 @@
   "format": "JSON is valid YAML; this registry uses the Python standard library parser.",
   "models": [
     {
+      "id": "cowtracker2",
+      "path": "case-studies/cowtracker2",
+      "task": "Sparse point tracking and 3D motion-state prediction in video",
+      "correctness": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "performance": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "integration": {
+        "status": "not-assessed",
+        "evidence": []
+      },
+      "contract": {
+        "status": "scoped",
+        "evidence": [
+          "case-studies/cowtracker2/README.md",
+          "case-studies/cowtracker2/specs/2026-12-31-scoping/requirements.md",
+          "case-studies/cowtracker2/specs/2026-12-31-scoping/sources.md",
+          "case-studies/cowtracker2/specs/2026-12-31-scoping/validation.md"
+        ]
+      },
+      "notes": "Tracking-only as of 2026-12-31. Upstream revisions, contract snapshot, unknowns and FAIR Noncommercial Research License constraint are recorded; no C++ implementation, runtime selection, correctness, performance or integration claim exists."
+    },
+    {
       "id": "depth-anything-3",
       "path": "case-studies/depth-anything-3",
       "task": "Monocular and multi-view depth, reconstruction",
