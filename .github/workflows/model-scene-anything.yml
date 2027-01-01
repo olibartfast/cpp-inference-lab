@@ -1,0 +1,34 @@
+name: Scene-Anything CI
+
+on:
+  push:
+    paths:
+      - 'case-studies/scene-anything/**'
+      - '.github/workflows/model-scene-anything.yml'
+  pull_request:
+    paths:
+      - 'case-studies/scene-anything/**'
+      - '.github/workflows/model-scene-anything.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: case-studies/scene-anything
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
+
+      - name: Configure scaffold
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build scaffold
+        run: cmake --build build --parallel 2

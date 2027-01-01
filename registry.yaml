@@ -208,6 +208,33 @@
       "notes": "Tracking-only as of 2026-12-31. Umbrella repo and representative checkpoints are pinned, contract unknowns and the PE/PLM license boundary are recorded; no subfamily or C++ implementation, runtime, correctness, performance or integration claim exists."
     },
     {
+      "id": "scene-anything",
+      "path": "case-studies/scene-anything",
+      "task": "Editable 3D mesh scene reconstruction from a single video",
+      "correctness": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "performance": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "integration": {
+        "status": "not-assessed",
+        "evidence": []
+      },
+      "contract": {
+        "status": "scoped",
+        "evidence": [
+          "case-studies/scene-anything/README.md",
+          "case-studies/scene-anything/specs/2026-12-31-scoping/requirements.md",
+          "case-studies/scene-anything/specs/2026-12-31-scoping/sources.md",
+          "case-studies/scene-anything/specs/2026-12-31-scoping/validation.md"
+        ]
+      },
+      "notes": "Tracking-only as of 2026-12-31. Paper, project page, official project-page repo and available .blend scene metadata are pinned; the agentic multi-model/tool contract, unreleased harness/code, license boundary and contract unknowns are recorded. No bounded slice or C++ implementation, runtime, correctness, performance or integration claim exists."
+    },
+    {
       "id": "video-classification",
       "path": "case-studies/video-classification",
       "task": "Action classification from video clips",
