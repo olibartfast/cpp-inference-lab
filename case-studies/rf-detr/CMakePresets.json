@@ -1,0 +1,112 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Default (Release)",
+      "description": "Release build with ONNX Runtime backend",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "USE_ONNX_RUNTIME": "ON"
+      }
+    },
+    {
+      "name": "debug-sanitizers",
+      "displayName": "Debug with Sanitizers",
+      "description": "Debug build with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "binaryDir": "${sourceDir}/build-san",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "USE_ONNX_RUNTIME": "ON",
+        "SANITIZERS": "ON"
+      }
+    },
+    {
+      "name": "debug-tsan",
+      "displayName": "Debug with ThreadSanitizer",
+      "description": "Debug build with ThreadSanitizer (data-race detection). Mutually exclusive with SANITIZERS and STRICT_UBSAN.",
+      "binaryDir": "${sourceDir}/build-tsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "USE_ONNX_RUNTIME": "ON",
+        "THREAD_SANITIZER": "ON"
+      }
+    },
+    {
+      "name": "debug-strict-ubsan",
+      "displayName": "Debug with Strict UBSan",
+      "description": "Debug build with additional UndefinedBehaviorSanitizer checks. Mutually exclusive with SANITIZERS and THREAD_SANITIZER.",
+      "binaryDir": "${sourceDir}/build-strict-ubsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "USE_ONNX_RUNTIME": "ON",
+        "STRICT_UBSAN": "ON"
+      }
+    },
+    {
+      "name": "debug-valgrind",
+      "displayName": "Debug for Valgrind",
+      "description": "Plain Debug build (no sanitizers) for Valgrind memcheck/profiling. Enables the memcheck/callgrind/massif targets.",
+      "binaryDir": "${sourceDir}/build-valg",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "USE_ONNX_RUNTIME": "ON"
+      }
+    },
+    {
+      "name": "gpu-pipeline",
+      "displayName": "GPU pipeline (TensorRT + CUDA preprocess + CUDA postprocess)",
+      "description": "TensorRT backend with the full GPU pipeline: CUDA kernel + nvJPEG preprocessing and CUDA segmentation postprocessing. Needs nvcc and the CUDA Toolkit's nvJPEG; TensorRT resolves from -DTENSORRT_ROOTDIR or is downloaded by the dependency resolver.",
+      "binaryDir": "${sourceDir}/build-gpu",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "USE_ONNX_RUNTIME": "OFF",
+        "USE_TENSORRT": "ON",
+        "USE_GPU_PIPELINE": "ON",
+        "TENSORRT_ROOTDIR": "$env{TENSORRT_ROOTDIR}"
+      }
+    },
+    {
+      "name": "gpu-pipeline-dali",
+      "displayName": "GPU pipeline (TensorRT + DALI preprocess + CUDA postprocess)",
+      "description": "The gpu-pipeline preset with DALI as the alternative preprocessor. Stage DALI first (./scripts/fetch_dali.sh); override DALI_ROOT/TENSORRT_ROOTDIR if not under ~/dependencies.",
+      "inherits": "gpu-pipeline",
+      "binaryDir": "${sourceDir}/build-gpu-dali",
+      "cacheVariables": {
+        "USE_DALI": "ON",
+        "DALI_ROOT": "$env{HOME}/dependencies/dali"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default"
+    },
+    {
+      "name": "debug-sanitizers",
+      "configurePreset": "debug-sanitizers"
+    },
+    {
+      "name": "debug-tsan",
+      "configurePreset": "debug-tsan"
+    },
+    {
+      "name": "debug-strict-ubsan",
+      "configurePreset": "debug-strict-ubsan"
+    },
+    {
+      "name": "debug-valgrind",
+      "configurePreset": "debug-valgrind"
+    },
+    {
+      "name": "gpu-pipeline",
+      "configurePreset": "gpu-pipeline"
+    },
+    {
+      "name": "gpu-pipeline-dali",
+      "configurePreset": "gpu-pipeline-dali"
+    }
+  ]
+}

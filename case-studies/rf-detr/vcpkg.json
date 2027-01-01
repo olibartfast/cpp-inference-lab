@@ -1,0 +1,5 @@
+{
+  "name": "rfdetr-inference",
+  "version-string": "0.7.3",
+  "dependencies": ["ffmpeg", "sdl2", "gtest"]
+}
