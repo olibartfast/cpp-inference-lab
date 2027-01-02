@@ -4,10 +4,57 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 
 CATEGORIES = ("contract", "correctness", "performance", "integration")
 EMPTY_STATUSES = {"not-recorded", "not-assessed"}
+MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def check_case_study_index(root: Path, models: list[object]) -> list[str]:
+    index_path = root / "specs" / "README.md"
+    try:
+        markdown = index_path.read_text(encoding="utf-8")
+    except OSError:
+        return ["specs/README.md: case-study index does not exist"]
+
+    errors: list[str] = []
+    links: set[Path] = set()
+    for destination in MARKDOWN_LINK.findall(markdown):
+        destination = destination.strip()
+        if destination.startswith(("https://", "http://", "mailto:")):
+            continue
+        local_target = destination.split("#", 1)[0]
+        if not local_target:
+            continue
+        target_path = Path(local_target)
+        resolved = (index_path.parent / target_path).resolve()
+        if target_path.is_absolute() or not resolved.is_relative_to(root.resolve()):
+            errors.append(f"specs/README.md: local link escapes repository: {destination}")
+        elif not resolved.exists():
+            errors.append(f"specs/README.md: local link target does not exist: {destination}")
+        else:
+            links.add(resolved)
+
+    for model in models:
+        if not isinstance(model, dict) or not isinstance(model.get("path"), str):
+            continue
+        project_path = (root / model["path"]).resolve()
+        if not project_path.is_relative_to(root.resolve()) or not project_path.is_dir():
+            continue
+        specs_dir = project_path / "specs"
+        if specs_dir.is_dir():
+            expected = specs_dir.resolve()
+        else:
+            readme = next((project_path / name for name in ("README.md", "Readme.md") if (project_path / name).is_file()), None)
+            if readme is None:
+                errors.append(f"{model.get('id', model['path'])}: no specs/ directory or README.md for case-study index")
+                continue
+            expected = readme.resolve()
+        if expected not in links:
+            errors.append(f"{model.get('id', model['path'])}: missing entry in specs/README.md")
+    return errors
 
 
 def check_registry(root: Path) -> list[str]:
@@ -95,6 +142,7 @@ def check_registry(root: Path) -> list[str]:
     for candidate in root.iterdir():
         if candidate.name != "case-studies" and candidate.is_dir() and (candidate / "CMakeLists.txt").is_file():
             errors.append(f"case study project remains outside case-studies/: {candidate.name}")
+    errors.extend(check_case_study_index(root, models))
     return errors
 
 

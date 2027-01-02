@@ -13,7 +13,10 @@ class RegistryCheckTests(unittest.TestCase):
         root = Path(temp.name)
         (root / "case-studies" / "model").mkdir(parents=True)
         (root / "case-studies" / "model" / "proof.md").write_text("recorded", encoding="utf-8")
+        (root / "case-studies" / "model" / "README.md").write_text("case study", encoding="utf-8")
         (root / "case-studies" / "model" / "CMakeLists.txt").write_text("project(model)", encoding="utf-8")
+        (root / "specs").mkdir()
+        (root / "specs" / "README.md").write_text("[Example](../case-studies/model/README.md)\n", encoding="utf-8")
         registry = {"version": 1, "models": models}
         (root / "registry.yaml").write_text(json.dumps(registry), encoding="utf-8")
         return root
@@ -70,6 +73,40 @@ class RegistryCheckTests(unittest.TestCase):
     def test_evidence_escape_is_reported(self):
         errors = check_registry(self.make_root([self.model(evidence="../outside.md")]))
         self.assertTrue(any("escapes repository" in error for error in errors))
+
+    def test_missing_case_study_index_is_reported(self):
+        root = self.make_root([self.model()])
+        (root / "specs" / "README.md").unlink()
+        errors = check_registry(root)
+        self.assertTrue(any("case-study index does not exist" in error for error in errors))
+
+    def test_missing_index_entry_is_reported(self):
+        root = self.make_root([self.model()])
+        (root / "specs" / "README.md").write_text("# Model index\n", encoding="utf-8")
+        errors = check_registry(root)
+        self.assertTrue(any("missing entry in specs/README.md" in error for error in errors))
+
+    def test_broken_local_index_link_is_reported(self):
+        root = self.make_root([self.model()])
+        (root / "specs" / "README.md").write_text(
+            "[Example](../case-studies/model/README.md) [Broken](../missing.md)\n", encoding="utf-8"
+        )
+        errors = check_registry(root)
+        self.assertTrue(any("local link target does not exist" in error for error in errors))
+
+    def test_index_link_traversal_is_reported(self):
+        root = self.make_root([self.model()])
+        (root / "specs" / "README.md").write_text(
+            "[Example](../case-studies/model/README.md) [Outside](../../outside.md)\n", encoding="utf-8"
+        )
+        errors = check_registry(root)
+        self.assertTrue(any("local link escapes repository" in error for error in errors))
+
+    def test_specs_directory_is_valid_index_target(self):
+        root = self.make_root([self.model()])
+        (root / "case-studies" / "model" / "specs").mkdir()
+        (root / "specs" / "README.md").write_text("[Example](../case-studies/model/specs/)\n", encoding="utf-8")
+        self.assertEqual(check_registry(root), [])
 
 
 if __name__ == "__main__":

@@ -21,21 +21,20 @@ Read these before starting work; this file covers commands, the specs cover inte
 
 `docs/` is for users of the inference application; instructions aimed at whoever (or whatever) *works on* this repository live here in `specs/` and in this file's workflow checklists.
 
-## Workflow
-The loop: pick the next unticked phase in `specs/roadmap.md` → create a short-lived branch from the lab's current `main` → write its spec → implement from `plan.md` → pass `validation.md` and applicable lab CI → update `CHANGELOG.md` → integrate through the lab's branch workflow → tick the phase.
+## RF-DETR workflow
 
-A spec directory under `specs/features/YYYY-MM-DD-<name>/` is **required** for a roadmap phase, a release, an upstream `rfdetr` alignment, or any change touching a path CI cannot execute (`src/gpu/`, `src/backends/tensorrt_backend.cpp`, `src/backends/executorch_backend.cpp`, `deploy/export_executorch.py`). It is **not** required for bug fixes, docs, or dependency bumps with no contract change — those go in `CHANGELOG.md` only. "CHANGELOG only" is about specs, not a mandate to log everything: `CHANGELOG.md` covers this C++ project's own features and fixes and the upstream `rfdetr` releases it tracks, so changes confined to agent tooling (`specs/`, `.claude/`, `.opencode/`, `AGENTS.md` and its pointer files) are recorded in the commit message alone.
+Follow the lab-wide branch, review, and specification levels in the root [Contributing guide](../../CONTRIBUTING.md). Use this case study's [roadmap](specs/roadmap.md) to choose model work and its [feature packet template](../../specs/templates/feature-packet/) when a packet is appropriate.
 
-Four workflows are written down as checklists at the end of this file. Each is plain markdown, usable by hand with any agent:
+RF-DETR-specific requirements add a dated packet under `specs/features/YYYY-MM-DD-<name>/` for every roadmap phase, release, upstream `rfdetr` alignment, and changes touching code paths not exercised by lab CI: `src/gpu/`, `src/backends/tensorrt_backend.cpp`, `src/backends/executorch_backend.cpp`, or `deploy/export_executorch.py`. The `rfdetr-alignment` and `gpu-verify` checklists below contain the model-specific constraints. Code, backend, dependency, and upstream-alignment changes update `CHANGELOG.md`; changes confined to agent instructions and tooling can use the commit message instead.
+
+The model-specific workflows are available as checklists:
 
 | Checklist | Use when |
 |-----------|----------|
-| [feature-spec](#checklist-feature-spec) | Starting a roadmap phase — find it, branch, interview, write the spec triple |
+| [feature-spec](#checklist-feature-spec) | Starting a model roadmap phase or defining RF-DETR work |
 | [rfdetr-alignment](#checklist-rfdetr-alignment) | An upstream `rfdetr` release lands — the standing obligation |
 | [release](#checklist-release) | Coordinating RF-DETR version and release documentation |
 | [gpu-verify](#checklist-gpu-verify) | Verifying TensorRT/DALI/CUDA — the gate CI cannot run |
-
-Use the lab root branch workflow for new work.
 
 ## Backend Selection
 Exactly one backend is compiled in; enabling two is a configure-time error.
@@ -190,101 +189,22 @@ checks listed above.
 - CI compiles the TensorRT backend and the GPU pipeline (`model-rf-detr-gpu.yml`) but cannot run them; ExecuTorch is neither compiled nor run by CI. LiteRT is built and unit-tested on CPU in `model-rf-detr.yml`; real-model parity remains a manual integration gate. Test alternate-backend behaviour manually.
 
 ## Workflow Checklists
-The four workflows from the [Workflow](#workflow) table. Each was a `.claude/skills/<name>/SKILL.md` file; they live here now so every agent and human reads them from the one file.
+These RF-DETR-specific checks supplement the shared repository workflow in the root [Contributing guide](../../CONTRIBUTING.md).
 
 ### Checklist: feature-spec
 
-*Starts a phase of work by finding the next unticked phase in specs/roadmap.md, creating a branch, interviewing the user about scope/decisions/context, and writing specs/features/YYYY-MM-DD-<name>/{requirements,plan,validation}.md. Trigger when the user says "feature spec", "next phase", "start the next roadmap phase".*
+For a roadmap phase or a full-scope RF-DETR change, read `specs/mission.md`, `specs/tech-stack.md`,
+and the relevant section of `specs/roadmap.md`. Also read `specs/gpu-pipeline.md` for changes to
+`src/gpu/` or `data/dali/` because its GPU contract sets RF-DETR's constraints.
 
-#### When a spec is required
-
-**Required** — a roadmap phase, a release, an upstream `rfdetr` alignment, or any change touching a
-path CI cannot execute: `src/gpu/`, `src/backends/tensorrt_backend.cpp`,
-`src/backends/executorch_backend.cpp`, `deploy/export_executorch.py`.
-
-**Not required** — bug fixes, documentation, dependency bumps with no contract change. Those are
-recorded in `CHANGELOG.md` only. Do not manufacture a spec directory for a two-line fix.
-
-#### Workflow
-
-##### 1. Find the next phase
-
-Read `specs/roadmap.md`. The next phase is the **first section whose items are all `[ ]`**. Note
-its number and name — they become the branch name and the spec directory name.
-
-If the user named a specific phase instead, use that one and say which.
-
-##### 2. Create the branch
-
-Branch new RF-DETR work from the lab's current `main` baseline, following the root workflow.
-
-```bash
-git switch main && git pull
-git switch -c feature/phase-<N>-<kebab-name>
-```
-
-##### 3. Interview the user — BEFORE writing any file
-
-Ask exactly **three** grouped questions, in one exchange. Do not write to disk until all three are
-answered.
-
-| Group | What to ask about |
-|-------|-------------------|
-| **Scope** | What is in, what is explicitly out, which files and targets are touched |
-| **Decisions** | The choices that would otherwise be made silently — data format, where a fixture lives, whether a change is allowed to touch `src/`, tolerance values |
-| **Context** | Constraints shaping the work — hardware available for verification, CI limits, related open items, anything upstream |
-
-For a phase whose detail is already fully written in `specs/roadmap.md`, say so and confirm rather
-than re-asking; the interview exists to surface undecided things, not to re-read the roadmap aloud.
-
-##### 4. Read the constitution before drafting
-
-Always: `specs/mission.md`, `specs/tech-stack.md`, and the phase's own roadmap section.
-Additionally, when the phase touches `src/gpu/` or `data/dali/`: `specs/gpu-pipeline.md` — its
-8-rule model contract is the review checklist for anything GPU.
-
-Also read `AGENTS.md` for the exact build, test, lint, and sanitizer commands. Never invent a
-command; quote the one that is written down.
-
-##### 5. Write the spec directory
-
-`specs/features/YYYY-MM-DD-<feature-name>/` using today's date.
-
-**`requirements.md`**
-- *Scope* — an "In" table of deliverables with real paths, and an explicit "Out" list. Name the
-  phase it implements and link back to `specs/roadmap.md`.
-- *Decisions* — each choice with the reason. Where a decision is forced by an architectural
-  commitment in `specs/mission.md`, cite it.
-- *Context* — existing patterns to follow with `path:line` references, constraints carried in from
-  the constitution, and any open question to resolve during implementation.
-
-**`plan.md`**
-- Numbered task groups, each independently implementable, each stating whether it needs a GPU.
-- Sub-tasks numbered continuously across groups, with the file each one creates or edits and the
-  `CMakeLists.txt` line where it must be registered.
-
-**`validation.md`**
-- *Automated — no GPU*: the commands from `AGENTS.md` that must pass on CI.
-- *Automated — with a device*: what only real hardware can prove, with explicit tolerances.
-- *Compile-without-device*: for anything GPU, that the target still builds and the tests report
-  `SKIPPED` rather than `FAILED`.
-- *Manual*: what a human has to look at.
-- *Definition of done*: CHANGELOG updated, roadmap items ticked, and the short-lived branch integrated and deleted through the lab workflow.
-
-Every tolerance must be a number. "Close enough" is not a gate.
-
-#### Constraints
-
-- No new dependency without user approval — `specs/tech-stack.md` owns the pins.
-- Respect the architectural commitments in `specs/mission.md`; in particular, unit tests need no
-  model file, and GPU tests skip rather than fail.
-- Keep the phase independently shippable and the tree building at every step.
-
-#### Closing a phase
-
-When `validation.md` is fully ticked: add one-line bullets to `CHANGELOG.md` under `[Unreleased]` (see
-[Changelog style](#changelog-style)), tick the phase's items in `specs/roadmap.md` and mark the heading
-`(Complete)`, then integrate through the lab's short-lived branch workflow and delete the branch.
+Use the shared [feature packet template](../../specs/templates/feature-packet/) in a dated folder
+under this model's `specs/`. Keep the tree building at each step. Unit tests must remain
+model-free, and GPU tests must skip without a device. Do not add a dependency without user
+approval. `versions.env` owns dependency pins. Every comparison tolerance must be numeric. In
+`validation.md`, separate automated CPU checks, device checks, compile-without-device checks, and
+manual checks when they apply. For completed roadmap phases, update the `CHANGELOG.md`, tick the
+roadmap items, and mark the phase complete after validation. The `rfdetr-alignment` checklist
+specifies the required README and changelog updates for upstream alignment.
 
 ### Checklist: rfdetr-alignment
 
