@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # GPU-accelerated version (requires NVIDIA Docker runtime)
+  optical-flow-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        CUDA_VERSION: "11.8.0"
+        UBUNTU_VERSION: "22.04"
+        OPENCV_VERSION: "4.8.0"
+        TORCH_VERSION: "2.1.0"
+        CUDA_VERSION_SHORT: "cu118"
+    image: optical-flow-estimation:gpu
+    container_name: optical-flow-gpu
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
+    volumes:
+      - ./input:/workspace/input
+      - ./output:/workspace/output
+      - ./models:/workspace/models
+      - ./build:/workspace/optical-flow-estimation/build
+    working_dir: /workspace/optical-flow-estimation
+    stdin_open: true
+    tty: true
+    command: /bin/bash
+
+  # CPU-only version (lightweight, no GPU required)
+  optical-flow-cpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+      args:
+        TORCH_VERSION: "2.1.0"
+    image: optical-flow-estimation:cpu
+    container_name: optical-flow-cpu
+    volumes:
+      - ./input:/workspace/input
+      - ./output:/workspace/output
+      - ./models:/workspace/models
+      - ./build-cpu:/workspace/optical-flow-estimation/build
+    working_dir: /workspace/optical-flow-estimation
+    stdin_open: true
+    tty: true
+    command: /bin/bash
+
+  # Development version (mounts source code for live editing)
+  optical-flow-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+      args:
+        TORCH_VERSION: "2.1.0"
+    image: optical-flow-estimation:dev
+    container_name: optical-flow-dev
+    volumes:
+      - .:/workspace/optical-flow-estimation
+      - ./input:/workspace/input
+      - ./output:/workspace/output
+      - ./models:/workspace/models
+    working_dir: /workspace/optical-flow-estimation
+    stdin_open: true
+    tty: true
+    command: /bin/bash

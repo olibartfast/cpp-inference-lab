@@ -1,4 +1,0 @@
-PyAV
-torch 
-torchvision 
-torchaudio

@@ -1,6 +1,6 @@
-# RAFT Optical Flow case-study migration plan
+# Optical Flow case-study migration plan
 
-1. Import the selected source branch with unsquashed history under `case-studies/raft-optical-flow/`.
+1. Import the selected source branch with unsquashed history under `case-studies/optical-flow/`.
 2. Rename the upstream mixed-case README to the conventional `README.md` and describe the actual
    application scope and current evidence gaps.
 3. Make the Torch CMake package path configurable, keeping the prior `$HOME/libtorch` fallback.

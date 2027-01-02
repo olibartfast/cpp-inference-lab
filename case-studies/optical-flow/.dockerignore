@@ -1,0 +1,49 @@
+# Build directories
+build/
+build-*/
+.cmake/
+CMakeFiles/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Git
+.git/
+.gitignore
+
+# Documentation (large)
+docs/images/
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.avi
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+
+# Models (too large for build context)
+*.pt
+*.pth
+*.onnx
+*.torchscript
+
+# Output files
+output*.avi
+output*.jpg
+output*.png
+*.csv
+
+# OS
+.DS_Store
+Thumbs.db

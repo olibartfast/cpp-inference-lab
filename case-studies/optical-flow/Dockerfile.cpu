@@ -1,0 +1,50 @@
+# Lightweight CPU-only Dockerfile for Optical Flow Estimation
+# Use this if you don't have a GPU or want faster builds
+
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    git \
+    wget \
+    unzip \
+    pkg-config \
+    libopencv-dev \
+    python3-opencv \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+# Download and install LibTorch (CPU version)
+ARG TORCH_VERSION=2.1.0
+
+RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-cxx11-abi-shared-with-deps-${TORCH_VERSION}%2Bcpu.zip && \
+    unzip libtorch-cxx11-abi-shared-with-deps-${TORCH_VERSION}+cpu.zip -d /opt && \
+    rm libtorch-cxx11-abi-shared-with-deps-${TORCH_VERSION}+cpu.zip && \
+    ln -s /opt/libtorch /root/libtorch
+
+# Set environment variables
+ENV Torch_DIR=/root/libtorch/share/cmake/Torch
+ENV LD_LIBRARY_PATH=/root/libtorch/lib:$LD_LIBRARY_PATH
+
+# Copy project files
+COPY . /workspace/optical-flow-estimation
+
+# Set working directory
+WORKDIR /workspace/optical-flow-estimation
+
+# Create build directory and build the project
+RUN mkdir -p build && cd build && \
+    cmake .. && \
+    cmake --build . -j$(nproc)
+
+# Create directories for input/output
+RUN mkdir -p /workspace/input /workspace/output /workspace/models
+
+# Default command
+CMD ["/bin/bash"]

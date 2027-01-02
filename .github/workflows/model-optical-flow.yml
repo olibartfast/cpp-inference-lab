@@ -1,14 +1,14 @@
-name: RAFT Optical Flow CPU Build
+name: Optical Flow CPU Build
 
 on:
   push:
     paths:
-      - 'case-studies/raft-optical-flow/**'
-      - '.github/workflows/model-raft-optical-flow.yml'
+      - 'case-studies/optical-flow/**'
+      - '.github/workflows/model-optical-flow.yml'
   pull_request:
     paths:
-      - 'case-studies/raft-optical-flow/**'
-      - '.github/workflows/model-raft-optical-flow.yml'
+      - 'case-studies/optical-flow/**'
+      - '.github/workflows/model-optical-flow.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: case-studies/raft-optical-flow
+        working-directory: case-studies/optical-flow
     steps:
       - uses: actions/checkout@v7
 

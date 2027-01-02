@@ -214,9 +214,9 @@
       "notes": "The migration packet records a CPU build and unit test on the lab commit. Other tests, parity and performance measurements are historical evidence from source project revisions."
     },
     {
-      "id": "raft-optical-flow",
-      "path": "case-studies/raft-optical-flow",
-      "task": "Dense optical flow between image pairs",
+      "id": "optical-flow",
+      "path": "case-studies/optical-flow",
+      "task": "Dense and sparse optical flow between image pairs or video frames",
       "correctness": {
         "status": "not-recorded",
         "evidence": []
@@ -232,10 +232,10 @@
       "contract": {
         "status": "documented",
         "evidence": [
-          "case-studies/raft-optical-flow/README.md"
+          "case-studies/optical-flow/README.md"
         ]
       },
-      "notes": "The main application loads a TorchScript RAFT model with LibTorch. A separate TensorRT application exists. The source project records no automated tests, parity results or performance measurements."
+      "notes": "The framework uses strategy/factory classes for a TorchScript Optical Flow model with LibTorch and classical OpenCV algorithms. A separate TensorRT application exists. The source project records no automated tests, parity results or performance measurements."
     },
     {
       "id": "video-classification",

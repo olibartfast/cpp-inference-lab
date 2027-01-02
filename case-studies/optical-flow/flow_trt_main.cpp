@@ -53,7 +53,7 @@ cv::Mat makeColorwheel() {
         colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255 * i / BM, 0, 255);
     for (int i = 0; i < MR; ++i, ++col)
         colorwheel.at<cv::Vec3b>(col) = cv::Vec3b(255, 0, 255 - 255 * i / MR);
-    
+
     return colorwheel;
 }
 
@@ -62,10 +62,10 @@ cv::Mat makeColorwheel() {
 cv::Mat visualizeFlow(const float* flow_data, int height, int width) {
     // flow_data is in CHW format: [2, H, W]
     // Channel 0: U (horizontal flow), Channel 1: V (vertical flow)
-    
+
     cv::Mat u(height, width, CV_32F);
     cv::Mat v(height, width, CV_32F);
-    
+
     int channel_size = height * width;
     std::memcpy(u.data, flow_data, channel_size * sizeof(float));
     std::memcpy(v.data, flow_data + channel_size, channel_size * sizeof(float));
@@ -75,15 +75,15 @@ cv::Mat visualizeFlow(const float* flow_data, int height, int width) {
 
     double mag_max;
     cv::minMaxLoc(magnitude, nullptr, &mag_max);
-    
+
     std::cout << "Flow magnitude - max: " << mag_max << std::endl;
-    
+
     if (mag_max > 0) {
         magnitude /= mag_max;
     }
 
     angle *= (1.0 / (2 * CV_PI));
-    
+
     // Wrap angle to [0, 1]
     for (int i = 0; i < height; ++i) {
         for (int j = 0; j < width; ++j) {
@@ -132,14 +132,14 @@ void preprocessImage(const cv::Mat& image, float* buffer, int height, int width)
     cv::Mat resized, float_img;
     cv::resize(image, resized, cv::Size(width, height));
     resized.convertTo(float_img, CV_32F, 1.0 / 255.0);
-    
+
     // Normalize: (x - 0.5) / 0.5
     float_img = (float_img - 0.5) / 0.5;
 
     // Convert HWC to CHW format
     std::vector<cv::Mat> channels(3);
     cv::split(float_img, channels);
-    
+
     int channel_size = height * width;
     for (int c = 0; c < 3; ++c) {
         std::memcpy(buffer + c * channel_size, channels[c].data, channel_size * sizeof(float));
@@ -171,7 +171,7 @@ std::unique_ptr<nvinfer1::ICudaEngine> loadEngine(const std::string& engine_path
     std::unique_ptr<nvinfer1::ICudaEngine> engine{
         runtime->deserializeCudaEngine(engine_data.data(), size)
     };
-    
+
     if (!engine) {
         std::cerr << "Error: Failed to deserialize engine" << std::endl;
         return nullptr;
@@ -190,7 +190,7 @@ void printEngineInfo(nvinfer1::ICudaEngine* engine) {
         const char* name = engine->getIOTensorName(i);
         nvinfer1::TensorIOMode mode = engine->getTensorIOMode(name);
         nvinfer1::Dims dims = engine->getTensorShape(name);
-        
+
         std::cout << "\nTensor " << i << ":" << std::endl;
         std::cout << "  Name: " << name << std::endl;
         std::cout << "  Mode: " << (mode == nvinfer1::TensorIOMode::kINPUT ? "INPUT" : "OUTPUT") << std::endl;
@@ -205,12 +205,12 @@ void printEngineInfo(nvinfer1::ICudaEngine* engine) {
 }
 
 // Process two images and generate optical flow
-bool processImages(nvinfer1::ICudaEngine* engine, 
-                   const cv::Mat& img1, 
+bool processImages(nvinfer1::ICudaEngine* engine,
+                   const cv::Mat& img1,
                    const cv::Mat& img2,
                    cv::Mat& flow_output,
                    double& inference_time) {
-    
+
     // Create execution context
     std::unique_ptr<nvinfer1::IExecutionContext> context{engine->createExecutionContext()};
     if (!context) {
@@ -226,7 +226,7 @@ bool processImages(nvinfer1::ICudaEngine* engine,
     for (int32_t i = 0; i < engine->getNbIOTensors(); i++) {
         const char* name = engine->getIOTensorName(i);
         nvinfer1::TensorIOMode mode = engine->getTensorIOMode(name);
-        
+
         if (mode == nvinfer1::TensorIOMode::kINPUT) {
             if (!input1_name) input1_name = name;
             else input2_name = name;
@@ -262,10 +262,10 @@ bool processImages(nvinfer1::ICudaEngine* engine,
         runtime_dims.d[1] = 3;      // channels
         runtime_dims.d[2] = 520;    // height
         runtime_dims.d[3] = 960;    // width
-        
+
         context->setInputShape(input1_name, runtime_dims);
         context->setInputShape(input2_name, runtime_dims);
-        
+
         input_dims = runtime_dims;
         output_dims = context->getTensorShape(output_name);
     }
@@ -281,7 +281,7 @@ bool processImages(nvinfer1::ICudaEngine* engine,
     int channels = input_dims.d[1];
     int height = input_dims.d[2];
     int width = input_dims.d[3];
-    
+
     size_t input_size = batch * channels * height * width * sizeof(float);
 
     // Parse output dimensions - detect NCHW vs NHWC format
@@ -298,7 +298,7 @@ bool processImages(nvinfer1::ICudaEngine* engine,
 
     if (output_dims.nbDims == 4) {
         out_batch = output_dims.d[0];
-        
+
         // Detect format: NCHW has channels=2 in position 1, NHWC has it in position 3
         if (output_dims.d[1] == 2 || output_dims.d[1] < 10) {
             // NCHW format: [batch, channels, height, width]
@@ -335,11 +335,11 @@ bool processImages(nvinfer1::ICudaEngine* engine,
     // Allocate and preprocess host memory
     std::vector<float> h_input1(channels * height * width);
     std::vector<float> h_input2(channels * height * width);
-    
+
     cv::Mat img1_rgb, img2_rgb;
     cv::cvtColor(img1, img1_rgb, cv::COLOR_BGR2RGB);
     cv::cvtColor(img2, img2_rgb, cv::COLOR_BGR2RGB);
-    
+
     preprocessImage(img1_rgb, h_input1.data(), height, width);
     preprocessImage(img2_rgb, h_input2.data(), height, width);
 
@@ -361,7 +361,7 @@ bool processImages(nvinfer1::ICudaEngine* engine,
     bool success = context->enqueueV3(stream);
     CUDA_CHECK(cudaStreamSynchronize(stream));
     auto end = std::chrono::high_resolution_clock::now();
-    
+
     inference_time = std::chrono::duration<double>(end - start).count();
 
     if (!success) {
@@ -379,7 +379,7 @@ bool processImages(nvinfer1::ICudaEngine* engine,
 
     // Convert to CHW format if needed for visualization
     std::vector<float> flow_chw;
-    
+
     if (is_nchw) {
         // Already in CHW format [2, H, W]
         std::cout << "Output already in CHW format, using directly" << std::endl;
@@ -388,7 +388,7 @@ bool processImages(nvinfer1::ICudaEngine* engine,
         // Convert from NHWC [H, W, 2] to CHW [2, H, W]
         std::cout << "Converting NHWC to CHW format..." << std::endl;
         flow_chw.resize(out_channels * out_height * out_width);
-        
+
         for (int h = 0; h < out_height; h++) {
             for (int w = 0; w < out_width; w++) {
                 for (int c = 0; c < out_channels; c++) {
@@ -396,7 +396,7 @@ bool processImages(nvinfer1::ICudaEngine* engine,
                     int nhwc_idx = (h * out_width + w) * out_channels + c;
                     // CHW index: [c, h, w]
                     int chw_idx = c * (out_height * out_width) + h * out_width + w;
-                    
+
                     flow_chw[chw_idx] = h_output[nhwc_idx];
                 }
             }
@@ -470,7 +470,7 @@ int main(int argc, char** argv) {
                                  cv::Size(frame_width * 2, frame_height));
 
         cv::Mat frame, prev_frame;
-        
+
         while (cap.read(frame)) {
             if (prev_frame.empty()) {
                 prev_frame = frame.clone();
@@ -482,7 +482,7 @@ int main(int argc, char** argv) {
 
             cv::Mat flow_output;
             double inference_time;
-            
+
             if (!processImages(engine.get(), prev_frame, frame, flow_output, inference_time)) {
                 std::cerr << "Error processing frame " << frame_count << std::endl;
                 break;

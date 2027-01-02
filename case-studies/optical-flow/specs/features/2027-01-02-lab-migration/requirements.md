@@ -1,8 +1,8 @@
-# RAFT Optical Flow case-study migration requirements
+# Optical Flow case-study migration requirements
 
 ## Scope
 
-Place the RAFT optical-flow C++ project under `case-studies/raft-optical-flow/`, retain its
+Place the optical-flow C++ project under `case-studies/optical-flow/`, retain its
 source history and existing assets, and make its current CPU build discoverable and usable from
 the lab. Keep correctness, task accuracy, and performance claims pending until a reproducible
 reference comparison exists.
@@ -22,7 +22,7 @@ reference comparison exists.
 - Source repository: `olibartfast/optical-flow-estimation`
 - Imported branch: `refs/remotes/origin/master`
 - Imported source commit: `36d3fafacf3528c07ccad6a299c1f1d8e441ace6`
-- Method: unsquashed Git subtree import at `case-studies/raft-optical-flow/`
+- Method: unsquashed Git subtree import (initial path was `case-studies/raft-optical-flow/`, later renamed to `case-studies/optical-flow/`)
 - The C++ application loads TorchScript through LibTorch, reads either a video or two images,
   computes a dense flow prediction, and renders a colorized flow image or video.
 - The upstream documentation names LibTorch 2.5.1. The source does not pin the compiler, complete
