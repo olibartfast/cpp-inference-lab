@@ -1,5 +1,14 @@
 # AGENTS.md
 
+## Repository placement
+
+This project is maintained as `case-studies/rf-detr/` inside `cpp-inference-lab`. Read the lab
+root `AGENTS.md` for branch, shared CI, registry, and evidence rules. Run the model's CMake,
+test, and lint commands from this directory. The old `master`/`develop` Git-flow directions and
+per-project GitHub Actions references below describe the former standalone repository and do not
+apply to this checkout. RF-DETR-specific release tags and changelog entries are historical; a
+future release workflow must be defined with the lab's shared branch and tag conventions.
+
 ## Project Specs
 
 Project release baseline: **v0.7.3**; `VERSION`, `vcpkg.json`, and the README badge agree.
@@ -28,7 +37,7 @@ Four workflows are written down as checklists at the end of this file. Each is p
 | [release](#checklist-release) | Cutting a git-flow release |
 | [gpu-verify](#checklist-gpu-verify) | Verifying TensorRT/DALI/CUDA — the gate CI cannot run |
 
-Git-flow: branch from `develop`, never from `master`.
+Use the lab root branch workflow for new work.
 
 ## Backend Selection
 Exactly one backend is compiled in; enabling two is a configure-time error.
@@ -103,7 +112,7 @@ hardcode a version anywhere else.
 - `-DDEPS_DEBUG=ON` logs which handler resolved each dependency
 
 ## Code Quality
-- **Mandatory pre-commit / pre-push gate:** before every `git commit` and again before every `git push`, run the cppcheck and lint commands below (clang-format check, clang-tidy, cppcheck — the same checks as the `lint.yml` jobs) and fix every finding. Do not commit or push while any of them fails. If a tool is not installed or cannot run on the current machine, record it as `UNRUN` with the exact reason in the commit message or PR description, never as passing. `pre-commit run --all-files` covers clang-format and cppcheck but **not** clang-tidy, so it does not satisfy this rule on its own.
+- For RF-DETR C++ changes, run the cppcheck and lint commands below before committing and again before pushing. If a tool is unavailable, record it as `UNRUN` with the exact reason in the commit message or PR description. Docs-only changes do not need these C++ checks.
 - Version pin sync: `./scripts/check_version_sync.sh`
 - Format check: `find include src apps tests tools -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror`
 - Format apply: `find include src apps tests tools -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i`
@@ -166,8 +175,8 @@ Requires a plain Debug build (no sanitizers — ASan/TSan conflict with Valgrind
 - Optional suppressions file: `valgrind.supp` at repo root is picked up automatically if present.
 
 ## Pre-commit
-- Install: `pip install pre-commit && pre-commit install`
-- Run all: `pre-commit run --all-files`
+Shared pre-commit hooks are installed and run from the lab root. They do not replace the RF-DETR
+checks listed above.
 
 ## Usage
 - Detection: `./build/inference_app model.onnx image.jpg coco-labels-91.txt`
@@ -209,11 +218,11 @@ If the user named a specific phase instead, use that one and say which.
 
 ##### 2. Create the branch
 
-Git-flow: branch from `develop`, never from `master`.
+Branch new RF-DETR work from the lab's current `main` baseline, following the root workflow.
 
 ```bash
-git checkout develop && git pull
-git checkout -b feature/phase-<N>-<kebab-name>
+git switch main && git pull
+git switch -c feature/phase-<N>-<kebab-name>
 ```
 
 ##### 3. Interview the user — BEFORE writing any file
@@ -436,10 +445,13 @@ From `AGENTS.md`. Every box is mandatory:
 - Reasoning, measurements and verification records go in `specs/features/<dir>/`; commit messages
   carry the per-file detail.
 
-#### Step 5 — Cut it
+#### Step 5 — Legacy standalone release procedure
 
-Git-flow. Confirm with the user before pushing or tagging — these are outward-facing and hard to
-undo.
+This procedure described releases from the former standalone repository. Do not use it to release
+the case study from the lab. Define a shared release and tag plan before making a release here.
+The original commands below are retained as historical context.
+
+The former standalone release flow was:
 
 ```bash
 git checkout develop && git pull

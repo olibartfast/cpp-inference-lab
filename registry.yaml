@@ -181,6 +181,36 @@
       }
     },
     {
+      "id": "rf-detr",
+      "path": "case-studies/rf-detr",
+      "task": "Object detection, instance segmentation and keypoint inference",
+      "correctness": {
+        "status": "recorded",
+        "evidence": [
+          "case-studies/rf-detr/specs/features/2026-12-27-release-v0.7.3/validation.md",
+          "case-studies/rf-detr/specs/features/2027-01-02-lab-migration/validation.md"
+        ]
+      },
+      "performance": {
+        "status": "recorded",
+        "evidence": [
+          "case-studies/rf-detr/specs/features/2026-12-26-jetson-gpu-verification/validation.md",
+          "case-studies/rf-detr/specs/features/2026-12-26-optiplex-cpu-backends/validation.md"
+        ]
+      },
+      "integration": {
+        "status": "not-assessed",
+        "evidence": []
+      },
+      "contract": {
+        "status": "documented",
+        "evidence": [
+          "case-studies/rf-detr/README.md"
+        ]
+      },
+      "notes": "The migration packet records a CPU build and unit test on the lab commit. Other tests, parity and performance measurements are historical evidence from source project revisions."
+    },
+    {
       "id": "video-classification",
       "path": "case-studies/video-classification",
       "task": "Action classification from video clips",

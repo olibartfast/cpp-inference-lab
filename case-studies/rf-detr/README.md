@@ -8,6 +8,9 @@
 Object detection, instance segmentation, and keypoint inference with the
 [RF-DETR](https://github.com/roboflow/rf-detr) model, in C++20.
 
+This project is maintained in the [C++ Inference Lab](../../README.md), where its build,
+validation evidence, and integration status are tracked alongside other model case studies.
+
 Point it at a model, an image or a video, and a labels file — it writes back an annotated
 file. Images and videos both work out of the box; video runs through a multi-threaded,
 zero-copy pipeline.
@@ -285,7 +288,8 @@ Integration tests need a real model in the format the compiled-in backend accept
 Valgrind and benchmarks have their own build directories. All of it is in
 **[docs/development.md](docs/development.md)**.
 
-Three GitHub Actions workflows run on every push/PR to `master` and `develop`:
+The upstream repository's workflows and their original trigger details are preserved in Git
+history. Current checks run through the C++ Inference Lab workflows.
 
 | Workflow | File | What it does |
 |----------|------|-------------|

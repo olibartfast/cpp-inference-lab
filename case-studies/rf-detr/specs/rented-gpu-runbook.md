@@ -126,8 +126,8 @@ tarball at configure time. You only need the CUDA toolkit, for `nvcc` and `compu
 #!/usr/bin/env bash
 set -euxo pipefail
 
-git clone https://github.com/olibartfast/rf-detr-cpp-inference.git ~/rfdetr_inference
-cd ~/rfdetr_inference && git checkout develop
+git clone https://github.com/olibartfast/cpp-inference-lab.git ~/cpp-inference-lab
+cd ~/cpp-inference-lab/case-studies/rf-detr
 source scripts/versions.sh   # CUDA_VERSION
 
 wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
