@@ -58,7 +58,8 @@
       "contract": {
         "status": "documented",
         "evidence": [
-          "case-studies/depth-anything-v2/README.md"
+          "case-studies/depth-anything-v2/README.md",
+          "case-studies/depth-anything-v2/specs/2027-01-02-inference-contract/requirements.md"
         ]
       }
     },
@@ -84,7 +85,8 @@
       "contract": {
         "status": "documented",
         "evidence": [
-          "case-studies/edgecrafter/README.md"
+          "case-studies/edgecrafter/README.md",
+          "case-studies/edgecrafter/specs/2027-01-02-inference-contract/requirements.md"
         ]
       }
     },
@@ -176,7 +178,8 @@
       "contract": {
         "status": "documented",
         "evidence": [
-          "case-studies/foundation-stereo/README.md"
+          "case-studies/foundation-stereo/README.md",
+          "case-studies/foundation-stereo/specs/2027-01-02-inference-contract/requirements.md"
         ]
       }
     },

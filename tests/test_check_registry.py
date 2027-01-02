@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
@@ -15,8 +16,10 @@ class RegistryCheckTests(unittest.TestCase):
         (root / "case-studies" / "model" / "proof.md").write_text("recorded", encoding="utf-8")
         (root / "case-studies" / "model" / "README.md").write_text("case study", encoding="utf-8")
         (root / "case-studies" / "model" / "CMakeLists.txt").write_text("project(model)", encoding="utf-8")
-        (root / "specs").mkdir()
-        (root / "specs" / "README.md").write_text("[Example](../case-studies/model/README.md)\n", encoding="utf-8")
+        (root / "case-studies" / "model" / "specs").mkdir()
+        (root / "case-studies" / "model" / "specs" / "contract.md").write_text(
+            "# Contract\n\nThe model accepts one RGB image.\n", encoding="utf-8"
+        )
         registry = {"version": 1, "models": models}
         (root / "registry.yaml").write_text(json.dumps(registry), encoding="utf-8")
         return root
@@ -74,39 +77,53 @@ class RegistryCheckTests(unittest.TestCase):
         errors = check_registry(self.make_root([self.model(evidence="../outside.md")]))
         self.assertTrue(any("escapes repository" in error for error in errors))
 
-    def test_missing_case_study_index_is_reported(self):
+    def test_missing_specs_directory_is_reported(self):
         root = self.make_root([self.model()])
-        (root / "specs" / "README.md").unlink()
+        (root / "case-studies" / "model" / "specs" / "contract.md").unlink()
+        (root / "case-studies" / "model" / "specs").rmdir()
         errors = check_registry(root)
-        self.assertTrue(any("case-study index does not exist" in error for error in errors))
+        self.assertTrue(any("specs/ directory does not exist" in error for error in errors))
 
-    def test_missing_index_entry_is_reported(self):
+    def test_readme_only_specs_directory_is_reported(self):
         root = self.make_root([self.model()])
-        (root / "specs" / "README.md").write_text("# Model index\n", encoding="utf-8")
+        specs_dir = root / "case-studies" / "model" / "specs"
+        (specs_dir / "contract.md").unlink()
+        (specs_dir / "README.md").write_text("# Index\n", encoding="utf-8")
         errors = check_registry(root)
-        self.assertTrue(any("missing entry in specs/README.md" in error for error in errors))
+        self.assertTrue(any("non-README Markdown file with content beyond headings" in error for error in errors))
 
-    def test_broken_local_index_link_is_reported(self):
+    def test_empty_specification_is_reported(self):
         root = self.make_root([self.model()])
-        (root / "specs" / "README.md").write_text(
-            "[Example](../case-studies/model/README.md) [Broken](../missing.md)\n", encoding="utf-8"
-        )
+        (root / "case-studies" / "model" / "specs" / "contract.md").write_text("# Empty\n  \n", encoding="utf-8")
         errors = check_registry(root)
-        self.assertTrue(any("local link target does not exist" in error for error in errors))
+        self.assertTrue(any("non-README Markdown file with content beyond headings" in error for error in errors))
 
-    def test_index_link_traversal_is_reported(self):
+    def test_substantive_specification_passes(self):
         root = self.make_root([self.model()])
-        (root / "specs" / "README.md").write_text(
-            "[Example](../case-studies/model/README.md) [Outside](../../outside.md)\n", encoding="utf-8"
-        )
-        errors = check_registry(root)
-        self.assertTrue(any("local link escapes repository" in error for error in errors))
-
-    def test_specs_directory_is_valid_index_target(self):
-        root = self.make_root([self.model()])
-        (root / "case-studies" / "model" / "specs").mkdir()
-        (root / "specs" / "README.md").write_text("[Example](../case-studies/model/specs/)\n", encoding="utf-8")
         self.assertEqual(check_registry(root), [])
+
+    def test_specs_symlink_escape_is_reported(self):
+        root = self.make_root([self.model()])
+        specs_dir = root / "case-studies" / "model" / "specs"
+        outside = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, outside)
+        (specs_dir / "contract.md").unlink()
+        specs_dir.rmdir()
+        specs_dir.symlink_to(outside, target_is_directory=True)
+        errors = check_registry(root)
+        self.assertTrue(any("specs/ directory escapes project directory" in error for error in errors))
+
+    def test_specs_symlink_to_sibling_project_is_reported(self):
+        root = self.make_root([self.model()])
+        sibling = root / "case-studies" / "other" / "specs"
+        sibling.mkdir(parents=True)
+        (sibling / "contract.md").write_text("# Contract\n\nSibling content.\n", encoding="utf-8")
+        specs_dir = root / "case-studies" / "model" / "specs"
+        (specs_dir / "contract.md").unlink()
+        specs_dir.rmdir()
+        specs_dir.symlink_to(sibling, target_is_directory=True)
+        errors = check_registry(root)
+        self.assertTrue(any("specs/ directory escapes project directory" in error for error in errors))
 
 
 if __name__ == "__main__":

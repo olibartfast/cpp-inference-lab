@@ -6,7 +6,7 @@ Keep each case study self-contained under `case-studies/<name>/`. Before changin
 
 Use the root Git hook configuration for shared hooks. Install with `pre-commit install` from the repository root. The ordinary `pre-commit run` checks staged files and may rewrite formatting. The optional `pre-commit run --all-files` checks the full tree and may rewrite files outside the current change. The hooks are scoped to EdgeCrafter and FoundationPose. Follow the other case studies' own formatting and lint instructions.
 
-The root `specs/` and `workflows/` directories own lab-wide specifications and procedures. Each case study owns its technical contract, plans, tests, and validation evidence in its local `specs/`, `docs/`, `tests/`, or `evidence/` layout. The [case-study specification index](specs/README.md) points to the local source of truth without copying project statuses or evidence. Store durable validation records and generated comparison summaries with the owning case study, then link each registry claim to its supporting file. Keep transient build outputs and user data out of Git.
+The root `specs/` and `workflows/` directories own lab-wide specifications and procedures. Each registered case study must keep a local `specs/` directory with at least one substantive Markdown document beyond a README. Put model-specific contracts and plans there. Validation records and generated comparison summaries can use the owning case study's established `specs/`, `docs/`, `tests/`, or `evidence/` layout. Link each registry claim to its supporting file. Keep transient build outputs and user data out of Git.
 
 ## Match the documentation to the change
 
@@ -41,7 +41,7 @@ ctest --test-dir build --output-on-failure
 1. Add the self-contained project under `case-studies/<name>/` with a top-level `CMakeLists.txt` and a README that states supported build and runtime paths.
 2. Add a registry entry with the project path, task, contract, correctness, performance and integration status. Link each recorded claim to checked-in evidence.
 3. Add a root workflow with path filters and a model-local working directory. Keep that project's supported commands authoritative.
-4. Update the root catalog, evidence roadmap, and [specification index](specs/README.md). Keep measurements tied to their inputs, revision, runtime and hardware.
+4. Update the root catalog and evidence roadmap. Keep measurements tied to their inputs, revision, runtime and hardware.
 5. Run the registry checker and unit tests, then run the case study checks that apply to the change.
 
 Keep checkpoints, generated engines and user datasets out of Git unless the project has a specific reason to track them. For meaningful model or backend contract changes, add a dated requirements, plan and validation packet. Historical results remain scoped to the commits and environments that produced them.
