@@ -238,6 +238,33 @@
       "notes": "The main application loads a TorchScript RAFT model with LibTorch. A separate TensorRT application exists. The source project records no automated tests, parity results or performance measurements."
     },
     {
+      "id": "sam3d",
+      "path": "case-studies/sam3d",
+      "task": "Single-image 3D object reconstruction and human mesh recovery",
+      "correctness": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "performance": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "integration": {
+        "status": "not-assessed",
+        "evidence": []
+      },
+      "contract": {
+        "status": "scoped",
+        "evidence": [
+          "case-studies/sam3d/README.md",
+          "case-studies/sam3d/specs/2027-01-02-scoping/requirements.md",
+          "case-studies/sam3d/specs/2027-01-02-scoping/sources.md",
+          "case-studies/sam3d/specs/2027-01-02-scoping/validation.md"
+        ]
+      },
+      "notes": "Tracking-only as of 2027-01-02. Covers the SAM 3D Objects and SAM 3D Body model pair. Upstream revisions, gated checkpoint metadata, contract snapshots and SAM License/access boundary are recorded; no subfamily, C++ implementation, runtime selection, correctness, performance or integration claim exists."
+    },
+    {
       "id": "video-classification",
       "path": "case-studies/video-classification",
       "task": "Action classification from video clips",
