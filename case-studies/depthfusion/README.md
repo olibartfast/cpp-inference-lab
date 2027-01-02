@@ -1,0 +1,77 @@
+# DepthFusion C++ Inference
+
+**Tracking status (2027-01-02): scoped only.** This case study is open and tracked, but no variant, C++ inference implementation, runtime selection, correctness result or performance measurement has been selected or validated.
+
+DepthFusion is the official implementation of *DepthFusion: Depth-Aware Hybrid Feature Fusion for LiDAR-Camera 3D Object Detection* (Mingqian Ji, Jian Yang, Shanshan Zhang, Nanjing University of Science and Technology; [arXiv:2505.07398](https://arxiv.org/abs/2505.07398)). It performs 10-class 3D object detection on nuScenes from a six-camera ring, a LiDAR keyframe and up to 10 LiDAR sweeps. The repository is an MMDetection3D 1.0.0rc4 / BEVDet-derived fork with custom sparse/dense fusion heads and depth-guided view transformation, and releases Light, Base and Large configs with checkpoints linked from Google Drive.
+
+From the lab root, enter this project before running its commands with `cd case-studies/depthfusion`.
+
+## Pinned upstream sources
+
+Pinned on 2027-01-02. These are reference revisions and external claims for this case study, not locally validated artifacts.
+
+| Source | Revision | Role |
+| --- | --- | --- |
+| [Mingqj/DepthFusion](https://github.com/Mingqj/DepthFusion) | [`07ecbd638c2e533e20da26a3cefff2615d4e7488`](https://github.com/Mingqj/DepthFusion/tree/07ecbd638c2e533e20da26a3cefff2615d4e7488) (2025-05-13; `main` is the only observed branch and no tags were observed) | Upstream model, configs, data preparation scripts, Docker environment, deployment helpers and license. |
+| [DepthFusion paper](https://arxiv.org/abs/2505.07398) | arXiv:2505.07398 | Method and task context only; paper metrics are upstream claims, not lab results. |
+| [DepthFusion-Light checkpoint](https://drive.google.com/file/d/1tLPTtFenoG6ubWuVmqJFsBJBXMAFfUjp/view) | Google Drive file ID `1tLPTtFenoG6ubWuVmqJFsBJBXMAFfUjp` | Public checkpoint link from the upstream README for the ResNet18 config. |
+| [DepthFusion-Base checkpoint](https://drive.google.com/file/d/1DLxeJmnL9jLbAjbHzYHEJADUv9PX1Tjz/view) | Google Drive file ID `1DLxeJmnL9jLbAjbHzYHEJADUv9PX1Tjz` | Public checkpoint link from the upstream README for the ResNet50 config. |
+| [DepthFusion-Large checkpoint](https://drive.google.com/file/d/1Nw4Fp78uVPG1wGwaKhGk133pXifal6vH/view) | Google Drive file ID `1Nw4Fp78uVPG1wGwaKhGk133pXifal6vH` | Public checkpoint link from the upstream README for the Swin-Tiny config. |
+
+The repository's 203-line `LICENSE` is Apache-2.0 with an "Copyright 2018-2019 Open-MMLab" header, and `setup.py` declares `Apache License 2.0`. **Asset boundary:** the repository does not state separate license terms for the Google Drive checkpoints, and no checkpoint was downloaded, sized or hashed. The nuScenes dataset is an external dataset with its own terms; no dataset is bundled or tracked. The repository also contains code inherited from MMDetection3D, BEVDet, CenterPoint, BEVDepth, Lift-Splat-Shoot, BEVFusion and other projects; their notices were not individually audited. This case study makes no legal determination for checkpoint redistribution, dataset use or product integration.
+
+## Upstream variants and claims
+
+| Variant | Config file | Backbone / image size | Head | Upstream README mAP / NDS / latency / FPS | Checkpoint |
+| --- | --- | --- | --- | --- | --- |
+| DepthFusion-Light | [`configs/depthfusion/depthfusion-light.py`](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/configs/depthfusion/depthfusion-light.py) | ResNet18, 256 × 704 | `DepthFusionTinyHead` | 69.8 / 73.3 / 72.4 ms / 13.8 | Google Drive link above |
+| DepthFusion-Base | [`configs/depthfusion/depthfusion-base.py`](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/configs/depthfusion/depthfusion-base.py) | ResNet50, 320 × 800 | `DepthFusionTinyHead` | 71.2 / 74.0 / 114.9 ms / 8.7 | Google Drive link above |
+| DepthFusion-Large | [`configs/depthfusion/depthfusion-large.py`](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/configs/depthfusion/depthfusion-large.py) | Swin-Tiny, 384 × 1056 | `DepthFusionLargeHead` | 72.3 / 74.4 / 175.4 ms / 5.7 | Google Drive link above |
+
+The README table links `depthfusion-tiny.py` for Light, which is not present (the file is `depthfusion-light.py`), and its commands spell the paths `depthfuison-*` with a leading slash. The mAP/NDS/latency/FPS numbers are upstream README context; the hardware, batch size, precision and timing method are not stated there.
+
+## Contract snapshot
+
+These facts come from the pinned repository source, README, configs, Dockerfile and requirements. They have not been verified by a local checkpoint run, dataset preparation or C++ implementation.
+
+### Inputs and preprocessing
+
+- **Task/data:** nuScenes `v1.0-trainval` 10-class 3D detection (`car`, `truck`, `construction_vehicle`, `bus`, `trailer`, `barrier`, `motorcycle`, `bicycle`, `pedestrian`, `traffic_cone`). `tools/create_data_bevdet.py` builds `bevdetv3-nuscenes` info pickles and a ground-truth database; it has hard-coded `/opt/data/private/...` paths and its `vis.py` consumer expects a different `full-bevdetv3-nuscenes_infos_*.pkl` filename.
+- **LiDAR input:** 5-dimension nuScenes points (`load_dim=5`, `use_dim=[0,1,2,3,4]`) from the keyframe plus up to 10 sweeps (`sweeps_num=10`, `pad_empty_sweeps=True`, `remove_close=True`). `LoadPointsFromMultiSweeps` transforms sweeps to the keyframe LiDAR frame and overwrites dimension 4 with the sweep timestamp delta (0 for the keyframe). `ToEgo` transforms points into the `CAM_FRONT` ego frame. `BEVAug` is the identity in the test pipeline.
+- **Point depth map (`gt_depth`):** `PointToMultiViewDepthFusion` projects points into each camera at full image resolution (`downsample=1`), filters pixels in bounds and camera depth in `[1.0, 60.0)` from `grid_config['depth'] = [1.0, 60.0, 0.5]`, and keeps the nearest projected point per pixel (sorted by pixel rank plus `depth / 100`). The test pipeline includes this depth map in `Collect3D`, and `DepthFusion.simple_test` passes `gt_depth[0]` as `depth_from_lidar` to the view transformer; it is a required input, not an optional branch.
+- **Camera input:** `data_config['cams']` lists the six nuScenes ring cameras (`CAM_FRONT_LEFT`, `CAM_FRONT`, `CAM_FRONT_RIGHT`, `CAM_BACK_LEFT`, `CAM_BACK`, `CAM_BACK_RIGHT`) and `Ncams=5`. Source `PrepareImageInputs.choose_cams()` samples five cameras only while training; the test path returns all six listed cameras. Each camera contributes an image plus `sensor2ego` 4×4, `ego2global` 4×4, `cam_intrinsic` 3×3, `post_rot` 3×3, `post_trans` 3 and a 4×4 BEV augmentation matrix (`bda`, identity at test) in a 7-element `img_inputs` tuple.
+- **Image preprocessing:** `PrepareImageInputs(is_train=False, opencv_pp=True)` computes test resize `input_width / source_width + resize_test` with `resize_test = 0.04`, resizes both dimensions with `int(...)`, center-crops horizontally and bottom-crops vertically to the configured `input_size`, and applies the composed affine with `cv2.warpAffine(..., INTER_LINEAR)`. Images are loaded with PIL and normalized by `mmlabNormalize` using means `[123.675, 116.28, 103.53]`, standard deviations `[58.395, 57.12, 57.375]` and `to_rgb=True` on the `[0,255]` scale. The exact channel ordering produced by the PIL→OpenCV→`imnormalize` call sequence needs verification against a pinned upstream run.
+- **LiDAR voxelization:** `point_cloud_range = [-54, -54, -3, 54, 54, 5]`, `voxel_size = [0.075, 0.075, 0.2]`, `max_num_points = 10`, `max_voxels = (120000, 160000)` (the SPConv voxelizer selects the second value in eval mode), and sparse shape `[41, 1440, 1440]`. Voxelization uses `spconv.pytorch.utils.PointToVoxel`.
+- **BEV geometry:** `grid_config` x/y `[-54, 54]` with `0.6` steps, z `[-3, 5]` with step `8`, and depth `[1.0, 60.0]` with `0.5` step define a 180×180 BEV grid and 118 depth bins; the image branch downsamples by 8. The head source also hard-codes 180×180 views.
+
+### Model and outputs
+
+- **Image branch:** ResNet18 or ResNet50 (`out_indices=(1,2,3)`) with `CustomFPN` for Light/Base, or `mmdet.SwinTransformer` Tiny with `GeneralizedLSSFPN` for Large; 128-channel image features are consumed by `LSSViewTransformer` with `with_depth_from_lidar=True`. The view transformer encodes the 1-channel LiDAR depth map through `lidar_input_net`, concatenates it with image features, predicts a 118-bin depth distribution (softmax) plus 32-channel transform features through `depth_net`, and lifts/splats to a 32-channel 180×180 BEV image feature using the custom CUDA `bev_pool_v2` extension.
+- **LiDAR branch:** `HardSimpleVFE` (5 features) → spconv `SparseEncoder` → `SECOND` backbone → `SECONDFPN` dense BEV feature (512 input channels to the head).
+- **Fusion head:** `DepthFusionTinyHead` (Light/Base) or `DepthFusionLargeHead` (Large), both extending `TransFusionHead`. They run a dense heatmap-driven fusion stage with `DeformableAttention2D`, then a sparse proposal/refinement stage with `DeformableAttention1D`, distance-matrix priors, class embeddings and bilinear image-feature sampling from 3D points. `num_proposals=200`, `num_classes=10`, `nms_kernel_size=3`. The Large head differs from Tiny in removing `down_lc1`/`heatmap_attention_head` and changing the distance-prior threshold factor from 0.9 to 0.2. The head contains hard-coded `.cuda()` calls and hard-coded 180×180 reshapes.
+- **Raw outputs:** prediction dictionaries include `center`, `height`, `dim`, `rot`, `vel`, `heatmap`, `query_heatmap_score`, `dense_heatmap`, `dense_heatmap_sparse` and first-stage counterparts (`center0`, `height0`, `dim0`, `rot0`, `vel0`, `heatmap0`).
+- **Decoded detection output:** `TransFusionBBoxCoder.decode` converts heatmap/regression heads to 3D boxes in LiDAR coordinates with 9 values `[x, y, z, dx, dy, dz, yaw, vx, vy]` (subtracting `dz/2` to convert predicted gravity-center height to bottom-center height), scores and integer labels. `get_bboxes` filters by `post_center_range = [-61.2, -61.2, -10, 61.2, 61.2, 10]`; the config's `score_threshold=0.0`, `nms_type=None`, `max_num=500` and `nms_thr=0.1` are not applied as NMS in the head's decode/get_bboxes path. `NuScenesDataset.format_results` converts detections to nuScenes `results_nusc.json` submissions; evaluation uses nuScenes mAP/NDS (with a hard-coded dataset root in `_evaluate_single`).
+
+### Runtime and export boundary
+
+- **Pinned upstream environment:** Docker `nvcr.io/nvidia/tensorrt:22.07-py3`, CUDA 11.3, Python 3.8, PyTorch 1.10.0, torchvision 0.11.0 in the Dockerfile (the README instead lists `torchvision 0.10.0+rocm4.1`), mmcv-full 1.5.3, mmdet 2.25.1, mmsegmentation 0.25.0, local mmdet3d 1.0.0rc4, onnxruntime-gpu 1.8.1, ppl.cv 0.7.0, an unpinned `HuangJunJie2017/mmdeploy` fork, `spconv`, `pycuda` and `nuscenes-devkit`. `pip install -e .` compiles the custom CUDA extension `bev_pool_v2_ext` (`src/bev_pool.cpp`, `src/bev_pool_cuda.cu`).
+- **GPU assumptions and hard-coded paths:** the voxelizer defaults to `torch.device("cuda")`, the head calls `.cuda()`, and `mmdet3d/apis/inference.py` warns that CPU is not supported. Data loaders/configs and `create_data_bevdet.py` contain hard-coded `/opt/data/private/...` and `/opt/data/common/...` paths and fallback filename rewrites.
+- **Export / TensorRT status:** no DepthFusion ONNX or TensorRT engine path is demonstrated in the repository. `tools/convert_bevdet_to_TRT.py` is inherited from BEVDet deployment: it appends `TRT` to the config model type (there is no `DepthFusionTRT` class), asserts a 128×128×1 grid whereas this model uses 180×180×1, calls a `BEVDetTRT`-style path that omits the LiDAR depth input and Head specifics, and requires the `bev_pool_v2` TensorRT plugin from the mmdeploy fork. `tools/analysis_tools/benchmark_trt.py` likewise assumes a BEVDet task-head output layout. No exported graph boundary or backend compatibility is proven.
+- **Tests and repository hygiene:** no `tests/` suite or upstream CI was observed; only an inline CUDA-only `test_bev_pool_v2()` helper exists in `mmdet3d/ops/bev_pool_v2/bev_pool.py`. The upstream tree tracks `__pycache__/*.pyc` files and a prebuilt `cpython-38-x86_64-linux-gnu.so` BEV pool extension. Configs define `num_proposals_test` (300 for Light/Base, 400 for Large), but `tools/test.py` applies it only when `cfg.model.type == 'DAL'`, not for `DepthFusion`.
+
+## Unknowns and exclusions
+
+- No checkpoint, nuScenes dataset, upstream environment run, fixture, tensor hash or output comparison exists. Checkpoint format/size/checksum and separate checkpoint terms were not verified; Google Drive links are the only artifacts referenced. No reference fixture (images, points, calibration, depth maps, raw outputs) has been frozen.
+- No variant or bounded slice is selected. A natural first slice is one depth-guided nuScenes frame with the Light config and a pinned checkpoint, but selecting a variant, dataset split, terms review and fixture scope requires a new dated packet.
+- No export/runtime boundary is proven for the custom CUDA BEV pool, spconv sparse voxelization/convolution, multi-view geometry, LiDAR-depth projection, deformable attention or the hard-coded CUDA/180×180 head blocks. Native C++ execution, LibTorch C++, ONNX Runtime or TensorRT (and any graph splitting or custom kernels) remain undecided.
+- No numerical parity tolerance, task-quality threshold (nuScenes mAP/NDS), target GPU, memory budget, precision (FP32/FP16) or latency definition exists. Upstream README mAP/NDS/latency/FPS values do not state hardware, batch, precision or warm-up method and are not lab evidence.
+- Dataset and checkpoint terms, inherited third-party code notices, the exact channel order of the source preprocessing chain, the hard-coded `num_proposals_test` behavior and CPU/GPU portability remain unresolved.
+- `CMakeLists.txt` is an empty configure scaffold only. There are no C++ targets, tests, C++ export scripts or runtime assets yet.
+
+The next gate is to resolve checkpoint and nuScenes terms, select one variant and one bounded nuScenes frame, freeze a reproducible upstream reference fixture, and prove an export/runtime boundary (including sparse voxelization, LiDAR-depth BEV pooling and the DepthFusion head) before implementing C++ inference. See the [roadmap](specs/roadmap.md) and the [scoping packet](specs/2027-01-02-scoping/requirements.md).
+
+## Upstream references
+
+- [Mingqj/DepthFusion @ 07ecbd63](https://github.com/Mingqj/DepthFusion/tree/07ecbd638c2e533e20da26a3cefff2615d4e7488) · [README](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/README.md) · [Dockerfile](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/docker/Dockerfile) · [LICENSE](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/LICENSE)
+- Light/Base/Large configs: [light](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/configs/depthfusion/depthfusion-light.py) · [base](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/configs/depthfusion/depthfusion-base.py) · [large](https://github.com/Mingqj/DepthFusion/blob/07ecbd638c2e533e20da26a3cefff2615d4e7488/configs/depthfusion/depthfusion-large.py)
+- [DepthFusion paper (arXiv:2505.07398)](https://arxiv.org/abs/2505.07398) · [Pin and source log](specs/2027-01-02-scoping/sources.md)

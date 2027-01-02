@@ -1,0 +1,18 @@
+# Sources — DepthFusion case-study scoping
+
+Accessed 2027-01-02. These pinned sources establish the tracking snapshot only. Upstream code, checkpoint links, paper and dataset references are external resources, not local validation results.
+
+| Topic | Pinned source | What was used |
+| --- | --- | --- |
+| Upstream repository, configs, pipeline, model and license | [Mingqj/DepthFusion @ 07ecbd63](https://github.com/Mingqj/DepthFusion/tree/07ecbd638c2e533e20da26a3cefff2615d4e7488) | `README.md`, `LICENSE`, `setup.py`, `docker/Dockerfile`, `requirements*.txt`, `configs/depthfusion/{depthfusion-light,depthfusion-base,depthfusion-large}.py`, `configs/_base_/datasets/nus-3d.py`, `tools/{test,create_data_bevdet}.py`, `tools/convert_bevdet_to_TRT.py`, `tools/analysis_tools/{vis,benchmark_trt}.py`, `mmdet3d/models/detectors/depthfusion.py`, `mmdet3d/models/dense_heads/{depthfusion_tiny_head,depthfusion_large_head,transfusion_head}.py`, `mmdet3d/models/necks/{lss_fpn,swin_neck}.py`, `mmdet3d/models/necks/view_transformer.py`, `mmdet3d/models/middle_encoders/sparse_encoder.py`, `mmdet3d/models/utils/spconv_voxelize.py`, `mmdet3d/datasets/nuscenes_dataset.py`, `mmdet3d/datasets/pipelines/{loading,transforms_3d,formating}.py`, `mmdet3d/ops/{cross_attention_1d,cross_attention_2d}.py`, `mmdet3d/ops/bev_pool_v2/*`, `mmdet3d/core/bbox/coders/transfusion_bbox_coder.py`. Used for variants, preprocessing, LiDAR depth projection, voxelization/BEV geometry, architecture, outputs, runtime prerequisites and export boundary. |
+| Paper and task context | [arXiv:2505.07398](https://arxiv.org/abs/2505.07398) | Depth-aware hybrid feature fusion for LiDAR-camera 3D object detection; paper context only, no paper metric was treated as lab evidence. |
+| DepthFusion-Light checkpoint link | [Google Drive `1tLPTtFenoG6ubWuVmqJFsBJBXMAFfUjp`](https://drive.google.com/file/d/1tLPTtFenoG6ubWuVmqJFsBJBXMAFfUjp/view) | Public link from upstream README. Read-only HTTP HEAD followed the Drive redirect and returned HTML `200` without file size or hash; no checkpoint was downloaded. |
+| DepthFusion-Base checkpoint link | [Google Drive `1DLxeJmnL9jLbAjbHzYHEJADUv9PX1Tjz`](https://drive.google.com/file/d/1DLxeJmnL9jLbAjbHzYHEJADUv9PX1Tjz/view) | Public link from upstream README. Read-only HTTP HEAD followed the Drive redirect and returned HTML `200` without file size or hash; no checkpoint was downloaded. |
+| DepthFusion-Large checkpoint link | [Google Drive `1Nw4Fp78uVPG1wGwaKhGk133pXifal6vH`](https://drive.google.com/file/d/1Nw4Fp78uVPG1wGwaKhGk133pXifal6vH/view) | Public link from upstream README. Read-only HTTP HEAD followed the Drive redirect and returned HTML `200` without file size or hash; no checkpoint was downloaded. |
+| nuScenes data preparation context | Upstream `tools/create_data_bevdet.py`, `tools/data_converter/nuscenes_converter.py` and configs at `07ecbd63` | Script expectations, generated pickle names, `ann_infos` construction, sweep/camera metadata, hard-coded absolute paths and dataset split assumptions. No nuScenes data was downloaded. |
+
+## Limits
+
+- Source inspection used a read-only checkout of the pinned GitHub revision plus HTTP HEAD checks of the linked Google Drive pages; no upstream repository, checkpoint dataset or asset was vendored into the lab.
+- Checkpoint names, sizes, formats and SHA-256 hashes are unknown because the Drive pages did not expose them and no download was attempted.
+- The upstream Docker environment, README claims (mAP/NDS/latency/FPS), dependency versions and inherited third-party code are upstream context, not measured or audited lab results.

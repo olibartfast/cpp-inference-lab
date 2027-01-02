@@ -3,6 +3,33 @@
   "format": "JSON is valid YAML; this registry uses the Python standard library parser.",
   "models": [
     {
+      "id": "bevfusion",
+      "path": "case-studies/bevfusion",
+      "task": "LiDAR-camera 3D object detection and BEV map segmentation",
+      "correctness": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "performance": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "integration": {
+        "status": "not-assessed",
+        "evidence": []
+      },
+      "contract": {
+        "status": "scoped",
+        "evidence": [
+          "case-studies/bevfusion/README.md",
+          "case-studies/bevfusion/specs/2027-01-02-scoping/requirements.md",
+          "case-studies/bevfusion/specs/2027-01-02-scoping/sources.md",
+          "case-studies/bevfusion/specs/2027-01-02-scoping/validation.md"
+        ]
+      },
+      "notes": "Tracking-only as of 2027-01-02. Covers archived upstream BEVFusion nuScenes detection and BEV map-segmentation camera/LiDAR/fusion configs. Upstream revision, contract snapshot, custom CUDA/spconv/export boundary and unknowns are recorded; no task or variant selection, C++ implementation, runtime selection, correctness, performance or integration claim exists."
+    },
+    {
       "id": "depth-anything-3",
       "path": "case-studies/depth-anything-3",
       "task": "Monocular and multi-view depth, reconstruction",
@@ -62,6 +89,33 @@
           "case-studies/depth-anything-v2/specs/2027-01-02-inference-contract/requirements.md"
         ]
       }
+    },
+    {
+      "id": "depthfusion",
+      "path": "case-studies/depthfusion",
+      "task": "LiDAR-camera 3D object detection",
+      "correctness": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "performance": {
+        "status": "not-recorded",
+        "evidence": []
+      },
+      "integration": {
+        "status": "not-assessed",
+        "evidence": []
+      },
+      "contract": {
+        "status": "scoped",
+        "evidence": [
+          "case-studies/depthfusion/README.md",
+          "case-studies/depthfusion/specs/2027-01-02-scoping/requirements.md",
+          "case-studies/depthfusion/specs/2027-01-02-scoping/sources.md",
+          "case-studies/depthfusion/specs/2027-01-02-scoping/validation.md"
+        ]
+      },
+      "notes": "Tracking-only as of 2027-01-02. Covers DepthFusion Light, Base and Large nuScenes configs. Upstream revision, contract snapshot, CUDA/spconv/TensorRT boundary and unknowns are recorded; no variant selection, C++ implementation, runtime selection, correctness, performance or integration claim exists."
     },
     {
       "id": "edgecrafter",
