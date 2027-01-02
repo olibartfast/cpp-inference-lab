@@ -537,7 +537,7 @@ The video driver's own knobs live in `VideoPipelineConfig` (`include/rfdetr/vide
 
 ## CI Coverage and Its Limits
 
-`ci.yml` also stages LiteRT and builds its CPU backend with strict warnings, then runs model-free
+The lab's `model-rf-detr.yml` workflow also stages LiteRT and builds its CPU backend with strict warnings, then runs model-free
 unit tests. Real-model parity is manual: generate reference tensors with
 `tests/integration/generate_litert_reference.py MODEL.tflite OUTPUT_DIR`, then set
 `RFDETR_LITERT_MODEL` and `RFDETR_LITERT_REFERENCE` when running
@@ -546,16 +546,17 @@ float against the Python interpreter, repeats inference, and checks failed/succe
 
 | Workflow | File | What it does |
 |----------|------|-------------|
-| **C++ Lint & Build** | `lint.yml` | Version sync, Dockerfile shared blocks, format check, clang-tidy (any finding fails), cppcheck, build with `-DWERROR=ON` |
-| **Build & Test** | `ci.yml` | Build with benchmarks, run unit tests, run benchmarks, run unit tests under ASan+UBSan |
-| **GPU Backend Compile** | `gpu-compile.yml` | Compiles the TensorRT backend and the GPU halves with `-DWERROR=ON` against TensorRT 11 headers: TensorRT alone, each GPU preprocessor (CUDA, DALI), CUDA postprocessing, and both full pipelines; also checks the two preprocessors are rejected together |
-| **Dependency Modes** | `deps-modes.yml` | `workflow_dispatch` only; matrix over apt / conan / vcpkg |
+| **C++ Lint & Build** | `model-rf-detr-lint.yml` | Version sync, Dockerfile shared blocks, format check, clang-tidy (any finding fails), cppcheck, build with `-DWERROR=ON` |
+| **Build & Test** | `model-rf-detr.yml` | Build with benchmarks, run unit tests, run benchmarks, run unit tests under ASan+UBSan |
+| **GPU Backend Compile** | `model-rf-detr-gpu.yml` | Compiles the TensorRT backend and GPU halves with `-DWERROR=ON` against TensorRT 11 headers and checks invalid preprocessor combinations |
+| **Dependency Modes** | `model-rf-detr-deps.yml` | `workflow_dispatch` only; matrix over apt / conan / vcpkg |
 
-All three push/PR workflows trigger on `master` and `develop`.
+The current model checks are configured in the lab root `.github/workflows/model-rf-detr*.yml`
+files and run from `case-studies/rf-detr/` on the lab's short-lived branches targeting `main`.
 
 **What CI cannot do**, and what that means for you:
 
-- `gpu-compile.yml` runs on GPU-less runners, so it compiles but never links or executes. It
+- `model-rf-detr-gpu.yml` runs on GPU-less runners, so it compiles but never links or executes. It
   stages headers-only TensorRT and DALI prefixes with `scripts/ci/stage_gpu_headers.sh` — the
   full TensorRT tarball is 6.2 GB and the DALI wheel 380 MB, against ~130 KB of TensorRT header
   debs and a few MB of DALI headers — and builds only the `rfdetr_inference_lib` static target.

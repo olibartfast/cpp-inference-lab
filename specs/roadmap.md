@@ -9,6 +9,7 @@ The [registry](../registry.yaml) links to recorded results and keeps the open va
 | [FoundationFlow](../case-studies/foundation-flow/) | Independently verify the LibTorch pipeline stage by stage and end to end against the upstream reference, as planned in [Phase 3](../case-studies/foundation-flow/specs/roadmap.md). |
 | [FoundationPose](../case-studies/foundation-pose/) | Measure the full 240-hypothesis registration profile on target hardware. The recorded 9.2 FPS result covers tracking at two refinement iterations. |
 | [FoundationStereo](../case-studies/foundation-stereo/) | Compare C++ disparity and depth to the pinned upstream PyTorch path on more than one stereo pair. Record camera calibration and units with each pair. |
+| [RAFT Optical Flow](../case-studies/raft-optical-flow/) | Pin one TorchScript model and image pair, then compare the C++ flow output against the upstream RAFT reference before recording task accuracy or latency. |
 | [RF-DETR](../case-studies/rf-detr/) | Re-run selected backend parity and hardware checks at a migrated lab revision. Existing GPU, parity and performance evidence is scoped to source project commits. |
 | [Video classification](../case-studies/video-classification/) | Keep parity scoped to the recorded one-clip check. Evaluate HMDB accuracy and complete artifact provenance before candidate admission. |
 

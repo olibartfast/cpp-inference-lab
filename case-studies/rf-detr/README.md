@@ -293,9 +293,9 @@ history. Current checks run through the C++ Inference Lab workflows.
 
 | Workflow | File | What it does |
 |----------|------|-------------|
-| **C++ Lint & Build** | `lint.yml` | Version sync, format check, clang-tidy (any finding fails), cppcheck, build with `-DWERROR=ON` |
-| **Build & Test** | `ci.yml` | Build with benchmarks, run unit tests, run benchmarks, run unit tests under ASan+UBSan |
-| **GPU Backend Compile** | `gpu-compile.yml` | Compiles the TensorRT backend and the GPU halves with `-DWERROR=ON` against TensorRT 11 headers: TensorRT alone, each GPU preprocessor (CUDA, DALI), CUDA postprocessing, and both full pipelines; also checks the two preprocessors are rejected together |
+| **C++ Lint & Build** | `model-rf-detr-lint.yml` | Version sync, format check, clang-tidy (any finding fails), cppcheck, build with `-DWERROR=ON` |
+| **Build & Test** | `model-rf-detr.yml` | Build with benchmarks, run unit tests, run benchmarks, run unit tests under ASan+UBSan |
+| **GPU Backend Compile** | `model-rf-detr-gpu.yml` | Compiles TensorRT and GPU pipeline paths with `-DWERROR=ON` against TensorRT 11 headers, including invalid preprocessor combination checks |
 
 CI compiles the GPU paths but cannot execute them — see
 [CI coverage and its limits](docs/advanced-usage.md#ci-coverage-and-its-limits).

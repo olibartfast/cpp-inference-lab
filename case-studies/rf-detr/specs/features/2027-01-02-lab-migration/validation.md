@@ -17,12 +17,15 @@
 | Unit tests | `ctest --test-dir build-migration --output-on-failure -R UnitTests` | PASS; 1/1 CTest target passed (123 GoogleTest cases) |
 | Version sync | `./scripts/check_version_sync.sh` from `case-studies/rf-detr/` | PASS; all version and dependency pins agree |
 | Dockerfile shared blocks | `./scripts/check_dockerfile_parity.sh` from `case-studies/rf-detr/` | PASS; five shared blocks agree across four backend Dockerfiles |
+| Lab registry | `python3 scripts/check_registry.py` from repository root | PASS; all 9 model entries and evidence links passed |
+| Lab tests | `python3 -m unittest discover -s tests -v` from repository root | PASS; 8/8 tests passed |
+| Whitespace/error check | `git diff --check` from repository root | PASS |
 
 The build reused the ONNX Runtime package from the sibling source checkout and fetched the
 project's GoogleTest dependency during configure. CMake emitted upstream GoogleTest minimum-version
 deprecation warnings. These checks cover one ONNX Runtime CPU build configuration with OpenCV media
-I/O. Integration tests, alternate backends, GPU execution, the lab registry check, and root CI
-remain pending integration checks.
+I/O. Integration tests, alternate backends, and GPU execution remain unrun. Hosted GitHub Actions
+have not run for this branch.
 
 ## Scope limits
 

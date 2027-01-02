@@ -9,12 +9,12 @@ Two loaders read that file:
 | Loader | Consumers |
 |--------|-----------|
 | `cmake/versions.cmake` | Included by `CMakeLists.txt` before `cmake/deps/Deps.cmake`, so every `cmake/deps/packages/*.cmake` interpolates the values. Each pin is a `CACHE STRING`, so `-DTENSORRT_VERSION=…` overrides it. Editing `versions.env` in an **existing** build tree updates the cache on reconfigure — an INTERNAL stamp per pin distinguishes "still the file default" from "overridden with `-D`", so no build directory wipe is needed and no `-D` is clobbered |
-| `scripts/versions.sh` | `source`d by `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `scripts/ci/stage_gpu_headers.sh`, `scripts/run_gate.sh` (for the `environment.txt` provenance record), `scripts/export_trt.sh`, and `gpu-compile.yml` (to derive the CUDA apt coordinates). Never clobbers a value already in the environment, so `TRITON_IMAGE=… ./scripts/fetch_dali.sh` still works |
+| `scripts/versions.sh` | `source`d by `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `scripts/ci/stage_gpu_headers.sh`, `scripts/run_gate.sh` (for the `environment.txt` provenance record), `scripts/export_trt.sh`, and the lab `model-rf-detr-gpu.yml` workflow (to derive the CUDA apt coordinates). Never clobbers a value already in the environment, so `TRITON_IMAGE=… ./scripts/fetch_dali.sh` still works |
 
 Five formats cannot read a file — the backend Dockerfiles' `ARG` defaults, `conanfile.txt`,
 `deploy/requirements.txt`, the argparse defaults in `deploy/export_*.py`, and the two version
 tables in `README.md` (the only prose allowed to state a pinned value). They restate the values,
-and `scripts/check_version_sync.sh` (the `Version Sync` job in `lint.yml`) fails the build when a
+and `scripts/check_version_sync.sh` (the Version Sync job in the lab `model-rf-detr-lint.yml`) fails the build when a
 restatement drifts. Run it after editing `versions.env`.
 
 | Layer | Choice | Version | Notes |
@@ -111,18 +111,18 @@ These are enforced at configure time or by the runtime — not style preferences
 - `USE_CUDA_PREPROCESS`, `USE_DALI` and `USE_CUDA_POSTPROCESS` require the TensorRT backend. Any of them with ONNX Runtime is a `FATAL_ERROR`.
 - `USE_CUDA_PREPROCESS` and `USE_DALI` are alternative GPU preprocessors. Both together is a `FATAL_ERROR`.
 - `--gpu-postprocess` additionally requires `--segmentation`.
-- **CI runners have no GPU.** `gpu-compile.yml` *compiles* the TensorRT, DALI, nvJPEG and CUDA paths under `-DWERROR=ON` against headers-only prefixes, but nothing links and nothing runs there; ExecuTorch is not built by CI at all. Behaviour — parity, sanitizers, benchmarks — you **must** verify manually: see [AGENTS.md](../AGENTS.md).
+- **CI runners have no GPU.** The lab `model-rf-detr-gpu.yml` *compiles* the TensorRT, DALI, nvJPEG and CUDA paths under `-DWERROR=ON` against headers-only prefixes, but nothing links and nothing runs there; ExecuTorch is not built by CI at all. Behaviour — parity, sanitizers, benchmarks — you **must** verify manually: see [AGENTS.md](../AGENTS.md).
 
 ## CI coverage
 
 | Workflow | Jobs |
 |----------|------|
-| `ci.yml` — Build & Test | Build & Unit Tests (+ benchmarks), LiteRT CPU Build & Unit Tests, Sanitizers (ASan+UBSan), ThreadSanitizer, Valgrind Memcheck |
-| `lint.yml` — C++ Lint & Build | Version Sync (`scripts/check_version_sync.sh`), Format Check, Clang-Tidy (warnings are errors), Cppcheck, Build with Strict Warnings (`-DWERROR=ON`) |
-| `gpu-compile.yml` — GPU Backend Compile | Compile-only matrix, `-DWERROR=ON`: TensorRT alone, +CUDA preprocess, +DALI preprocess, +CUDA postprocess, full pipeline (CUDA), full pipeline (DALI), all against the pinned `TENSORRT_VERSION`/`DALI_VERSION` headers and the `CUDA_VERSION` toolkit; the TensorRT entry also checks that both preprocessors together fail at configure. Builds `rfdetr_inference_lib` only — the staged shared objects are stubs, so no target that links is reachable |
-| `deps-modes.yml` — Dependency Modes | `workflow_dispatch` only; matrix over apt / conan / vcpkg |
+| Lab `model-rf-detr.yml` — Build & Test | Build & Unit Tests (+ benchmarks), LiteRT CPU Build & Unit Tests, Sanitizers (ASan+UBSan), ThreadSanitizer, Valgrind Memcheck |
+| Lab `model-rf-detr-lint.yml` — C++ Lint & Build | Version Sync (`scripts/check_version_sync.sh`), Format Check, Clang-Tidy (warnings are errors), Cppcheck, Build with Strict Warnings (`-DWERROR=ON`) |
+| Lab `model-rf-detr-gpu.yml` — GPU Backend Compile | Compile-only matrix, `-DWERROR=ON`: TensorRT alone, +CUDA preprocess, +DALI preprocess, +CUDA postprocess, full pipeline (CUDA), full pipeline (DALI), all against the pinned `TENSORRT_VERSION`/`DALI_VERSION` headers and the `CUDA_VERSION` toolkit; the TensorRT entry also checks that both preprocessors together fail at configure. Builds `rfdetr_inference_lib` only — the staged shared objects are stubs, so no target that links is reachable |
+| Lab `model-rf-detr-deps.yml` — Dependency Modes | `workflow_dispatch` only; matrix over apt / conan / vcpkg |
 
-All three push/PR workflows (`ci.yml`, `lint.yml`, `gpu-compile.yml`) trigger on `master` and `develop`. Integration tests are not run by CI.
+The root lab workflows run on short-lived branches targeting `main`. Integration tests are not run by CI.
 
 ## Bumping a version
 

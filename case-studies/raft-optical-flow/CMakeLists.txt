@@ -9,8 +9,12 @@ find_package(OpenCV REQUIRED)
 
 set(SOURCES main.cpp)
 
-# Set Torch DIR and find package
-set(Torch_DIR $ENV{HOME}/libtorch/share/cmake/Torch/)
+# Use a caller-provided Torch_DIR or CMAKE_PREFIX_PATH when available. Preserve the original
+# $HOME/libtorch location as a convenience fallback for standalone builds.
+if(NOT Torch_DIR AND NOT CMAKE_PREFIX_PATH AND
+   EXISTS "$ENV{HOME}/libtorch/share/cmake/Torch/TorchConfig.cmake")
+    set(Torch_DIR "$ENV{HOME}/libtorch/share/cmake/Torch")
+endif()
 message(STATUS "Torch_DIR: ${Torch_DIR}")
 find_package(Torch REQUIRED)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")

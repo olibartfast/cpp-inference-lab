@@ -3,11 +3,9 @@
 ## Repository placement
 
 This project is maintained as `case-studies/rf-detr/` inside `cpp-inference-lab`. Read the lab
-root `AGENTS.md` for branch, shared CI, registry, and evidence rules. Run the model's CMake,
-test, and lint commands from this directory. The old `master`/`develop` Git-flow directions and
-per-project GitHub Actions references below describe the former standalone repository and do not
-apply to this checkout. RF-DETR-specific release tags and changelog entries are historical; a
-future release workflow must be defined with the lab's shared branch and tag conventions.
+root `AGENTS.md` for branch, shared CI, registry, and evidence rules. Branch from the lab's current
+`main` and use short-lived branches. Run this project's CMake, test, and lint commands from this
+directory. Coordinate RF-DETR releases and tags with the lab maintainer.
 
 ## Project Specs
 
@@ -24,7 +22,7 @@ Read these before starting work; this file covers commands, the specs cover inte
 `docs/` is for users of the inference application; instructions aimed at whoever (or whatever) *works on* this repository live here in `specs/` and in this file's workflow checklists.
 
 ## Workflow
-The loop: pick the next unticked phase in `specs/roadmap.md` → write its spec → implement from `plan.md` → pass `validation.md` → update `CHANGELOG.md` → merge to `develop` → tick the phase.
+The loop: pick the next unticked phase in `specs/roadmap.md` → create a short-lived branch from the lab's current `main` → write its spec → implement from `plan.md` → pass `validation.md` and applicable lab CI → update `CHANGELOG.md` → integrate through the lab's branch workflow → tick the phase.
 
 A spec directory under `specs/features/YYYY-MM-DD-<name>/` is **required** for a roadmap phase, a release, an upstream `rfdetr` alignment, or any change touching a path CI cannot execute (`src/gpu/`, `src/backends/tensorrt_backend.cpp`, `src/backends/executorch_backend.cpp`, `deploy/export_executorch.py`). It is **not** required for bug fixes, docs, or dependency bumps with no contract change — those go in `CHANGELOG.md` only. "CHANGELOG only" is about specs, not a mandate to log everything: `CHANGELOG.md` covers this C++ project's own features and fixes and the upstream `rfdetr` releases it tracks, so changes confined to agent tooling (`specs/`, `.claude/`, `.opencode/`, `AGENTS.md` and its pointer files) are recorded in the commit message alone.
 
@@ -34,7 +32,7 @@ Four workflows are written down as checklists at the end of this file. Each is p
 |-----------|----------|
 | [feature-spec](#checklist-feature-spec) | Starting a roadmap phase — find it, branch, interview, write the spec triple |
 | [rfdetr-alignment](#checklist-rfdetr-alignment) | An upstream `rfdetr` release lands — the standing obligation |
-| [release](#checklist-release) | Cutting a git-flow release |
+| [release](#checklist-release) | Coordinating RF-DETR version and release documentation |
 | [gpu-verify](#checklist-gpu-verify) | Verifying TensorRT/DALI/CUDA — the gate CI cannot run |
 
 Use the lab root branch workflow for new work.
@@ -70,7 +68,7 @@ chosen by which file you pass to `-f` (there is no bare `Dockerfile`):
   `--build-arg GPU_PIPELINE=off|pre|post|on|dali|dali-on` (GPU pipeline: `on` = CUDA pre + post,
   `dali-on` = DALI pre + CUDA post; the retired `cuda` value fails the build)
 - The blocks shared across all four are wrapped in `# === shared:<name> ===` markers and
-  guarded by `./scripts/check_dockerfile_parity.sh` (the `Dockerfile shared blocks` step in `lint.yml`).
+  guarded by `./scripts/check_dockerfile_parity.sh` (the `Dockerfile shared blocks` step in the root `model-rf-detr-lint.yml` workflow).
 - **Pre-commit Docker gate:** before committing a change to `dockerfile.*` or a Docker-coupled
   build option, dependency pin, or script, build every affected Dockerfile/argument combination
   that the current machine and environment can support. A TensorRT image build does not itself
@@ -88,7 +86,7 @@ chosen by which file you pass to `-f` (there is no bare `Dockerfile`):
 - Either option with the ONNX Runtime backend is a configure-time `FATAL_ERROR`
 - Runtime flags (default off): `--gpu-preprocess` (whichever preprocessor was compiled in), `--gpu-postprocess` (segmentation only), `--dali-pipeline-dir <dir>` (DALI builds only, default `data/dali`)
 - DALI only: regenerate `.dali` pipelines for a new resolution with `./scripts/generate_dali_pipelines.sh <res>` (needs `--gpus all` Docker); 432 and 576 are checked in. The CUDA preprocessor runs at any resolution
-- GPU unit tests (`test_gpu_postprocess.cpp`, `test_gpu_parity.cpp`) `GTEST_SKIP()` without a CUDA device; like TensorRT, CI compiles but does not execute GPU paths — `gpu-compile.yml` builds TensorRT alone, each preprocessor (CUDA, DALI), CUDA postprocessing and both full pipelines with `-DWERROR=ON` against headers staged by `scripts/ci/stage_gpu_headers.sh`, so a compile break is a red PR, not a surprise on metered hardware. Behaviour still has to be tested manually with the [gpu-verify checklist](#checklist-gpu-verify)
+- GPU unit tests (`test_gpu_postprocess.cpp`, `test_gpu_parity.cpp`) `GTEST_SKIP()` without a CUDA device; like TensorRT, CI compiles but does not execute GPU paths — root `model-rf-detr-gpu.yml` builds TensorRT alone, each preprocessor (CUDA, DALI), CUDA postprocessing and both full pipelines with `-DWERROR=ON` against headers staged by `scripts/ci/stage_gpu_headers.sh`, so a compile break is a red PR, not a surprise on metered hardware. Behaviour still has to be tested manually with the [gpu-verify checklist](#checklist-gpu-verify)
 - On a rented GPU box, `./scripts/run_gate.sh` drives the executable part of that checklist unattended and reports the rest as `UNRUN`; it arms a deadline watchdog and stops the instance when done. Env knobs: `CUDA_ARCH` (default: the card's compute capability), `DEADLINE_HOURS`, `SKIP_DEFAULT_PATH`, `SKIP_BUILD_MATRIX`, `SELF_STOP`, `MODEL`, `VIDEO`. On Google Colab (other GPU generations, no Docker), use `scripts/colab/gpu_gate.ipynb`; DALI is then staged with `DALI_SOURCE=pip ./scripts/fetch_dali.sh`. End-to-end procedure — choosing an instance, export prep, setup script, collecting results: [specs/rented-gpu-runbook.md](specs/rented-gpu-runbook.md)
 - Design constraints: [specs/gpu-pipeline.md](specs/gpu-pipeline.md) — remaining phases: [specs/roadmap.md](specs/roadmap.md)
 
@@ -101,7 +99,7 @@ hardcode a version anywhere else.
 - CMake reads it via `cmake/versions.cmake` (included before `cmake/deps/Deps.cmake`); each pin is a `CACHE STRING`, so `-DTENSORRT_VERSION=…` overrides it.
 - Shell scripts read it via `source scripts/versions.sh`, which never clobbers a value already in the environment — `TRITON_IMAGE=… ./scripts/fetch_dali.sh` still works.
 - Some coordinates are derived, not stored — do not add variables for them. `cmake/versions.cmake` derives `TENSORRT_SHORT_VERSION` only (all CMake needs). `scripts/versions.sh` derives that plus `TENSORRT_DEB_VERSION`, `TRITON_IMAGE` and `TENSORRT_IMAGE`, which no CMake consumer uses.
-- Five formats cannot read a file — the backend Dockerfiles' `ARG` defaults, `conanfile.txt`, `deploy/requirements.txt`, the argparse defaults in `deploy/export_*.py`, and the two version tables in `README.md`. They restate the values; `./scripts/check_version_sync.sh` (the `Version Sync` job in `lint.yml`) fails when a restatement drifts.
+- Five formats cannot read a file — the backend Dockerfiles' `ARG` defaults, `conanfile.txt`, `deploy/requirements.txt`, the argparse defaults in `deploy/export_*.py`, and the two version tables in `README.md`. They restate the values; `./scripts/check_version_sync.sh` (the Version Sync job in root `model-rf-detr-lint.yml`) fails when a restatement drifts.
 - **No other prose states a pinned value.** `docs/`, `specs/` and the rest of the README name the `versions.env` variable (`TENSORRT_VERSION`, …); commands read it with `source scripts/versions.sh`. Historical statements ("fixed in v1.4.0") are not pins and stay.
 - **After editing `versions.env`, run `./scripts/check_version_sync.sh`** and fix what it reports; no hand reconciliation of prose is needed.
 
@@ -118,15 +116,15 @@ hardcode a version anywhere else.
 - Format apply: `find include src apps tests tools -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i`
 - Clang-tidy: 
   `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`
-  `find include src apps tools -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build` (same exclusion as `lint.yml`; the default configure has no TensorRT headers). `.clang-tidy` sets `WarningsAsErrors: '*'`, so any finding exits non-zero and fails CI. Suppress only with a line-scoped `// NOLINT(<check>)` plus its reason, never a blanket disable
+  `find include src apps tools -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build` (same exclusion as root `model-rf-detr-lint.yml`; the default configure has no TensorRT headers). `.clang-tidy` sets `WarningsAsErrors: '*'`, so any finding exits non-zero and fails CI. Suppress only with a line-scoped `// NOLINT(<check>)` plus its reason, never a blanket disable
 - `./scripts/scoreboard.sh` (the delegated-work gate) runs format, build and tests but **not** clang-tidy or cppcheck; run those separately.
 - Cppcheck: `cppcheck --enable=all --check-level=exhaustive --std=c++20 --suppress=missingIncludeSystem --suppress=unmatchedSuppression --suppress=unusedFunction --error-exitcode=1 -I include -I src -I apps -I tests/support include/ src/ apps/ tools/`
 - Cppcheck uses exhaustive analysis so `--enable=all` does not fail on the normal branch-analysis budget notice in newer versions. No diagnostic class is disabled.
 - Strict warnings (CI): `-DWERROR=ON` at configure time
-- The `lint.yml` jobs pin `ubuntu-24.04` and install `clang-format-18` / `clang-tidy-18` explicitly: this repo pins clang 18, while `ubuntu-latest` (Ubuntu 26.04 since October 2026) ships clang 20/21/22 only. The install step fails the job if the pinned tools are unavailable, so the gate can never silently run a different clang or be skipped. `lint.yml` also runs on `v*` tags, so every release tag is linted.
+- The root `model-rf-detr-lint.yml` job pins `ubuntu-24.04` and installs `clang-format-18` / `clang-tidy-18` explicitly. The current lab workflow checks branches targeting `main`; per-case-study release tag CI is not configured.
 
 ## Spec Sync
-- Mandatory: `git fetch` and check the branch against its upstream **before starting any work** — not just before pushing. A stale local branch hides the rules you are supposed to follow: on 2026-08-24 an alignment pass was written against a `develop` four commits behind `origin/develop`, missing an already-completed 1.9.2 alignment, the `specs/` tree, and the `rfdetr-alignment` workflow that governs the task. If the branch is behind, integrate or at least read what landed, then re-read `AGENTS.md` and `specs/` before planning.
+- Before starting work, update the local view of the lab's `main` branch and check the working branch against its base. This keeps the case-study instructions, registry, and shared CI current.
 - Mandatory: before acting on any release, version-alignment, or dependency-sync request, read `AGENTS.md`, `README.md`, and `CHANGELOG.md`, then verify the named release against the official upstream project. Never assume that an upstream version is a local Git tag or infer the required scope from the version string alone; inspect the repository documentation and upstream release notes/diff first.
 - A change to `specs/mission.md` or `specs/tech-stack.md` must propagate in the **same commit** to `README.md`, `AGENTS.md`, and any open spec under `specs/features/`. The constitution and what it describes never diverge across commits.
 - Mandatory for every release or dependency-facing patch: update `README.md` in the same change when code, build options, backend versions, Docker images, or Python export packages change.
@@ -189,7 +187,7 @@ checks listed above.
 - Only one backend (ONNX Runtime, TensorRT, ExecuTorch, or LiteRT) can be enabled at compile time.
 - TensorRT requires manually installed CUDA toolkit.
 - Data directory is auto-created by CMake.
-- CI compiles the TensorRT backend and the GPU pipeline (`gpu-compile.yml`) but cannot run them; ExecuTorch is neither compiled nor run by CI. LiteRT is built and unit-tested on CPU in `ci.yml`; real-model parity remains a manual integration gate. Test alternate-backend behaviour manually.
+- CI compiles the TensorRT backend and the GPU pipeline (`model-rf-detr-gpu.yml`) but cannot run them; ExecuTorch is neither compiled nor run by CI. LiteRT is built and unit-tested on CPU in `model-rf-detr.yml`; real-model parity remains a manual integration gate. Test alternate-backend behaviour manually.
 
 ## Workflow Checklists
 The four workflows from the [Workflow](#workflow) table. Each was a `.claude/skills/<name>/SKILL.md` file; they live here now so every agent and human reads them from the one file.
@@ -271,7 +269,7 @@ command; quote the one that is written down.
 - *Compile-without-device*: for anything GPU, that the target still builds and the tests report
   `SKIPPED` rather than `FAILED`.
 - *Manual*: what a human has to look at.
-- *Definition of done*: CHANGELOG updated, roadmap items ticked, branch merged and deleted.
+- *Definition of done*: CHANGELOG updated, roadmap items ticked, and the short-lived branch integrated and deleted through the lab workflow.
 
 Every tolerance must be a number. "Close enough" is not a gate.
 
@@ -286,7 +284,7 @@ Every tolerance must be a number. "Close enough" is not a gate.
 
 When `validation.md` is fully ticked: add one-line bullets to `CHANGELOG.md` under `[Unreleased]` (see
 [Changelog style](#changelog-style)), tick the phase's items in `specs/roadmap.md` and mark the heading
-`(Complete)`, then merge into `develop` and delete the branch.
+`(Complete)`, then integrate through the lab's short-lived branch workflow and delete the branch.
 
 ### Checklist: rfdetr-alignment
 
@@ -367,7 +365,7 @@ Per the Spec Sync rule in `AGENTS.md`:
 
 ### Checklist: release
 
-*Cuts a git-flow release — Spec Sync documentation checks, [Unreleased] to [vX.Y.Z] in CHANGELOG.md, version-statement reconciliation across CMakeLists.txt/vcpkg.json/README, then release branch, tag, and merge back. Trigger when the user says "cut a release", "release vX.Y.Z", "prepare the release".*
+*Coordinates RF-DETR version and release documentation through the lab's short-lived branch workflow. Trigger when the user says "cut a release", "release vX.Y.Z", or "prepare the release".*
 
 #### Step 0 — Read before acting
 
@@ -382,10 +380,10 @@ release includes an upstream `rfdetr` alignment, verify that release against
 gating phase unless the user explicitly decides to — and if they do, record that decision in the
 release spec, and list the open item under the CHANGELOG's known issues.
 
-**Format Check and Clang-Tidy are mandatory on every release.** The release commit must have all
-`lint.yml` jobs green (Format Check, Clang-Tidy, Cppcheck, Version Sync, Build with Strict
-Warnings); a missing tool is a red job to fix, never a reason to skip or soften the check. `lint.yml`
-runs again on the `v*` tag, and the tag is only published once that run is green.
+**Format Check and Clang-Tidy are mandatory for RF-DETR C++ changes.** Before integration, the lab's
+`model-rf-detr-lint.yml` checks must pass, along with applicable build and test workflows. A
+case-study release tag is not defined by the lab workflow and must be coordinated with the lab
+maintainer.
 
 For anything touching TensorRT, ExecuTorch, DALI, or CUDA: **CI has never built or run it.** Run
 [`gpu-verify`](#checklist-gpu-verify) and the manual backend checks first, or state in the release
@@ -445,25 +443,11 @@ From `AGENTS.md`. Every box is mandatory:
 - Reasoning, measurements and verification records go in `specs/features/<dir>/`; commit messages
   carry the per-file detail.
 
-#### Step 5 — Legacy standalone release procedure
+#### Step 5 — Integrate the release preparation
 
-This procedure described releases from the former standalone repository. Do not use it to release
-the case study from the lab. Define a shared release and tag plan before making a release here.
-The original commands below are retained as historical context.
-
-The former standalone release flow was:
-
-```bash
-git checkout develop && git pull
-git checkout -b release/vX.Y.Z
-# version bumps + CHANGELOG commit here
-git checkout master && git merge --no-ff release/vX.Y.Z
-git tag -a vX.Y.Z -m "vX.Y.Z"
-git checkout develop && git merge --no-ff master
-git branch -d release/vX.Y.Z
-```
-
-Push `master`, `develop`, and the tag only once the user has approved.
+Keep version, changelog, and specification updates on a short-lived branch from the lab's current
+`main`. Run applicable lab CI and integrate through the lab workflow. Coordinate any public RF-DETR
+release or tag with the lab maintainer because the monorepo has no per-case-study tag convention.
 
 #### Step 6 — After
 
@@ -475,8 +459,8 @@ Push `master`, `develop`, and the tag only once the user has approved.
 
 *Runs the manual GPU and alternate-backend verification that CI cannot — build the TensorRT/CUDA/DALI matrix, run the four pre/post combinations against the parity tolerances, compute-sanitizer a long video run, record benchmarks. Trigger when the user says "verify the GPU path", "run the GPU gate", "test TensorRT manually", "parity check".*
 
-**CI runners are hosted Ubuntu VMs with no GPU** (`ubuntu-latest`, except `lint.yml` and
-`gpu-compile.yml`, which pin `ubuntu-24.04`). **TensorRT, ExecuTorch, DALI and CUDA paths are
+**CI runners are hosted Ubuntu VMs with no GPU** (`ubuntu-latest`, except root `model-rf-detr-lint.yml` and
+`model-rf-detr-gpu.yml`, which pin `ubuntu-24.04`). **TensorRT, ExecuTorch, DALI and CUDA paths are
 never built or run by CI** ([specs/tech-stack.md](specs/tech-stack.md)). This checklist is
 the only thing standing between those paths and an unverified release. It is the roadmap Phase 4
 exit gate, and it is also required before any release that touches them.
